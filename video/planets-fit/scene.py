@@ -113,7 +113,7 @@ def bake():                                       # real keyframes, so motion bl
 if MODE=='track':
     sc.render.resolution_x,sc.render.resolution_y=1080,1920; out=[]
     for fr in range(NF):
-        h,cz,moon=place(fr/FPS); bpy.context.view_layer.update(); row={'h':h,'moon':moon}
+        h,cz,moon=place(fr/FPS); bpy.context.view_layer.update(); row={'h':h,'moon_km':moon}
         for n,o in B.items():
             p=world_to_camera_view(sc,co,o.matrix_world.translation); row[n]=[round(p.x*1080,1),round((1-p.y)*1920,1),int(not o.hide_render)]
         for n,km in (('ground',EARTH/2),('neptop',TOP),('moonface',moon-MOON/2)):
