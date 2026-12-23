@@ -2,18 +2,21 @@
 # python post.py <work folder> sheet <t> [<t> ...]   check frames
 # python post.py <work folder> full [crf]            final.mp4 (join [crf]: only the sound and the last encode again)
 # Work folder: hi/<id>.mp4 (Mixkit clips, see CLIPS), mu/129.mp3, sg/0000.png... (sign.py), anton.ttf, inter.ttf
-# All words sit in WORDS, so a venue's own version only needs its details here and its name in sign.py.
-import glob, math, os, subprocess, sys, wave, numpy as np
+# A venue's own version: its name on the sign (sign.py), and <work folder>/venue.json with {"words": {any of WORDS}, "clips": [the 14 beats between the two signs]}.
+import glob, json, math, os, subprocess, sys, wave, numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 WORK,MODE,*ARGS=sys.argv[1:]; W,H,FPS=1080,1920,30; BEAT=15          # 120 beats a minute = 15 frames
 DROP=8*BEAT; MUSIC_DROP=16.14                                         # the track's drop, in seconds of the track
 WORDS=dict(hook=['STILL DRIVING','TO KP FOR','A PARTY?'],big=[('THIS FRIDAY',5),('LIVE DJ',4),('HOT FOOD',2),('DOORS 9 PM',3)],      # words, beats
            end=['FRIDAY · 9 PM','BOOK YOUR TABLE'],owner=['YOUR NAME. YOUR CLIPS.','REPLY TO GET YOURS'],tag='SAMPLE REEL · STOCK CLIPS')
-# clip, start (s), beats, horizontal centre of the crop 0..1, zoom from, zoom to; the sign takes its first frame
+# clip, start (s), beats, horizontal centre of the crop 0..1, zoom from, zoom to, and a tone from TONES if wanted; the sign takes its first frame
 CLIPS=[('33899',1.75,2,.45,1.00,1.10),('830',.4,2,.50,1.12,1.02),('350',1.0,2,.48,1.02,1.12),('341',.25,1,.36,1.12,1.04),('351',3.0,1,.80,1.02,1.08),
        ('SIGN',0,5),
        ('351',.2,2,.18,1.00,1.08),('33899',5.3,1,.42,1.04,1.12),('351',4.0,2,.84,1.08,1.00),('833',5.0,2,.30,1.02,1.12),('14105',.3,2,.42,1.10,1.02),('49231',5.4,2,.52,1.00,1.08),('350',7.9,1,.45,1.10,1.02),('341',.50,2,.74,1.02,1.12),
        ('SIGN',75,9)]
+if os.path.exists(WORK+'/venue.json'):
+    V=json.load(open(WORK+'/venue.json')); WORDS.update(V.get('words',{})); CLIPS[6:-1]=V.get('clips',CLIPS[6:-1])
+assert sum(c[2] for c in CLIPS[6:-1])==sum(l for _,l in WORDS['big'])==14,'the middle must be 14 beats'
 TURN=(sum(c[2] for c in CLIPS)-5)*BEAT                                # the last five beats speak to the club's owner
 CUTS=[]; f=0
 for c in CLIPS: CUTS.append((f,f+c[2]*BEAT,c)); f+=c[2]*BEAT
@@ -34,10 +37,13 @@ def shot(i):
     a,b,c=next(q for q in CUTS if q[0]<=i<q[1]); clip,t0=c[:2]; j=i-a; n=b-a
     if clip=='SIGN':
         im=Image.open(f'{WORK}/sg/{int(t0)+j:04d}.png').convert('RGB'); return bloom(im,.55)
-    cx,z0,z1=c[3:]; zm=max(z0,z1)
+    cx,z0,z1=c[3:6]; zm=max(z0,z1)
     if (a,) not in CACHE: CACHE.clear(); CACHE[(a,)]=calm(grab(clip,t0,n,cx,zm))
     q=Image.fromarray(CACHE[(a,)][j]); z=z0+(z1-z0)*j/(n-1); w,h=q.width/z,q.height/z; x,y=(q.width-w)/2,(q.height-h)/2      # the window shrinks as the zoom grows
-    return grade(q.resize((W,H),Image.BICUBIC,box=(x,y,x+w,y+h)))
+    q=q.resize((W,H),Image.BICUBIC,box=(x,y,x+w,y+h)); return grade(tone(q,c[6]) if len(c)>6 else q)
+TONES=dict(gold=((.05,.01,.09),(.78,.30,.08),(1,.90,.62)),pink=((.05,.01,.12),(.80,.10,.45),(1,.80,.88)))
+def tone(im,k):                                                      # recolours a dull clip: dark, middle and bright tones
+    v=np.asarray(im.convert('L'),'f4')/255; v=np.clip((v-.22)/.70,0,1)**1.5; T=np.array(TONES[k]); return Image.fromarray((np.stack([np.interp(v,(0,.5,1),T[:,i]) for i in range(3)],2)*255).astype('u1'))
 def grade(im):                                                       # one look for all clips: deeper blacks, a little more colour
     a=np.asarray(im,'f4')/255; g=a.mean(2,keepdims=True); a=g+(a-g)*1.12; a=np.clip(a,0,1); a=a*a*(3-2*a)*.45+a*.55; return Image.fromarray((np.clip(a,0,1)*255).astype('u1'))
 def bloom(im,k):
@@ -46,7 +52,7 @@ def bloom(im,k):
 def shade(im,y,k,sg=330):                                           # darkens softly around the words, too wide to show an edge
     m=1-k*np.exp(-((np.arange(H)-y)/sg)**2); return Image.fromarray((np.asarray(im,'f4')*m[:,None,None]).astype('u1'))
 def tag(im):
-    f=I(30); s=WORDS['tag']; w=f.getlength(s); L=Image.new('RGBA',im.size,(0,0,0,0)); d=ImageDraw.Draw(L); d.rounded_rectangle((W/2-w/2-26,222,W/2+w/2+26,278),28,fill=(0,0,0,150)); d.text((W/2,250),s,font=f,fill=(255,255,255,235),anchor='mm'); im.paste(L,(0,0),L)
+    f=I(36); s=WORDS['tag']; w=f.getlength(s); L=Image.new('RGBA',im.size,(0,0,0,0)); d=ImageDraw.Draw(L); d.rounded_rectangle((W/2-w/2-30,217,W/2+w/2+30,283),33,fill=(0,0,0,150)); d.text((W/2,250),s,font=f,fill=(255,255,255,235),anchor='mm'); im.paste(L,(0,0),L)
 def word(im,s,y,size,col,a=1,k=1,track=2,font=A):
     f=font(size); w=sum(f.getlength(c)+track for c in s)-track
     if w>W-120: return word(im,s,y,int(size*(W-120)/w),col,a,k,track,font)

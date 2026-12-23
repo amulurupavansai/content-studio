@@ -39,10 +39,13 @@ No venue has seen it, so whether it wins work is unknown.
 
 - **No alcohol.** We read section 24 of the Maharashtra Prohibition Act as barring drink advertising. So no drinks, bottles, brands, happy hours or drink prices. This is our reading, not legal advice.
 - **Say it is a sample.** The label "Sample reel · stock clips" stays on screen throughout, so stock footage never passes as a real venue.
+- **Only claim what the venue's own listing says.** A New Year sample had fireworks its listing never mentioned; a reviewer caught it and they were removed. Where listings disagree on a time, leave the time out.
+- **A sample with a real venue's name is marked "Unofficial sample"** and goes only to that venue.
 - **A venue's own version uses its own footage,** with its name on the sign.
 
 ## Sources of the material
 
 - Clips: Mixkit 341, 350, 351, 830, 833, 14105, 33899 and 49231, each checked as [Stock Video Free License](https://mixkit.co/license/#videoFree): commercial use and online ads allowed, no credit needed.
+- Extra clips for New Year versions: Mixkit 4152 (fireworks), 48506 (crowd) and 49079 (disco balls, recoloured), same licence.
 - Music: Mixkit 129, "House Vibes", [Stock Music Free License](https://mixkit.co/license/#musicFree): social media and online ads allowed; not TV or radio.
 - Sign lettering: Quicksand, SIL Open Font License, modified and renamed (`neon-OFL.txt`).
