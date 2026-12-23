@@ -1,0 +1,53 @@
+{
+ "dur": 35.36675,
+ "lines": [
+  {
+   "key": "hook",
+   "text": "A hole, straight through the Earth. Jump in.",
+   "start": 0,
+   "end": 2.312708333333333
+  },
+  {
+   "key": "kola",
+   "text": "50 seconds in, you're already deeper than anyone has ever drilled.",
+   "start": 2.562708333333333,
+   "end": 6.408083333333334
+  },
+  {
+   "key": "mantle",
+   "text": "Next, 11 minutes of hot rock. And you keep getting faster.",
+   "start": 6.658083333333334,
+   "end": 10.221541666666667
+  },
+  {
+   "key": "outer",
+   "text": "Then the rock ends. This is liquid metal, and gravity here is stronger than at the surface.",
+   "start": 10.471541666666667,
+   "end": 15.615666666666666
+  },
+  {
+   "key": "centre",
+   "text": "19 minutes. The centre. Gravity is zero, but you're doing over 35,000 kilometres an hour.",
+   "start": 15.915666666666667,
+   "end": 22.676333333333332
+  },
+  {
+   "key": "up",
+   "text": "So you shoot up the far side, slowing all the way.",
+   "start": 22.876333333333335,
+   "end": 25.668958333333336
+  },
+  {
+   "key": "wall",
+   "text": "It only works pole to pole. Anywhere else, Earth's spin pushes you into the wall.",
+   "start": 25.918958333333336,
+   "end": 30.867375000000003
+  },
+  {
+   "key": "out",
+   "text": "38 minutes. You stop at the South Pole, and fall right back into...",
+   "start": 31.117375000000003,
+   "end": 35.26675
+  }
+ ]
+}

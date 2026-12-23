@@ -133,7 +133,7 @@ def place(t):
     DJ.location.z=.9+.05*abs(math.sin(math.pi*beat))
     for o,d,em,i in BEAMS: s=1 if i<5 else -1; o.rotation_euler=(math.radians(-30*s if i<5 else 8)+.34*math.sin(beat*.8+i*1.3),.42*math.sin(beat*.62+i*2.1),0); on=.35+.65*k if (ib+i)%4 else 1.35; d.energy=1700*on; em.inputs[1].default_value=2.4*on
     BALL.rotation_euler.z=t*.9; FLOORW.default_value=ib*1.37; FLOORS.default_value=.22+.6*k; WALL.default_value=.55+.75*k; SIGN.inputs[1].default_value=2.2+2.4*k; WASH.energy=260+420*k
-sc.render.engine='CYCLES'; c=sc.cycles; c.use_denoising=True; c.max_bounces=5; c.transparent_max_bounces=24; c.sample_clamp_indirect=4; sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Medium High Contrast'; sc.view_settings.exposure=.55; sc.render.use_persistent_data=True
+sc.render.engine='CYCLES'; c=sc.cycles; c.use_denoising=True; c.max_bounces=5; c.transparent_max_bounces=24; sc.render.use_persistent_data=True; c.sample_clamp_indirect=4; sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Medium High Contrast'; sc.view_settings.exposure=.55; sc.render.use_persistent_data=True
 if MODE=='still':
     c.device='CPU'; c.samples=12; sc.render.resolution_x,sc.render.resolution_y=270,480; sc.render.image_settings.file_format='PNG'
     for t in map(float,ARGS): place(t); sc.render.filepath=f'{OUT}/still_{t:05.2f}.png'; bpy.ops.render.render(write_still=True)

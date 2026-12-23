@@ -127,7 +127,7 @@ if MODE=='still':
     c.device='CPU'; c.samples=10; sc.render.resolution_x,sc.render.resolution_y=360,640; sc.render.image_settings.file_format='PNG'
     for t in map(float,ARGS): place(t); sc.render.filepath=f'{HERE}/still_{t:05.2f}.png'; bpy.ops.render.render(write_still=True)
 else:
-    n,of=int(ARGS[0]),int(ARGS[1]); c.samples=48; sc.render.resolution_x,sc.render.resolution_y=1080,1920
+    n,of=int(ARGS[0]),int(ARGS[1]); c.samples=20; sc.render.resolution_x,sc.render.resolution_y=1080,1920
     p=bpy.context.preferences.addons['cycles'].preferences
     for kind in ('OPTIX','CUDA'):
         try:
