@@ -251,10 +251,10 @@ for i in range(len(cen)):
         o.location=P; o.rotation_euler=spin*(.15*u+(2.6*(1-math.exp(-max(0,t-.17)*2.2)))); o.keyframe_insert('location',frame=f0+k); o.keyframe_insert('rotation_euler',frame=f0+k)
     o.hide_render=True; o.keyframe_insert('hide_render',frame=f0-1); o.hide_render=False; o.keyframe_insert('hide_render',frame=f0); o.hide_render=True; o.keyframe_insert('hide_render',frame=f0+66)
 burst(HIT,T_BULB+.17,170,.62,(.006,.030),.9)
-SW=mat('shock',(1,1,1),.0,0,Transmission_Weight=1.0,IOR=1.035)[0]; bm=bmesh.new(); bmesh.ops.create_icosphere(bm,subdivisions=5,radius=1); me=bpy.data.meshes.new('shock'); bm.to_mesh(me); me.shade_smooth(); me.materials.append(SW); o=bpy.data.objects.new('shock',me); sc.collection.objects.link(o); o.location=HIT; o.visible_shadow=False
-io_=SW.node_tree.nodes['Principled BSDF'].inputs['IOR']
+SW=bpy.data.materials.new('shock'); SW.use_nodes=True; n=SW.node_tree; n.nodes.clear(); o_=N(n,'OutputMaterial'); tr=N(n,'BsdfTransparent'); em=N(n,'Emission'); ad=N(n,'AddShader'); em.inputs[0].default_value=(.55,.90,1,1); lw=N(n,'LayerWeight'); lw.inputs[0].default_value=.5; SG=N(n,'Value')      # clear, with a bright rim that fades as it grows
+n.links.new(math_(n,'MULTIPLY',math_(n,'POWER',lw.outputs['Facing'],5.0),SG.outputs[0]),em.inputs[1]); n.links.new(tr.outputs[0],ad.inputs[0]); n.links.new(em.outputs[0],ad.inputs[1]); n.links.new(ad.outputs[0],o_.inputs[0]); bm=bmesh.new(); bmesh.ops.create_icosphere(bm,subdivisions=5,radius=1); me=bpy.data.meshes.new('shock'); bm.to_mesh(me); me.shade_smooth(); me.materials.append(SW); o=bpy.data.objects.new('shock',me); sc.collection.objects.link(o); o.location=HIT; o.visible_shadow=o.visible_glossy=o.visible_diffuse=False
 for k in range(0,15):
-    io_.default_value=1+.045*(1-k/13)**1.3 if k<13 else 1.0; io_.keyframe_insert('default_value',frame=f0+5+k); q=.05+k*.17; o.scale=(q,q,q); o.keyframe_insert('scale',frame=f0+5+k)
+    SG.outputs[0].default_value=.75*max(0,1-k/13)**1.5; SG.outputs[0].keyframe_insert('default_value',frame=f0+5+k); q=.05+k*.17; o.scale=(q,q,q); o.keyframe_insert('scale',frame=f0+5+k)
 o.hide_render=True; o.keyframe_insert('hide_render',frame=f0+4); o.hide_render=False; o.keyframe_insert('hide_render',frame=f0+5); o.hide_render=True; o.keyframe_insert('hide_render',frame=f0+19)
 # ---------- sway and camera ----------
 for f in range(0,NF+3,3): t=f/FPS; k=1-ss((t-T_LAND+.4)/.5); RACK.rotation_euler=(.025*math.sin(t*.9)*k,.030*math.sin(t*1.25+.6)*k,.10*math.sin(t*.55)*k); RACK.keyframe_insert('rotation_euler',frame=f)
