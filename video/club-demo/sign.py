@@ -39,8 +39,8 @@ def tube(pts,r,m,name='tube'):
     s.use_smooth=True; cu.use_fill_caps=True; cu.materials.append(m); o=bpy.data.objects.new(name,cu); link(o); return o
 LINES=NAME.split('|'); PINK=[]; z=5.05 if len(LINES)>1 else 4.45
 W=2.75
-for i,s in enumerate(LINES):
-    m=neon('pink%d'%i,(1,.045,.30),26); o,h=word(s,1.12,W,m[0]); o.location.z=z-h; z-=h+.30; PINK.append(m)
+for i,s in enumerate(LINES):                                          # a line that starts with ^ is small and gold: "^NEW YEAR AT|SCARLET"
+    sm=s[0]=='^'; m=neon('gold%d'%i,(1,.36,.03),18) if sm else neon('pink%d'%i,(1,.045,.30),26); o,h=word(s.lstrip('^'),.30 if sm else 1.12,2.35 if sm else W,m[0]); o.location.z=z-h; z-=h+.30; PINK.append(m)
 bot=z+.30; CY=neon('cyan',(.03,.62,1),20); o,h=word(PLACE,.36,2.35,CY[0]); o.location.z=bot-.30-h; bot=o.location.z
 FR=neon('frame',(.03,.62,1),16); top=5.05 if len(LINES)>1 else 4.45; x0,x1,z0,z1,R=-1.78,1.78,bot-.36,top+.36,.42
 FLOOR.location.z=z0-.78
