@@ -7,13 +7,17 @@ import glob, json, math, os, subprocess, sys, wave, numpy as np
 from PIL import Image, ImageDraw, ImageFont
 WORK,MODE,*ARGS=sys.argv[1:]; W,H,FPS=1080,1920,30
 TR=json.load(open(WORK+'/track.json')); ROWS=TR['rows']; NF=len(ROWS); TB,TS,TL,TO=TR['t_bulb'],TR['t_sub'],TR['t_land'],TR['t_open']
-REW=27; NOUT=NF+REW                                      # rewind length in frames
+REW=27                                                   # rewind length in frames
+PACE=[(381,429,2),(483,504,.5),(612,NF,.5)]              # rendered frames from, to, speed: hurry the empty stretch, linger on the bottom and on the last line
+OUTJ=[]; j=0
+while j<NF: OUTJ.append(j); j+=next((v for a,b,v in PACE if a<=j<b),1)
+NB=len(OUTJ); NOUT=NB+REW; XO=np.r_[np.arange(NB)/FPS,NB/FPS,NOUT/FPS]; XS=np.r_[np.array(OUTJ)/FPS,NF/FPS,(NF+REW)/FPS]; out_t=lambda a:float(np.interp(a,XS,XO)) if a>0 else a; src_t=lambda a:np.interp(a,XO,XS)      # film time <-> rendered time
 ss=lambda x:(lambda v:v*v*(3-2*v))(min(1,max(0,x))); lerp=lambda a,b,u:a+(b-a)*u
 def src(i):                                              # which rendered frame is shown at output frame i
-    if i<NF: return i
-    u=(i-NF+1)/REW; return max(0,round((NF-1)*(1-ss(u)**.9)))
+    if i<NB: return OUTJ[i]
+    u=(i-NB+1)/REW; return max(0,round((NF-1)*(1-ss(u)**.9)))
 F=lambda n,s: ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-%s.otf'%n,s)
-HK1,HK2,DEP,PRE,NAM,STA,SUB_,SMA=F('ExtraBold',86),F('ExtraBold',64),F('ExtraBold',104),F('Bold',42),F('ExtraBold',46),F('ExtraBold',92),F('Bold',50),F('SemiBold',38)
+HK1,HK2,DEP,PRE,NAM,STA,SUB_,SMA=F('ExtraBold',86),F('ExtraBold',64),F('ExtraBold',104),F('Bold',42),F('ExtraBold',46),F('ExtraBold',92),F('Bold',50),F('SemiBold',38); VER,REA=F('ExtraBold',58),F('Bold',47)
 WHITE,GOLD,RED,GREEN,CYAN,INK=(255,255,255),(255,205,64),(255,84,66),(120,235,130),(150,228,255),(3,14,26)
 def txt(d,xy,s,f,col,a=255,sw=6,anchor='mm'):
     if a>3: d.text(xy,s,font=f,fill=(*col,int(a)),anchor=anchor,stroke_width=sw,stroke_fill=(*INK,int(a*.92)))
@@ -33,43 +37,47 @@ def dash(d,pts,col,a,on=20,off=13,w=5):                  # dashed line through t
             s+=st; acc+=st
 def t_at(m): return next(r['t'] for r in ROWS if r['depth']>=m)
 MARKS=[(3800,'THE TITANIC','3,800 m'),(8849,'MOUNT EVEREST IS THIS TALL','8,849 m')]     # passed on the way down
+def row(j):                                              # tracked positions, halfway between two frames where the film is slowed
+    a,b=ROWS[int(j)],ROWS[min(NF-1,int(j)+1)]; u=j-int(j); return a if u==0 else {k:[lerp(p,q,u) for p,q in zip(a[k],b[k])] if isinstance(a[k],list) else lerp(a[k],b[k],u) for k in a}
 def overlay(im,i):
-    j=src(i); r=ROWS[j]; t=r['t']; rew=i>=NF; d=ImageDraw.Draw(im,'RGBA'); P=lambda n:(r[n][0]*W,r[n][1]*H); dep=r['depth']
+    j=src(i); r=row(j); t=r['t']; rew=i>=NB; d=ImageDraw.Draw(im,'RGBA'); P=lambda n:(r[n][0]*W,r[n][1]*H); dep=r['depth']
     if not rew:
         a=255*fade(t,-1,3.45); txt(d,(W/2,232),'WHICH ONE SURVIVES',HK1,WHITE,a,7); txt(d,(W/2,318),'THE BOTTOM OF THE OCEAN?',HK2,GOLD,a,6)
     u=0 if rew else ss((t-3.35)/.35)                     # the depth counter starts low, then takes the hook's place
-    if rew: u=1-ss((i-NF-REW+10)/9)
+    if rew: u=1-ss((i-NB-REW+10)/9)
     y=lerp(lerp(1420,1512,0 if rew else ss((t-1.2)/.3)),222,u); h=255 if rew else 255*(1-ss((t-TO)/.3)); txt(d,(W/2,y),f'{dep:,.0f} m',DEP,WHITE,h,8); p=r['atm']; txt(d,(W/2,y+82),(f'{p:.1f}' if p<10 else f'{p:,.0f}')+'x SURFACE PRESSURE',PRE,CYAN,min(h,255*max(u,1-ss((t-1.2)/.2))) if not rew else 255,5)
     if rew: return im
     stamp(im,t,.62,1.45,'CRUSHED',(P('can')[0]+20,P('can')[1]-40),RED)
-    for k,(n,s,dy) in enumerate([('bulb','BULB',118),('balloon','BALLOON',150),('cupbase','FOAM CUP',58),('ball','CERAMIC BALL',118)]):
-        t0=1.75+.16*k; a=255*fade(t,t0,3.4)
+    for k,(n,s,dy) in enumerate([('can','EMPTY CAN',12),('bulb','BULB',118),('balloon','BALLOON',150),('cupbase','FOAM CUP',58),('ball','CERAMIC BALL',118)]):
+        t0=1.62+.16*k; a=255*fade(t,t0,3.4)
         if a: x,y=P(n); txt(d,(x-(34 if n=='balloon' else 0),y+dy-26*(1-ss((t-t0)/.14))),s,NAM,WHITE,a,5)
     if 1.7<t<3.4: x,y=P('can'); a=int(255*fade(t,1.7,3.4)); [d.line((x-62,y-243+q,x+62,y-103-q),fill=(*INK,a),width=26) for q in(0,140)]; [d.line((x-60,y-241+q,x+60,y-105-q),fill=(*RED,a),width=15) for q in(0,136)]
     stamp(im,t,TB+.42,TB+1.25,'IMPLODED',(W/2,1230),RED)
     a=int(255*fade(t,5.85,7.35))                         # balloon: outline of its size in the first shot (4 m); the fraction is of its volume at the surface
     if a:
-        x,y=P('balloon0'); q0=ROWS[0]['balloon_r']; rx=r['balloon_px']*W; ry=rx*1.22; dash(d,[(x+rx*math.sin(k/60*2*math.pi),y-ry*math.cos(k/60*2*math.pi)) for k in range(61)],GOLD,a); txt(d,(W/2,1215),'AIR SQUEEZED TO',SMA,WHITE,a,5); txt(d,(W/2,1300),f'1/{p:.0f}',STA,GOLD,a,8)
-    a=255*fade(t,TS-.75,TS+.85); txt(d,(84,1420),'DEEPEST DIVE BY A',SMA,WHITE,a,5,'lm'); txt(d,(84,1478),'COMBAT SUBMARINE',SUB_,GOLD,a,6,'lm')
+        x,y=P('balloon0'); q0=ROWS[0]['balloon_r']; rx=r['balloon_px']*W; ry=rx*1.22; dash(d,[(x+rx*math.sin(k/60*2*math.pi),y-ry*math.cos(k/60*2*math.pi)) for k in range(61)],GOLD,a); txt(d,(W/2,1205),'AIR SQUEEZED TO',SMA,WHITE,a,5); txt(d,(W/2,1288),f'1/{p:.0f}',STA,GOLD,a,8); txt(d,(W/2,1370),'OF ITS VOLUME',SMA,WHITE,a,5); txt(d,(x,y+ry-48),'START SIZE',SMA,GOLD,a,5)
+    a=255*fade(t,TS-.75,TS+.85); txt(d,(84,1362),'DEEPEST DIVE BY A',SMA,WHITE,a,5,'lm'); txt(d,(84,1418),'COMBAT SUBMARINE',SUB_,WHITE,a,6,'lm'); txt(d,(84,1496),'1,027 m',HK2,GOLD,a,7,'lm')
     a=int(255*fade(t,10.0,12.4))                         # cup: outline of its full size
     if a: dash(d,[P('cupl'),P('cupL'),P('cupR'),P('cupr'),P('cupl')],GOLD,a); x,y=P('cupfull'); txt(d,(x,y-34),'FULL SIZE',SMA,GOLD,a,5)
-    stamp(im,t,11.95,12.6,'HALF SIZE',(W/2,1500),GOLD)
+    stamp(im,t,11.75,12.42,'HALF SIZE',(W/2,1500),GOLD)
     for m,n,v in MARKS:                                  # depth signs sweep up past the camera
         k=(t-t_at(m))/.75
-        if -1<k<1: y=960-760*k; a=int(255*(1-abs(k)**3)*ss((y-395)/90)); d.line((0,y,W,y),fill=(*WHITE,int(a*.8)),width=5); txt(d,(60,y-34),n,NAM,WHITE,a,5,'lm'); txt(d,(60,y+36),v,NAM,GOLD,a,5,'lm')
-    stamp(im,t,TL+.10,TL+1.05,'THE BOTTOM',(W/2,1215),WHITE,0)
+        if -1<k<1: y=960-760*k; a=int(255*(1-abs(k)**3)*ss((y-395)/90)); d.line((0,y,96+NAM.getlength(n),y),fill=(*WHITE,int(a*.8)),width=5); txt(d,(60,y-34),n,NAM,WHITE,a,5,'lm'); txt(d,(60,y+36),v,NAM,GOLD,a,5,'lm')
+    stamp(im,t,TL+.04,TL+.37,'THE BOTTOM',(W/2,1215),WHITE,0)
+    for k,(n,s,dx,dy) in enumerate([('can','CRUSHED',0,14),('bulb','IMPLODED',0,60),('balloon','SQUEEZED',0,66),('cup','SHRUNK',0,-52)]): x,y=P(n); stamp(im,t,TL+.34+.05*k,TL+.95,s,(x+dx,y+dy),RED,-5,VER)      # every loser gets its verdict before the ball does
     stamp(im,t,TL+1.45,TO+.05,'SURVIVED',(W/2,1475),GREEN)
-    a=255*fade(t,TO+.65,99); txt(d,(W/2,1395),"IT'S HOLLOW",STA,WHITE,a,8)
-    a=255*fade(t,TO+1.05,99); txt(d,(W/2,1482),'WALL: 1.3 mm THIN',SUB_,GOLD,a,6)
-    a=255*fade(t,TO+1.50,99); txt(d,(W/2,1550),'REAL ONES REACHED THE BOTTOM IN 2009',F('Bold',38),WHITE,a,5)
+    a=255*fade(t,TO+.65,99); txt(d,(W/2,1330),"IT'S HOLLOW",STA,WHITE,a,8)
+    a=255*fade(t,TO+1.0,99); txt(d,(W/2,1414),'WALL: 1.3 mm THIN',SUB_,GOLD,a,6)
+    a=255*fade(t,TO+1.45,99); txt(d,(W/2,1492),'REAL ONES REACHED THE BOTTOM',REA,WHITE,a,6); txt(d,(W/2,1550),'ON A ROBOT SUB IN 2009',REA,WHITE,a,6)
     return im
 def source():
     if os.path.exists(WORK+'/render.mp4'): subprocess.run(['ffmpeg','-y','-v','error','-i',WORK+'/render.mp4','-q:v','1',WORK+'/src_%04d.jpg'],check=True); fs=sorted(glob.glob(WORK+'/src_*.jpg'))
     else: fs=sorted(glob.glob(WORK+'/fr/*.png'))
     assert len(fs)>=NF,f'{len(fs)} rendered frames, {NF} needed'; return fs
 def frame(fs,i):
-    j=src(i); im=Image.open(fs[j]).convert('RGB').resize((W,H),Image.LANCZOS)
-    if i>=NF:                                            # rewinding: smear neighbouring frames together
+    j=src(i); im=Image.open(fs[int(j)]).convert('RGB').resize((W,H),Image.LANCZOS)
+    if j!=int(j): im=Image.blend(im,Image.open(fs[min(NF-1,int(j)+1)]).convert('RGB').resize((W,H),Image.LANCZOS),.5)
+    if i>=NB:                                            # rewinding: smear neighbouring frames together
         k=max(1,abs(src(i)-src(max(0,i-1)))//3); im=Image.blend(im,Image.open(fs[min(NF-1,j+k)]).convert('RGB').resize((W,H)),.42)
     return overlay(im,i)
 # ---------- sound ----------
@@ -79,13 +87,13 @@ def load(k): r=subprocess.run(['ffmpeg','-v','error','-i',f'{WORK}/snd/{SOUNDS[k
 def band(x,lo,hi): X=np.fft.rfft(x); q=np.fft.rfftfreq(len(x),1/SR); X*=1/(1+(lo/np.maximum(q,1))**4)/(1+(q/hi)**4); return np.fft.irfft(X,len(x))
 def rate(x,k): return np.interp(np.arange(0,len(x)-1,k),np.arange(len(x)),x)       # k<1: slower and deeper
 def sound():
-    n=round(NOUT/FPS*SR); t=np.arange(n)/SR; rng=np.random.default_rng(4); L=np.zeros(n); S=np.zeros(n)      # dry mix, reverb send
+    n=round(NOUT/FPS*SR); t=src_t(np.arange(n)/SR); END=(NF+REW)/FPS; rng=np.random.default_rng(4); L=np.zeros(n); S=np.zeros(n)      # dry mix, reverb send
     def put(x,at,g=1,send=.25,fi=.004,fo=.05):
-        x=x.copy()*g; a,b=min(len(x)//2,int(fi*SR)),min(len(x)//2,int(fo*SR)); x[:a]*=np.linspace(0,1,a); x[len(x)-b:]*=np.linspace(1,0,b); k=int(at*SR); s=max(0,-k); k=max(0,k); m=min(len(x)-s,n-k)
+        at=out_t(at); x=x.copy()*g; a,b=min(len(x)//2,int(fi*SR)),min(len(x)//2,int(fo*SR)); x[:a]*=np.linspace(0,1,a); x[len(x)-b:]*=np.linspace(1,0,b); k=int(at*SR); s=max(0,-k); k=max(0,k); m=min(len(x)-s,n-k)
         if m>0: L[k:k+m]+=x[s:s+m]; S[k:k+m]+=send*x[s:s+m]
     norm=lambda x:x/abs(x).max(); cut=lambda x,a,b:norm(x[int(a*SR):int(b*SR)]); fat=lambda x,k:np.tanh(norm(x)*k)     # fat: denser, so short cracks still carry on a phone
-    dep=np.interp(t,[i/FPS for i in range(NOUT)],[ROWS[src(i)]['depth'] for i in range(NOUT)]); lg=np.log10(dep)/4      # 0.15 shallow .. 1 at the bottom
-    bed=norm(band(rng.normal(size=n),35,190)); hiss=norm(band(rng.normal(size=n),500,2600)); wind=np.interp(t,[0,1,12.6,15.9,16.02,NF/FPS,NF/FPS+.05,NOUT/FPS],[.05,.03,.05,.20,.0,.0,.12,.02]); L+=bed*(.05+.10*lg)+hiss*wind
+    dep=np.interp(np.arange(n)/SR,[i/FPS for i in range(NOUT)],[row(src(i))['depth'] for i in range(NOUT)]); lg=np.log10(dep)/4      # 0.15 shallow .. 1 at the bottom
+    bed=norm(band(rng.normal(size=n),35,190)); hiss=norm(band(rng.normal(size=n),500,2600)); wind=np.interp(t,[0,1,12.6,15.9,16.02,NF/FPS,NF/FPS+.05,END],[.05,.03,.05,.20,.0,.0,.12,.02]); L+=bed*(.05+.10*lg)+hiss*wind
     f0=np.interp(t,[0,5,9,12.6,16,16.05,18,21,22],[55,49,44,41,62,33,33,41,55]); ph=2*np.pi*np.cumsum(f0)/SR; dr=np.sin(ph)+.45*np.sin(1.5*ph+.4)+.25*np.sin(2.01*ph); dr=dr+.30*np.sin(4*ph+.2)+.16*np.sin(6.02*ph)+.07*np.sin(8*ph); L+=.055*dr*np.interp(t,[0,.4,4.2,4.35,5.5,12,15.95,16.1,17.2,17.6,18.2,21,22],[.3,.7,1,.25,1,1.5,2.3,1.4,.35,.35,.9,1.0,.3])
     def boom(at,g,f=42,d=5):
         x=np.arange(int(SR*1.5))/SR; put(np.sin(2*np.pi*(f*x+f*1.1*(1-np.exp(-x*14))/14))*np.exp(-x*d)+.55*norm(band(rng.normal(size=len(x)),120,900))*np.exp(-x*13),at,g*.72,.3)
@@ -100,18 +108,18 @@ def sound():
     cr=norm(load('creak')); c2=norm(load('creak2')); put(band(rate(c2,.5),120,3500),6.0,.5,.4,.05,.3); put(band(rate(cut(cr,12.2,13.6),.32),60,1400),7.0,.13,.7,.1,.6); put(band(rate(cut(cr,9.5,10.7),.26),60,1300),10.2,.15,.7,.1,.6); put(band(rate(cut(cr,3.4,4.8),.30),60,1300),13.0,.17,.7,.1,.6)
     so=norm(load('sonar')); put(band(cut(so,0,2.6),200,5000),TS-.62,.20,.8,.004,.8)
     i2=norm(load('ice2')); put(w(rate(i2,.7),5000),11.75,.42,.5)
-    b=0; at=12.7
-    while at<TL-.25: boom(at,.30+.30*(at-12.7)/3.3,46,13); at+=.62-.34*(at-12.7)/3.3             # heartbeat speeding up
+    at,q0,q1=out_t(12.7),out_t(12.7),out_t(TL)
+    while at<q1-.22: u=(at-q0)/(q1-q0); boom(float(src_t(at)),.30+.30*u,46,13); at+=.55-.29*u             # heartbeat speeding up
     boom(TL,1.35,33,2.6); x=np.arange(int(SR*1.6))/SR; put(norm(band(rng.normal(size=len(x)),200,1500))*np.exp(-x*3.2),TL+.02,.62,.4); put(fat(band(rng.normal(size=int(SR*.35)),150,1100),2)*np.exp(-np.arange(int(SR*.35))/SR*14),TL,.75,.4)
     def bell(at,f,g,d): x=np.arange(int(SR*2.4))/SR; put(sum(k*np.sin(2*np.pi*f*q*x)*np.exp(-x*d*q**.6) for q,k in((1,1),(2.76,.45),(5.4,.2),(8.9,.08))),at,g,.7,.001,.4)
-    bell(TL+1.45,1320,.12,3); bell(TO+.02,880,.07,2.2); whoosh(TO+.45,.10,.7,500,3000)
+    [put(fat(w(cut(can,.50,.72),7000),3),TL+.36+.05*k,.42,.3) for k in range(4)]; bell(TL+1.45,1320,.12,3); bell(TO+.02,880,.07,2.2); whoosh(TO+.45,.10,.7,500,3000)
     for k,f in enumerate((220,277.2,329.6,440)): x=np.arange(int(SR*3.1))/SR; put(np.sin(2*np.pi*f*x+.3*np.sin(2*np.pi*f*2*x))*np.minimum(1,x/.5)*np.exp(-x*.45),TO+.30+.07*k,.040,.6,.2,.5)
     y=np.linspace(0,1,int(SR*REW/FPS)); s0=NF/FPS; put(norm(band(rng.normal(size=len(y)),400,5000))*(.3+.7*y)*(.6+.4*np.sign(np.sin(2*np.pi*(14*y+16*y*y)))),s0,.20,.2,.01,.03); put(np.sin(2*np.pi*np.cumsum(180+1500*y**2)/SR)*np.sin(np.pi*y),s0,.09,.3); put(w(cut(can,.50,1.10))[::-1],s0+REW/FPS-.55,.45,.2,.01,.01)
     ir=lambda s:np.r_[0,band(np.random.default_rng(s).normal(size=int(SR*1.7)),120,2600)]*np.exp(-np.arange(int(SR*1.7)+1)/SR*3.4); N_=2**int(math.ceil(math.log2(n+SR*2)))
     out=[]
     for s in(1,2): k=ir(s); k/=np.sqrt((k**2).sum()); out.append(L+.9*np.fft.irfft(np.fft.rfft(S,N_)*np.fft.rfft(k,N_),N_)[:n])
     o=np.tanh(np.stack(out,1)*1.5); o*=.80/abs(o).max(); f=wave.open(WORK+'/sound.wav','wb'); f.setparams((2,2,SR,0,'NONE','')); f.writeframes((o*32767).astype('<i2').tobytes()); f.close()
-if MODE=='sheet':
+if MODE=='sheet':                                        # times are in the finished film
     fs=source(); ims=[frame(fs,round(float(a)*FPS)).resize((360,640),Image.LANCZOS) for a in ARGS]; c=min(7,len(ims)); S_=Image.new('RGB',(360*c,640*math.ceil(len(ims)/c)))
     for k,im in enumerate(ims): S_.paste(im,(360*(k%c),640*(k//c)))
     S_.save(WORK+'/sheet.png')

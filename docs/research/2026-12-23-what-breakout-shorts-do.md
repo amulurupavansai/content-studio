@@ -68,4 +68,18 @@ Five hand-sized objects hang on one frame and sink together: a sealed empty can,
 
 Left out for lack of a good source: a raw egg, a football, a ping-pong ball and a steel drum.
 
-**Test so far:** the can is a real physics simulation, and in small test frames it buckles in the first second. The rest is still to be built, and the finished video still has to pass the bar above.
+**Result (23 December):** finished at 1080x1920, 22.4 seconds, and checked against the bar.
+
+| Bar | Result |
+|---|---|
+| 1. Physical event in the first second | Yes. The can buckles at about 0.3 s |
+| 2. Question clear with the sound off | Yes. A reviewer who was told nothing named it from the first five frames |
+| 3. Something to pick | Yes. Five named objects by 2.5 s |
+| 4. A change every two to three seconds | Mostly. The reviewer's likeliest swipe point was 12.8 to 15.6 s, now shortened by 0.8 s |
+| 5. A moment worth replaying | The bulb imploding, and the ball opening |
+| 6. A second surprise | Yes. The survivor turns out to be hollow |
+| 7. Numbers sourced | Yes, in the table above. The can and bulb depths are approximate and the description says so |
+| 8. Different from the nearest hit | Yes. The egg and submarine Shorts each test one object |
+| 9. Watched in full | Checked as a sheet of three frames a second, plus loudness measurements. Compared with the nearest hits only through their written breakdowns, and the sound was measured, not heard |
+
+The reviewer's most useful point: the cup and balloon also reach the bottom, so "survives" was unclear. Each loser now gets its verdict there before the ball gets its own.
