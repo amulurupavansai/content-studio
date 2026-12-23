@@ -47,7 +47,7 @@ def overlay(im,i):
         if a: x,y=P(n); txt(d,(x-(34 if n=='balloon' else 0),y+dy-26*(1-ss((t-t0)/.14))),s,NAM,WHITE,a,5)
     if 1.7<t<3.4: x,y=P('can'); a=int(255*fade(t,1.7,3.4)); [d.line((x-62,y-243+q,x+62,y-103-q),fill=(*INK,a),width=26) for q in(0,140)]; [d.line((x-60,y-241+q,x+60,y-105-q),fill=(*RED,a),width=15) for q in(0,136)]
     stamp(im,t,TB+.42,TB+1.25,'IMPLODED',(W/2,1230),RED)
-    a=int(255*fade(t,5.85,7.35))                         # balloon: outline of its size at the surface
+    a=int(255*fade(t,5.85,7.35))                         # balloon: outline of its size in the first shot (4 m); the fraction is of its volume at the surface
     if a:
         x,y=P('balloon0'); q0=ROWS[0]['balloon_r']; rx=r['balloon_px']*W; ry=rx*1.22; dash(d,[(x+rx*math.sin(k/60*2*math.pi),y-ry*math.cos(k/60*2*math.pi)) for k in range(61)],GOLD,a); txt(d,(W/2,1215),'AIR SQUEEZED TO',SMA,WHITE,a,5); txt(d,(W/2,1300),f'1/{p:.0f}',STA,GOLD,a,8)
     a=255*fade(t,TS-.75,TS+.85); txt(d,(84,1420),'DEEPEST DIVE BY A',SMA,WHITE,a,5,'lm'); txt(d,(84,1478),'COMBAT SUBMARINE',SUB_,GOLD,a,6,'lm')
@@ -56,12 +56,12 @@ def overlay(im,i):
     stamp(im,t,11.95,12.6,'HALF SIZE',(W/2,1500),GOLD)
     for m,n,v in MARKS:                                  # depth signs sweep up past the camera
         k=(t-t_at(m))/.75
-        if -1<k<1: y=lerp(960,960-760*k,1); a=int(255*(1-abs(k)**3)); d.line((0,y,W,y),fill=(*WHITE,int(a*.8)),width=5); txt(d,(60,y-34),n,NAM,WHITE,a,5,'lm'); txt(d,(60,y+36),v,NAM,GOLD,a,5,'lm')
+        if -1<k<1: y=960-760*k; a=int(255*(1-abs(k)**3)*ss((y-395)/90)); d.line((0,y,W,y),fill=(*WHITE,int(a*.8)),width=5); txt(d,(60,y-34),n,NAM,WHITE,a,5,'lm'); txt(d,(60,y+36),v,NAM,GOLD,a,5,'lm')
     stamp(im,t,TL+.10,TL+1.05,'THE BOTTOM',(W/2,1215),WHITE,0)
     stamp(im,t,TL+1.45,TO+.05,'SURVIVED',(W/2,1475),GREEN)
     a=255*fade(t,TO+.65,99); txt(d,(W/2,1395),"IT'S HOLLOW",STA,WHITE,a,8)
-    a=255*fade(t,TO+1.25,99); txt(d,(W/2,1482),'WALL: 1.3 mm THIN',SUB_,GOLD,a,6)
-    a=255*fade(t,TO+1.95,99); txt(d,(W/2,1550),'REAL ONES REACHED THE BOTTOM IN 2009',F('Bold',38),WHITE,a,5)
+    a=255*fade(t,TO+1.05,99); txt(d,(W/2,1482),'WALL: 1.3 mm THIN',SUB_,GOLD,a,6)
+    a=255*fade(t,TO+1.50,99); txt(d,(W/2,1550),'REAL ONES REACHED THE BOTTOM IN 2009',F('Bold',38),WHITE,a,5)
     return im
 def source():
     if os.path.exists(WORK+'/render.mp4'): subprocess.run(['ffmpeg','-y','-v','error','-i',WORK+'/render.mp4','-q:v','1',WORK+'/src_%04d.jpg'],check=True); fs=sorted(glob.glob(WORK+'/src_*.jpg'))
@@ -118,9 +118,11 @@ if MODE=='sheet':
 elif MODE=='sound': sound()
 elif MODE=='full':
     fs=source(); sound(); h=int(ARGS[0]) if ARGS else H; w=h*9//16
-    m=json.loads('{'+subprocess.run(['ffmpeg','-hide_banner','-i',WORK+'/sound.wav','-af','loudnorm=I=-14:TP=-1.2:LRA=11:print_format=json','-f','null','-'],capture_output=True,text=True).stderr.rsplit('{',1)[1].split('}')[0]+'}')
-    ln=f"loudnorm=I=-14:TP=-1.2:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true"
-    p=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{w}x{h}','-r',str(FPS),'-i','-','-i',WORK+'/sound.wav','-af',ln,'-ar','48000','-c:v','libx264','-preset','slow','-crf','16','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','256k','-shortest','-movflags','+faststart',WORK+'/final.mp4'],stdin=subprocess.PIPE)
+    ms=lambda af:json.loads('{'+subprocess.run(['ffmpeg','-hide_banner','-i',WORK+'/sound.wav','-af',af+'loudnorm=I=-14:TP=-1.2:print_format=json','-f','null','-'],capture_output=True,text=True).stderr.rsplit('{',1)[1].split('}')[0]+'}')
+    g=-14-float(ms('')['input_i'])                       # gain to -14 LUFS, then a limiter on the oversampled signal so phones never clip
+    for _ in range(3): ln=f'volume={g:.2f}dB,aresample=192000,alimiter=limit=.74:attack=1.5:release=60:level=disabled,aresample=48000'; q=ms(ln+','); g+=-14-float(q['input_i'])
+    print('loudness',q['input_i'],'peak',q['input_tp']); subprocess.run(['ffmpeg','-y','-v','error','-i',WORK+'/sound.wav','-af',ln,'-c:a','pcm_s24le',WORK+'/loud.wav'],check=True)
+    p=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{w}x{h}','-r',str(FPS),'-i','-','-i',WORK+'/loud.wav','-c:v','libx264','-preset','slow','-crf','16','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','384k','-shortest','-movflags','+faststart',WORK+'/final.mp4'],stdin=subprocess.PIPE)
     for i in range(NOUT):
         im=frame(fs,i); p.stdin.write((im if h==H else im.resize((w,h),Image.LANCZOS)).tobytes())
     p.stdin.close(); assert p.wait()==0; print(NOUT,'frames',NOUT/FPS,'s')
