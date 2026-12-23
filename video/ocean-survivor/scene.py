@@ -1,7 +1,7 @@
 # blender -b --factory-startup --python scene.py -- <folder with can.npz> still <samples> <percent> <t> [<t> ...]      test frames at the given seconds
 # blender -b --factory-startup --python scene.py -- <folder with can.npz> frames <samples> <percent> <first> <last>      numbered frames into <folder>/fr/
 # can.npz comes from can.py (a cloth simulation of a sealed can crushed from outside).
-# WORK IN PROGRESS: the deep-sea backdrop, landing, on-screen text and sound are not built yet.
+# WORK IN PROGRESS: on-screen text and sound are not built yet.
 # Five hand-sized objects on one frame sink from the surface to the Challenger Deep. 1 unit = 10 cm; the five objects are at true size.
 import bpy, math, sys, numpy as np
 from mathutils import Vector, Euler, noise
@@ -15,7 +15,7 @@ rng=np.random.default_rng(5)
 CAN_M=10            # an empty sealed can faces 1 extra atmosphere by 10 m; one atmosphere is enough to crush it (chemed.chem.purdue.edu/genchem/demosheets/4.8.html)
 BULB_M=80           # A19 bulbs imploded at 6.29-11.98 atm in a tank, about 53-110 m of sea (doi.org/10.1007/s00348-015-1913-y)
 SUB_M=1027          # deepest combat submarine (guinnessworldrecords.com/world-records/103445-deepest-operational-combat-submarine)
-CUP_M,CUP_S=5000,6.5/13.5   # foam cup 13.5 cm -> 6.5 cm at 5,000 m (NOAA DeepCCZ log, 9 June 2018)
+CUP_M,CUP_S=5000,6.5/13.5   # foam cup 13.5 cm -> 6.5 cm at 5,000 m (archive.oceanexplorer.noaa.gov/explorations/18ccz/logs/june9/june9.html)
 BOTTOM=10935        # oceanservice.noaa.gov/facts/oceandepth.html
 BALL_D=8.9; BALL_T=1.27     # cm, mm: hollow ceramic spheres on Nereus, Challenger Deep, 31 May 2009 (whoi.edu/oceanus/feature/floating-without-imploding)
 # ---------- time -> depth (log-ish: every beat gets its own stretch of sea) ----------
@@ -69,7 +69,7 @@ w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; n=w.node_tree; bg=n.no
 r=N(n,'ValToRGB'); e=r.color_ramp.elements; r.color_ramp.interpolation='EASE'
 for p,c in [(.30,(.002,.022,.050)),(.47,(.006,.100,.175)),(.56,(.020,.250,.360)),(.72,(.10,.62,.74)),(.95,(.75,1.0,1.0))]: x=e.new(p); x.color=(*c,1)
 e.remove(e[0]); e.remove(e[-1]) if e[-1].position==1 else None
-n.links.new(math_(n,'ADD',math_(n,'MULTIPLY',sp.outputs[2],.5),.5),r.inputs[0]); n.links.new(r.outputs[0],bg.inputs[0]); bake(bg.inputs[1],lambda t:.0022+1.05*light(t))
+n.links.new(math_(n,'ADD',math_(n,'MULTIPLY',sp.outputs[2],.5),.5),r.inputs[0]); n.links.new(r.outputs[0],bg.inputs[0]); bake(bg.inputs[1],lambda t:.010+1.05*light(t))
 def glow(name,col,gain):                         # additive light, brighter in the middle, fading down its length
     m=bpy.data.materials.new(name); m.use_nodes=True; n=m.node_tree; n.nodes.clear(); o=N(n,'OutputMaterial'); tr=N(n,'BsdfTransparent'); em=N(n,'Emission'); ad=N(n,'AddShader'); em.inputs[0].default_value=(*col,1)
     lw=N(n,'LayerWeight'); lw.inputs[0].default_value=.5; s=N(n,'SeparateXYZ'); t=N(n,'TexCoord'); n.links.new(t.outputs['Object'],s.inputs[0]); mr=N(n,'MapRange'); mr.inputs[1].default_value=-16; mr.inputs[2].default_value=0; n.links.new(s.outputs[2],mr.inputs[0])
@@ -79,6 +79,7 @@ G=glow('shaft',(.40,.90,1),.20)
 for x,y,a,b_,lean in [(-3.4,9,.25,1.1,.24),(-1.5,12,.3,1.5,.16),(.7,10,.16,.7,.09),(2.2,13,.35,1.7,.02),(4.0,9,.2,1.0,-.06)]:
     v,f=lathe([(b_,-16),(a,0)],40); o=obj('shaft',v,f,G); o.location=(x,y,8.5); o.rotation_euler=(0,lean,0); o.visible_shadow=False; o.visible_glossy=False; o.visible_diffuse=False
 # ---------- light ----------
+lamp=lambda t:ss((depth(t)-35)/110)          # how far the frame's own lamps have taken over
 def area(name,loc,look,size,col,en,sy=None):
     l=bpy.data.lights.new(name,'AREA'); l.color=col; l.size=size; l.shape='RECTANGLE' if sy else 'SQUARE'
     if sy: l.size_y=sy
@@ -89,9 +90,8 @@ sun=bpy.data.lights.new('sun','SPOT'); so=bpy.data.objects.new('sun',sun); sc.co
 for f in range(0,NF+3,3): sun.energy=15000*light(f/FPS); sun.keyframe_insert('energy',frame=f)
 n=sun.node_tree; em=n.nodes['Emission']; tc=N(n,'TexCoord'); mp=N(n,'Mapping'); mp.inputs['Scale'].default_value=(16,16,16); vo=N(n,'TexVoronoi',voronoi_dimensions='4D',feature='SMOOTH_F1'); vo.inputs['Smoothness'].default_value=.6; n.links.new(tc.outputs['Normal'],mp.inputs[0]); n.links.new(mp.outputs[0],vo.inputs['Vector']); bake(vo.inputs['W'],lambda t:t*1.3,15)
 n.links.new(math_(n,'ADD',.25,math_(n,'MULTIPLY',math_(n,'POWER',vo.outputs['Distance'],3.0),7)),em.inputs[1])      # rippling caustics
-area('sky',(0,-1,9),(0,0,0),7,(.55,.93,1),lambda t:900*light(t)); area('back',(3.5,6,3),(0,0,0),4,(.35,.85,1),lambda t:420*light(t)+30)
-area('front',(-1.5,-9,-1),(0,0,0),5,(.6,.9,1),lambda t:120*light(t)+16)
-lamp=lambda t:ss((depth(t)-35)/110)
+area('sky',(0,-1,9),(0,0,0),7,(.55,.93,1),lambda t:900*light(t)); area('back',(3.5,6,3),(0,0,0),4,(.35,.85,1),lambda t:420*light(t)+130*lamp(t))
+area('front',(-1.5,-9,-1),(0,0,0),5,(.6,.9,1),lambda t:120*light(t)+42*lamp(t))
 # ---------- rack ----------
 RACK=empty('rack'); STEEL=mat('steel',(.10,.115,.125),.42,.9)[0]; CORD=mat('cord',(.80,.42,.10),.7)[0]; BLACK=mat('black',(.018,.02,.022),.45)[0]
 W,H=1.62,2.35
@@ -151,10 +151,18 @@ for f in range(0,NF+2,2): q=cups(f/FPS); CUP.scale=(q,q,q); CUP.location=(UP[0],
 v,f=lathe([(.0,-.02),(.40,-.02),(.40,.0),(0,.0)],48); o=obj('tray',v,f,STEEL,parent=RACK); o.location=(UP[0],0,UP[2]-.685); tube([(UP[0],0,UP[2]-.70),(UP[0],0,-H)],.03,STEEL,'stem',RACK)
 # ---------- hollow ceramic ball ----------
 CE,n,b=mat('ceramic',(.90,.885,.84),.13,0,Coat_Weight=.6,Subsurface_Weight=.08); v=[];R=BALL_D/20
-import bmesh; bm=bmesh.new(); bmesh.ops.create_uvsphere(bm,u_segments=96,v_segments=48,radius=R); me=bpy.data.meshes.new('ball'); bm.to_mesh(me); me.shade_smooth(); me.materials.append(CE); BALL=bpy.data.objects.new('ball',me); sc.collection.objects.link(BALL); BALL.parent=RACK; BALL.location=(0,-.02,-.02)
+import bmesh; bm=bmesh.new(); bmesh.ops.create_uvsphere(bm,u_segments=128,v_segments=64,radius=R); me=bpy.data.meshes.new('ball'); bm.to_mesh(me); bm.free()
+def shell(name,keep):                              # faces whose centre passes keep(), given the true 1.27 mm wall
+    b_=bmesh.new(); b_.from_mesh(me); bmesh.ops.delete(b_,geom=[f for f in b_.faces if not keep(f.calc_center_median())],context='FACES'); q=bpy.data.meshes.new(name); b_.to_mesh(q); b_.free(); q.shade_smooth(); q.materials.append(CE); o=bpy.data.objects.new(name,q); sc.collection.objects.link(o); o.parent=RACK; o.location=(0,-.02,-.02); m=o.modifiers.new('t','SOLIDIFY'); m.thickness=BALL_T/100; m.offset=-1; m.use_even_offset=True; m=o.modifiers.new('e','EDGE_SPLIT'); m.split_angle=.9; return o
+front=lambda c:c.y<0 and c.x>0
+BALL=shell('ball',lambda c:not front(c)); LID=shell('lid',front)
+for t,p in [(25.7,(0,-.02,-.02)),(26.5,(.42,-.34,-.02))]: LID.location=p; LID.keyframe_insert('location',frame=t*FPS)
+for t,a_ in [(25.7,0),(26.5,.55)]: LID.rotation_euler=(0,0,a_); LID.keyframe_insert('rotation_euler',frame=t*FPS)
+inl=bpy.data.lights.new('inside','AREA'); inl.size=.5; inl.color=(1,.9,.76); io=bpy.data.objects.new('inside',inl); sc.collection.objects.link(io); io.parent=RACK; io.location=(1.0,-1.9,.55); io.rotation_euler=(Vector((0,0,0))-io.location).to_track_quat('-Z','Y').to_euler(); io.visible_camera=False
+for t,e_ in [(25.4,0),(26.3,16)]: inl.energy=e_; inl.keyframe_insert('energy',frame=t*FPS)
 SEAM=mat('seam',(.30,.28,.25),.4)[0]; o=tube([(R*1.001*math.cos(TAU*i/96),R*1.001*math.sin(TAU*i/96),0) for i in range(97)],.004,SEAM,'seam',RACK); o.location=BALL.location; o.rotation_euler=(.35,.18,0)
 for i in range(3):
-    a=TAU*i/3+.5; tube([(R*1.015*math.cos(a)*math.sin(u),R*1.015*math.sin(a)*math.sin(u),R*1.015*math.cos(u)) for u in np.linspace(0,math.pi,25)],.011,CORD,'net',RACK).location=BALL.location
+    a=TAU*i/3+TAU/4; tube([(R*1.015*math.cos(a)*math.sin(u),R*1.015*math.sin(a)*math.sin(u),R*1.015*math.cos(u)) for u in np.linspace(0,math.pi,25)],.011,CORD,'net',RACK).location=BALL.location
 tube([(0,-.02,R),(0,0,H)],.014,CORD,'cord',RACK); tube([(0,-.02,-R-.03),(0,0,-H)],.014,CORD,'cord',RACK)
 # ---------- drifting specks (they stream up past the falling frame) ----------
 SN=mat('snow',(.85,.95,1),.9)[0]; b=SN.node_tree.nodes['Principled BSDF']; b.inputs['Emission Color'].default_value=(.6,.9,1,1); b.inputs['Emission Strength'].default_value=.06
@@ -179,6 +187,37 @@ def burst(at_,t0,count,spread,size,up):
             q=r*min(1,u*14)*(1 if u>0 else 0); o.location=p; o.scale=(q*1.12,q*1.12,q*.88); fr=(t0+t)*FPS; o.keyframe_insert('location',frame=fr); o.keyframe_insert('scale',frame=fr)
         o.hide_render=True; o.keyframe_insert('hide_render',frame=(t0*FPS)-1); o.hide_render=False; o.keyframe_insert('hide_render',frame=t0*FPS); o.hide_render=True; o.keyframe_insert('hide_render',frame=t0*FPS+34)
 burst(CP,.26,130,.75,(.012,.045),3.2)
+# ---------- the dark half: lamp beams, a submarine, sparks of living light, the sea floor ----------
+def cone(loc,look,length,r0,r1,gain):              # a lamp beam: additive light, strongest at the lamp
+    m=bpy.data.materials.new('beam'); m.use_nodes=True; n=m.node_tree; n.nodes.clear(); o=N(n,'OutputMaterial'); tr=N(n,'BsdfTransparent'); em=N(n,'Emission'); ad=N(n,'AddShader'); em.inputs[0].default_value=(1,.86,.66,1)
+    lw=N(n,'LayerWeight'); lw.inputs[0].default_value=.5; sp=N(n,'SeparateXYZ'); t=N(n,'TexCoord'); n.links.new(t.outputs['Object'],sp.inputs[0]); fall=math_(n,'EXPONENT',math_(n,'MULTIPLY',sp.outputs[2],-1.5)); g=N(n,'Value'); bake(g.outputs[0],lambda t:gain*lamp(t)); n.links.new(math_(n,'MULTIPLY',math_(n,'MULTIPLY',math_(n,'POWER',math_(n,'SUBTRACT',1,lw.outputs['Facing']),1.8),fall),g.outputs[0]),em.inputs[1])
+    n.links.new(tr.outputs[0],ad.inputs[0]); n.links.new(em.outputs[0],ad.inputs[1]); n.links.new(ad.outputs[0],o.inputs[0]); v,f=lathe([(r0,0),(r1,length)],40); q=obj('beam',v,f,m,parent=RACK); q.location=loc; q.rotation_euler=(Vector(look)-Vector(loc)).to_track_quat('Z','Y').to_euler(); q.visible_shadow=False; q.visible_glossy=False; q.visible_diffuse=False; q.visible_transmission=False
+cone((-W+.15,-.53,.05),(0,.1,0),1.5,.10,.42,.16); cone((W-.15,-.53,.05),(0,.1,0),1.5,.10,.42,.16)
+HULL,n,b=mat('hull',(.05,.075,.09),.55,.3); tsub=next(t/60 for t in range(1700) if depth(t/60)>=SUB_M); SUB=empty('sub')
+prof=[(0,-9.4),(.35,-9.2),(.75,-8.6),(1.05,-7.4),(1.2,-6),(1.25,-3),(1.25,4),(1.12,6.0),(.75,8.0),(.3,9.4),(.12,9.9),(0,9.9)]; v,f=lathe(prof,48); o=obj('hull',v,f,HULL,parent=SUB); o.rotation_euler=(0,math.pi/2,0)
+def slab(x0,x1,x2,x3,z0,z1,th):                    # tapered fin or sail in the x-z plane
+    v=[(x,y*th*(1 if z==z0 else .6),z) for y in(-1,1) for x,z in((x0,z0),(x1,z0),(x2,z1),(x3,z1))]; o=obj('fin',v,[(0,1,2,3),(7,6,5,4),(0,4,5,1),(1,5,6,2),(2,6,7,3),(3,7,4,0)],HULL,False,SUB); m=o.modifiers.new('b','BEVEL'); m.width=.09; m.segments=3; return o
+slab(-4.6,-.6,-1.1,-4.2,1.0,2.35,.34); slab(7.4,9.3,9.3,8.3,.2,2.2,.09); slab(7.4,9.3,9.3,8.3,-.2,-2.0,.09)
+for x,z,c in [(-9.25,.25,(1,.95,.8)),(-2.4,2.48,(1,.95,.8)),(9.2,2.25,(1,.2,.1))]:
+    m=mat('nav',(0,0,0),.5)[0]; b=m.node_tree.nodes['Principled BSDF']; b.inputs['Emission Color'].default_value=(*c,1); b.inputs['Emission Strength'].default_value=60; v,f=lathe([(0,-.05),(.05,0),(0,.05)],12); o=obj('nav',v,f,m,parent=SUB); o.location=(x,-.15,z)
+SUB.rotation_euler=(0,.03,.30); SUB.scale=(.68,)*3
+for i in range(0,97): t=tsub-1.6+i/30; SUB.location=(1.2-(t-tsub)*1.5,33,(t-tsub)*12+4.6); SUB.keyframe_insert('location',frame=t*FPS)
+for k,on in [(tsub-1.6,True),(tsub+1.6,False)]:
+    for o in SUB.children: o.hide_render=on; o.keyframe_insert('hide_render',frame=round(k*FPS)-1); o.hide_render=not on; o.keyframe_insert('hide_render',frame=round(k*FPS))
+l=bpy.data.lights.new('subrim','AREA'); l.size=16; l.color=(.25,.7,1); o=bpy.data.objects.new('subrim',l); sc.collection.objects.link(o); o.location=(3,40,17); o.rotation_euler=(Vector((0,33,3))-o.location).to_track_quat('-Z','Y').to_euler(); o.visible_camera=False
+for t,e_ in [(tsub-2,0),(tsub-1.2,15000),(tsub+1.2,15000),(tsub+1.7,0)]: l.energy=e_; l.keyframe_insert('energy',frame=t*FPS)
+BIO=mat('bio',(0,0,0),.5)[0]; b=BIO.node_tree.nodes['Principled BSDF']; b.inputs['Emission Color'].default_value=(.10,.75,1,1); bake(b.inputs['Emission Strength'],lambda t:9*ss((t-9)/2)*(1-ss((t-22)/1.5)))
+c=rng.uniform((-7,2,-60),(7,12,60),(240,3)); d=np.array([(1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1)]); v=(c[:,None]+d[None]*rng.uniform(.012,.03,240)[:,None,None]).reshape(-1,3); f=(np.array([(0,2,4),(2,1,4),(1,3,4),(3,0,4),(2,0,5),(1,2,5),(3,1,5),(0,3,5)])[None]+6*np.arange(240)[:,None,None]).reshape(-1,3); o=obj('bio',v,f,BIO)
+for fr in range(0,NF+1,2): t=fr/FPS; o.location=(0,0,-55+max(0,t-9)*7.4); o.keyframe_insert('location',frame=fr)
+T_LAND=23.6; MUD,n,b=mat('mud',(.30,.235,.16),.95); tc=N(n,'TexCoord'); t_=N(n,'TexNoise'); t_.inputs['Scale'].default_value=1.6; t_.inputs['Detail'].default_value=9; n.links.new(tc.outputs['Object'],t_.inputs['Vector']); bp=N(n,'Bump'); bp.inputs['Strength'].default_value=.6; bp.inputs['Distance'].default_value=.12; n.links.new(t_.outputs[0],bp.inputs['Height']); n.links.new(bp.outputs[0],b.inputs['Normal'])
+g=np.linspace(-1,1,140); X,Y=np.meshgrid(g*11,g*11+4); Z=np.array([.35*noise.fractal(Vector((x*.35,y*.35,3)),1,2,5)-.30*math.exp(-((x/1.9)**2+(y/.7)**2)) for x,y in zip(X.ravel(),Y.ravel())]); v=np.c_[X.ravel(),Y.ravel(),Z]; i=np.arange(139*140).reshape(139,140)[:,:-1].ravel(); FLOOR=obj('floor',v,np.c_[i,i+1,i+141,i+140],MUD)
+for fr in range(round((T_LAND-1.2)*FPS),NF+1): t=fr/FPS; u=max(0,T_LAND-t); FLOOR.location=(0,0,-H-.02-11*u*min(1,u/.35)); FLOOR.keyframe_insert('location',frame=fr)
+FLOOR.hide_render=True; FLOOR.keyframe_insert('hide_render',frame=0); FLOOR.hide_render=False; FLOOR.keyframe_insert('hide_render',frame=round((T_LAND-1.2)*FPS))
+PUFF=bpy.data.materials.new('puff'); PUFF.use_nodes=True; n=PUFF.node_tree; n.nodes.clear(); o_=N(n,'OutputMaterial'); vs=N(n,'VolumePrincipled'); vs.inputs['Color'].default_value=(.62,.50,.36,1); tc=N(n,'TexCoord'); t_=N(n,'TexNoise'); t_.inputs['Scale'].default_value=1.5; t_.inputs['Detail'].default_value=5; n.links.new(tc.outputs['Object'],t_.inputs['Vector']); g_=N(n,'TexGradient',gradient_type='SPHERICAL'); n.links.new(tc.outputs['Object'],g_.inputs[0]); GA=N(n,'Value'); bake(GA.outputs[0],lambda t:0 if t<T_LAND else 5.5*math.exp(-(t-T_LAND)*.55),1)
+n.links.new(math_(n,'MULTIPLY',math_(n,'MULTIPLY',math_(n,'MAXIMUM',math_(n,'SUBTRACT',t_.outputs[0],.42),0),math_(n,'MULTIPLY',g_.outputs[0],5)),GA.outputs[0]),vs.inputs['Density']); n.links.new(vs.outputs[0],o_.inputs['Volume'])
+bm=bmesh.new(); bmesh.ops.create_icosphere(bm,subdivisions=4,radius=1); me=bpy.data.meshes.new('puff'); bm.to_mesh(me); me.materials.append(PUFF); PF=bpy.data.objects.new('puff',me); sc.collection.objects.link(PF)
+for fr in range(round(T_LAND*FPS),NF+1,2): t=fr/FPS-T_LAND; e=1-math.exp(-t*1.7); PF.scale=(1.6+2.3*e,.8+1.6*e,.35+1.15*e); PF.location=(0,0,-H-.1+.35*e); PF.keyframe_insert('scale',frame=fr); PF.keyframe_insert('location',frame=fr)
+PF.hide_render=True; PF.keyframe_insert('hide_render',frame=0); PF.hide_render=False; PF.keyframe_insert('hide_render',frame=round(T_LAND*FPS))
 # ---------- the bulb implodes: about 90 glass pieces rush in, meet, and scatter ----------
 BULB.hide_render=False; BULB.keyframe_insert('hide_render',frame=round(T_BULB*FPS)-1); BULB.hide_render=True; BULB.keyframe_insert('hide_render',frame=round(T_BULB*FPS)); FILO.keyframe_insert('hide_render',frame=round(T_BULB*FPS)+2); FILO.hide_render=True; FILO.keyframe_insert('hide_render',frame=round(T_BULB*FPS)+3)
 prof=[(0,-.55),(.06,-.546),(.10,-.542),(.15,-.53),(.19,-.51),(.23,-.48),(.262,-.45),(.285,-.405),(.298,-.36),(.301,-.315),(.30,-.27),(.293,-.225),(.283,-.18),(.265,-.13),(.245,-.08),(.222,-.03),(.20,.02),(.18,.06),(.165,.10)]
@@ -198,9 +237,9 @@ SW=mat('shock',(1,1,1),.0,0,Transmission_Weight=1.0,IOR=1.035)[0]; bm=bmesh.new(
 for k in range(0,15): q=.05+k*.17; o.scale=(q,q,q); o.keyframe_insert('scale',frame=f0+5+k)
 o.hide_render=True; o.keyframe_insert('hide_render',frame=f0+4); o.hide_render=False; o.keyframe_insert('hide_render',frame=f0+5); o.hide_render=True; o.keyframe_insert('hide_render',frame=f0+19)
 # ---------- sway and camera ----------
-for f in range(0,NF+3,3): t=f/FPS; RACK.rotation_euler=(.025*math.sin(t*.9),.030*math.sin(t*1.25+.6),.10*math.sin(t*.55)); RACK.keyframe_insert('rotation_euler',frame=f)
+for f in range(0,NF+3,3): t=f/FPS; k=1-ss((t-23.2)/.5); RACK.rotation_euler=(.025*math.sin(t*.9)*k,.030*math.sin(t*1.25+.6)*k,.10*math.sin(t*.55)*k); RACK.keyframe_insert('rotation_euler',frame=f)
 cam=bpy.data.cameras.new('cam'); C=bpy.data.objects.new('cam',cam); sc.collection.objects.link(C); sc.camera=C; cam.sensor_fit='VERTICAL'; cam.sensor_height=36; cam.lens=58; cam.dof.use_dof=True; cam.dof.aperture_fstop=1.1
-SHOTS=[(0,(CP[0]+.10,0,CP[2]-.05),4.3),(.95,(CP[0]+.12,0,CP[2]-.10),4.7),(1.55,(0,0,.18),11.6),(5.0,(0,0,.15),11.2),(5.6,(BP[0]-.05,0,BP[2]-.15),4.6),(7.2,(BP[0]-.05,0,BP[2]-.15),4.4),(7.8,(0,0,.1),11.6),(28,(0,0,.1),11.2)]
+SHOTS=[(0,(CP[0]+.10,0,CP[2]-.05),4.3),(.95,(CP[0]+.12,0,CP[2]-.10),4.7),(1.55,(0,0,.18),11.6),(5.0,(0,0,.15),11.2),(5.6,(BP[0]-.05,0,BP[2]-.15),4.6),(7.2,(BP[0]-.05,0,BP[2]-.15),4.4),(7.8,(0,0,.1),11.6),(16.6,(0,0,.1),11.3),(17.3,(UP[0]-.1,0,UP[2]-.1),4.6),(19.0,(UP[0]-.1,0,UP[2]-.25),4.3),(19.7,(0,0,0),11.4),(24.6,(0,0,-.1),11.2),(25.6,(0,0,.02),3.9),(28,(.10,0,.02),3.4)]
 for f in range(0,NF+1):
     t=f/FPS
     for (a,p,q),(b_,p2,q2) in zip(SHOTS,SHOTS[1:]):

@@ -62,7 +62,7 @@ Five hand-sized objects hang on one frame and sink together: a sealed empty can,
 | 80 m | The bulb implodes. In a tank, bulbs went at 6.29 to 11.98 atmospheres, about 53 to 110 m of sea | [Experiments in Fluids, 2015](https://link.springer.com/10.1007/s00348-015-1913-y) | Good. From the abstract; depths are our conversion |
 | All the way | Air in the balloon shrinks to about 1/11 of its volume at 100 m | Boyle's law | Good at shallow depth, approximate deep down |
 | 1,027 m | Deepest dive by a combat submarine | [Guinness World Records](https://www.guinnessworldrecords.com/world-records/103445-deepest-operational-combat-submarine) | Good. Other sources say 1,020 m |
-| 5,000 m | A foam cup shrank from 13.5 cm to 6.5 cm and kept its shape | NOAA Ocean Exploration, DeepCCZ log, 9 June 2018 | Good. Read in search results; the page has moved, so find its new address before publishing |
+| 5,000 m | A foam cup shrank from 13.5 cm to 6.5 cm, at almost 500 times surface pressure | [NOAA DeepCCZ log, 9 June 2018](https://archive.oceanexplorer.noaa.gov/explorations/18ccz/logs/june9/june9.html) | Good. Quoted from the page |
 | 10,935 m | Depth of the Challenger Deep, about 1,070 times surface pressure | [NOAA](https://oceanservice.noaa.gov/facts/oceandepth.html) | Good |
 | The survivor | Hollow ceramic balls, 3.5 inches wide with a wall about 0.05 inch thick (8.9 cm and 1.3 mm), rated to 16,500 psi, used on the vehicle Nereus, which reached the Challenger Deep on 31 May 2009 | [Woods Hole](https://www.whoi.edu/oceanus/feature/floating-without-imploding/) | Good. The article says a small chance of failure remained |
 
