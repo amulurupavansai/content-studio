@@ -264,6 +264,15 @@ for f in range(0,NF+1):
 # ---------- render ----------
 R=sc.render; R.engine='CYCLES'; cy=sc.cycles; cy.use_denoising=True; cy.max_bounces=8; cy.transmission_bounces=8; cy.transparent_max_bounces=12; cy.caustics_reflective=False; cy.caustics_refractive=False; cy.sample_clamp_indirect=6; R.resolution_x=1080; R.resolution_y=1920; R.use_motion_blur=True; R.motion_blur_shutter=.32
 sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Medium High Contrast'; R.use_persistent_data=True
+GPU=''                                            # use the graphics card when there is one
+for kind in('OPTIX','CUDA'):
+    try:
+        pr=bpy.context.preferences.addons['cycles'].preferences; pr.compute_device_type=kind; pr.get_devices(); gp=[d for d in pr.devices if d.type==kind]
+        if gp:
+            for d in pr.devices: d.use=d.type==kind
+            cy.device='GPU'; GPU=kind; cy.denoiser='OPTIX' if kind=='OPTIX' else 'OPENIMAGEDENOISE'; break
+    except Exception as x_: pass
+print('device',GPU or 'CPU')
 if MODE=='still':
     cy.samples=int(ARGS[0]); R.resolution_percentage=int(ARGS[1])
     for t in ARGS[2:]: sc.frame_set(round(float(t)*FPS)); R.filepath=f'{HERE}/s_{float(t):05.2f}.png'; bpy.ops.render.render(write_still=True)
