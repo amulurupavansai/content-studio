@@ -13,7 +13,7 @@ def src(i):                                              # which rendered frame 
     if i<NF: return i
     u=(i-NF+1)/REW; return max(0,round((NF-1)*(1-ss(u)**.9)))
 F=lambda n,s: ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-%s.otf'%n,s)
-HK1,HK2,DEP,PRE,NAM,STA,SUB_,SMA=F('ExtraBold',86),F('ExtraBold',64),F('ExtraBold',104),F('Bold',42),F('ExtraBold',40),F('ExtraBold',92),F('Bold',50),F('SemiBold',38)
+HK1,HK2,DEP,PRE,NAM,STA,SUB_,SMA=F('ExtraBold',86),F('ExtraBold',64),F('ExtraBold',104),F('Bold',42),F('ExtraBold',46),F('ExtraBold',92),F('Bold',50),F('SemiBold',38)
 WHITE,GOLD,RED,GREEN,CYAN,INK=(255,255,255),(255,205,64),(255,84,66),(120,235,130),(150,228,255),(3,14,26)
 def txt(d,xy,s,f,col,a=255,sw=6,anchor='mm'):
     if a>3: d.text(xy,s,font=f,fill=(*col,int(a)),anchor=anchor,stroke_width=sw,stroke_fill=(*INK,int(a*.92)))
@@ -39,29 +39,29 @@ def overlay(im,i):
         a=255*fade(t,-1,3.45); txt(d,(W/2,232),'WHICH ONE SURVIVES',HK1,WHITE,a,7); txt(d,(W/2,318),'THE BOTTOM OF THE OCEAN?',HK2,GOLD,a,6)
     u=0 if rew else ss((t-3.35)/.35)                     # the depth counter starts low, then takes the hook's place
     if rew: u=1-ss((i-NF-REW+10)/9)
-    y=lerp(lerp(1420,1512,0 if rew else ss((t-1.2)/.3)),222,u); txt(d,(W/2,y),f'{dep:,.0f} m',DEP,WHITE,255,8); p=r['atm']; txt(d,(W/2,y+82),(f'{p:.1f}' if p<10 else f'{p:,.0f}')+'x SURFACE PRESSURE',PRE,CYAN,255*max(u,1-ss((t-1.2)/.2)) if not rew else 255,5)
+    y=lerp(lerp(1420,1512,0 if rew else ss((t-1.2)/.3)),222,u); h=255 if rew else 255*(1-ss((t-TO)/.3)); txt(d,(W/2,y),f'{dep:,.0f} m',DEP,WHITE,h,8); p=r['atm']; txt(d,(W/2,y+82),(f'{p:.1f}' if p<10 else f'{p:,.0f}')+'x SURFACE PRESSURE',PRE,CYAN,min(h,255*max(u,1-ss((t-1.2)/.2))) if not rew else 255,5)
     if rew: return im
     stamp(im,t,.62,1.45,'CRUSHED',(P('can')[0]+20,P('can')[1]-40),RED)
     for k,(n,s,dy) in enumerate([('bulb','BULB',118),('balloon','BALLOON',150),('cupbase','FOAM CUP',58),('ball','CERAMIC BALL',118)]):
         t0=1.75+.16*k; a=255*fade(t,t0,3.4)
         if a: x,y=P(n); txt(d,(x-(34 if n=='balloon' else 0),y+dy-26*(1-ss((t-t0)/.14))),s,NAM,WHITE,a,5)
-    if 1.7<t<3.4: x,y=P('can'); a=int(255*fade(t,1.7,3.4)); [d.line((x-62,y-215+q,x+62,y-75-q),fill=(*INK,a),width=26) for q in(0,140)]; [d.line((x-60,y-213+q,x+60,y-77-q),fill=(*RED,a),width=15) for q in(0,136)]
+    if 1.7<t<3.4: x,y=P('can'); a=int(255*fade(t,1.7,3.4)); [d.line((x-62,y-243+q,x+62,y-103-q),fill=(*INK,a),width=26) for q in(0,140)]; [d.line((x-60,y-241+q,x+60,y-105-q),fill=(*RED,a),width=15) for q in(0,136)]
     stamp(im,t,TB+.42,TB+1.25,'IMPLODED',(W/2,1230),RED)
     a=int(255*fade(t,5.85,7.35))                         # balloon: outline of its size at the surface
     if a:
-        x,y=P('balloon0'); q0=ROWS[0]['balloon_r']; rx=r['balloon_px']*W; ry=rx*1.22; dash(d,[(x+rx*math.sin(k/60*2*math.pi),y-ry*math.cos(k/60*2*math.pi)) for k in range(61)],GOLD,a); txt(d,(W/2,1240),f'SQUEEZED TO 1/{p:.0f}',SUB_,WHITE,a,6); txt(d,(W/2,1300),'OF ITS SIZE',SMA,GOLD,a,5)
-    a=255*fade(t,TS-.75,TS+.85); txt(d,(W/2,1180),'DEEPEST DIVE BY A',SMA,WHITE,a,5); txt(d,(W/2,1238),'COMBAT SUBMARINE',SUB_,GOLD,a,6)
+        x,y=P('balloon0'); q0=ROWS[0]['balloon_r']; rx=r['balloon_px']*W; ry=rx*1.22; dash(d,[(x+rx*math.sin(k/60*2*math.pi),y-ry*math.cos(k/60*2*math.pi)) for k in range(61)],GOLD,a); txt(d,(W/2,1215),'AIR SQUEEZED TO',SMA,WHITE,a,5); txt(d,(W/2,1300),f'1/{p:.0f}',STA,GOLD,a,8)
+    a=255*fade(t,TS-.75,TS+.85); txt(d,(84,1420),'DEEPEST DIVE BY A',SMA,WHITE,a,5,'lm'); txt(d,(84,1478),'COMBAT SUBMARINE',SUB_,GOLD,a,6,'lm')
     a=int(255*fade(t,10.0,12.4))                         # cup: outline of its full size
     if a: dash(d,[P('cupl'),P('cupL'),P('cupR'),P('cupr'),P('cupl')],GOLD,a); x,y=P('cupfull'); txt(d,(x,y-34),'FULL SIZE',SMA,GOLD,a,5)
-    stamp(im,t,11.95,12.6,'HALF SIZE',(W/2,1190),GOLD)
+    stamp(im,t,11.95,12.6,'HALF SIZE',(W/2,1500),GOLD)
     for m,n,v in MARKS:                                  # depth signs sweep up past the camera
-        k=(t-t_at(m))/.55
+        k=(t-t_at(m))/.75
         if -1<k<1: y=lerp(960,960-760*k,1); a=int(255*(1-abs(k)**3)); d.line((0,y,W,y),fill=(*WHITE,int(a*.8)),width=5); txt(d,(60,y-34),n,NAM,WHITE,a,5,'lm'); txt(d,(60,y+36),v,NAM,GOLD,a,5,'lm')
-    stamp(im,t,TL+.10,TL+1.05,'THE BOTTOM',(W/2,1000),WHITE,0)
-    stamp(im,t,TL+1.45,TO+.05,'SURVIVED',(W/2,1240),GREEN)
-    a=255*fade(t,TO+.65,99); txt(d,(W/2,1235),"IT'S HOLLOW",STA,WHITE,a,8)
-    a=255*fade(t,TO+1.25,99); txt(d,(W/2,1322),'WALL: 1.3 mm THIN',SUB_,GOLD,a,6)
-    a=255*fade(t,TO+1.95,99); txt(d,(W/2,1392),'REAL ONES REACHED THE BOTTOM IN 2009',F('Bold',38),WHITE,a,5)
+    stamp(im,t,TL+.10,TL+1.05,'THE BOTTOM',(W/2,1215),WHITE,0)
+    stamp(im,t,TL+1.45,TO+.05,'SURVIVED',(W/2,1475),GREEN)
+    a=255*fade(t,TO+.65,99); txt(d,(W/2,1395),"IT'S HOLLOW",STA,WHITE,a,8)
+    a=255*fade(t,TO+1.25,99); txt(d,(W/2,1482),'WALL: 1.3 mm THIN',SUB_,GOLD,a,6)
+    a=255*fade(t,TO+1.95,99); txt(d,(W/2,1550),'REAL ONES REACHED THE BOTTOM IN 2009',F('Bold',38),WHITE,a,5)
     return im
 def source():
     if os.path.exists(WORK+'/render.mp4'): subprocess.run(['ffmpeg','-y','-v','error','-i',WORK+'/render.mp4','-q:v','1',WORK+'/src_%04d.jpg'],check=True); fs=sorted(glob.glob(WORK+'/src_*.jpg'))
