@@ -32,7 +32,7 @@ STEM=.042 # stroke of the letters, as a share of the type size
 FONT=bpy.data.fonts.load(os.path.join(OUT,'neon.ttf'))
 def word(s,h,w,m,y=-.13):
     cu=bpy.data.curves.new(s,'FONT'); cu.body=s; cu.font=FONT; cu.size=1; cu.align_x='CENTER'; cu.space_character=1.06; o=bpy.data.objects.new(s,cu); link(o); bpy.context.view_layer.update()
-    k=min(h/.70,w/o.dimensions.x); r=k*STEM*.27; cu.size=k; cu.offset=-r; cu.bevel_depth=r; cu.bevel_resolution=4; cu.extrude=.001; cu.materials.append(m); o.rotation_euler=(math.pi/2,0,0); o.location=(0,y,z); bpy.context.view_layer.update(); return o,k*.70
+    k=min(h/.70,w/o.dimensions.x); r=k*STEM*.14; cu.size=k; cu.offset=-r; cu.bevel_depth=r; cu.bevel_resolution=4; cu.extrude=.001; cu.materials.append(m); o.rotation_euler=(math.pi/2,0,0); o.location=(0,y,z); bpy.context.view_layer.update(); return o,k*.70
 def tube(pts,r,m,name='tube'):
     cu=bpy.data.curves.new(name,'CURVE'); cu.dimensions='3D'; cu.bevel_depth=r; cu.bevel_resolution=4; s=cu.splines.new('POLY'); s.points.add(len(pts)-1)
     for p,q in zip(s.points,pts): p.co=(*q,1)
