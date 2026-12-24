@@ -30,7 +30,7 @@ def overlay(im,i):
     j=src(i); r=ROWS[j]; t=r['t']; rew=i>=NF; d=ImageDraw.Draw(im,'RGBA'); P=lambda n:(r[n][0]*W,r[n][1]*H)
     if not rew: a=255*fade(t,-1,3.75); txt(d,(W/2,226),'WHICH ONE SURVIVES',HK1,WHITE,a,7); txt(d,(W/2,322),'THE HEAT OF VENUS?',HK2,GOLD,a,7)
     u=float(t>2.9) if not rew else 1-ss((i-NF-REW+10)/9); y=lerp(1408,214,u); h=255*(1-ss((t-TL-1.35)/.15)) if not rew else 255      # the thermometer starts low, then takes the hook's place
-    if not rew: h*=1-fade(t,2.0,3.72,.12,.12)
+    if not rew: h*=1-fade(t,1.72,3.72,.12,.12)
     if u<.5 and h>3: d.rounded_rectangle((W/2-210,y-78,W/2+210,y+128),40,fill=(25,10,2,int(h*.62)))
     txt(d,(W/2,y),f"{r['c']:.0f}°C",TEM,WHITE,h,8); txt(d,(W/2,y+86),f"{r['km']:.0f} KM UP" if r['km']>.5 else 'ON THE GROUND',PRE,GOLD,h,5)
     if rew: return im
