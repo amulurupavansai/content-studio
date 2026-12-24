@@ -17,7 +17,7 @@ Instagram figures are from Buffer, YouTube figures from vidIQ.
 
 - **New channel.** One video, one subscriber, so YouTube has little to go on. This is our reading.
 - **A wider slump, reported but not confirmed.** In [one YouTube Community thread](https://support.google.com/youtube/thread/480325691/new-shorts-get-almost-no-shorts-feed-views-since-dec-2-2026?hl=en) about new Shorts getting almost no feed views since 2 December, 273 people say they have the same question. One says the same videos did well on Instagram. We found no explanation from YouTube.
-- **Lowest access level, perhaps.** YouTube refused a second upload on the same day. [YouTube says](https://support.google.com/youtube/answer/9890437?hl=en) verifying can raise daily limits, and that phone verification is needed to apply for monetization. It does not say that verifying brings more views.
+- **Lowest access level, perhaps.** Buffer refused a second upload on the same day, citing a daily limit for the channel. We do not know whether that limit is set by YouTube or Buffer. [YouTube says](https://support.google.com/youtube/answer/9890437?hl=en) verifying can raise daily limits, and that phone verification is needed to apply for monetization. It does not say that verifying brings more views.
 - **Our opening is weak.** Two seconds of a still model. That did not stop Instagram, but it will not help.
 
 ## What we do about it
