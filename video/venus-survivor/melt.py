@@ -6,7 +6,7 @@ from mathutils import Vector
 OUT,NAME,*ARGS=sys.argv[sys.argv.index('--')+1:]; RES=int(ARGS[0]) if ARGS else 90; TAU=2*math.pi
 for o in list(bpy.data.objects): bpy.data.objects.remove(o)
 sc=bpy.context.scene; sc.render.fps=30; link=sc.collection.objects.link
-SPEC=dict(choc=dict(n=60,visc=.10),duck=dict(n=66,visc=.13),tin=dict(n=60,visc=.10),lead=dict(n=60,visc=.06))[NAME]
+SPEC=dict(choc=dict(n=60,visc=.10),duck=dict(n=66,visc=.34),tin=dict(n=60,visc=.10),lead=dict(n=60,visc=.06))[NAME]
 def lathe(prof,n=48):
     v=[(r*math.cos(TAU*j/n),r*math.sin(TAU*j/n),z) for r,z in prof for j in range(n)]
     return v,[(i*n+j,i*n+(j+1)%n,(i+1)*n+(j+1)%n,(i+1)*n+j) for i in range(len(prof)-1) for j in range(n)]
@@ -29,7 +29,7 @@ def shape():
         return union(p,.014)
     if NAME=='duck':
         p=[ball((.04,0,.42),(.56,.42,.38)),ball((-.24,0,.98),.335),cyl((-.14,0,.60),(-.22,0,.86),.27,.23),ball((.52,0,.60),(.20,.24,.17)),cyl((.48,0,.58),(.74,0,.86),.17,.03),ball((.10,-.36,.48),(.30,.12,.19)),ball((.10,.36,.48),(.30,.12,.19))]
-        return union(p,.022,14)
+        o=union(p,.022,14); o.scale=(.88,)*3; bpy.context.view_layer.objects.active=o; o.select_set(True); bpy.ops.object.transform_apply(location=False,rotation=False,scale=True); return o      # rubber ducks are small and light
     if NAME=='tin':                                          # a toy soldier at attention with his musket
         p=[cyl((0,0,.02),(0,0,.10),.34,.32),cyl((-.085,0,.08),(-.075,0,.62),.075,.085),cyl((.085,0,.08),(.075,0,.62),.075,.085),cyl((0,0,.56),(0,0,1.02),.175,.215),ball((0,0,1.02),(.225,.15,.09)),cyl((0,0,1.04),(0,0,1.16),.07),ball((0,0,1.23),(.115,.12,.135)),cyl((0,0,1.29),(0,0,1.60),.135,.150),cyl((0,-.06,1.30),(0,-.13,1.285),.13,.10),
            cyl((-.225,0,1.0),(-.27,-.02,.62),.065,.055),cyl((.225,0,1.0),(.285,-.05,.74),.065,.055),cyl((.285,-.05,.74),(.27,-.12,.62),.055,.05),cyl((.31,-.10,.40),(.31,-.02,1.62),.026,.020),box((.31,-.11,.42),(.055,.10,.26)),ball((0,0,1.63),(.05,.05,.09)),box((0,-.185,.86),(.05,.03,.30)),box((0,-.01,.60),(.38,.34,.05)),ball((-.05,-.10,.12),(.075,.12,.05)),ball((.09,-.10,.12),(.075,.12,.05))]

@@ -64,8 +64,8 @@ def show(o,a,b):                                         # visible from frame a 
     for f,h in((0,a>0),(a,False),(b,True)):
         if f<=NF: o.hide_render=h; o.keyframe_insert('hide_render',frame=f)
 # ---------- sky: bright haze in the clouds, orange gloom below ----------
-HZ=lambda t:lerp(lerp((1.0,.70,.24),(1.0,.40,.055),low(t)),(.86,.255,.028),deep(t)*low(t))          # colour of the haze
-HG=lambda t:1.05-.30*low(t)-.12*deep(t)
+HZ=lambda t:lerp(lerp((1.0,.56,.10),(1.0,.40,.055),low(t)),(.86,.255,.028),deep(t)*low(t))          # colour of the haze
+HG=lambda t:.80-.05*low(t)-.12*deep(t)
 w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; n=w.node_tree; bg=n.nodes['Background']; tc=N(n,'TexCoord'); sp=N(n,'SeparateXYZ'); n.links.new(tc.outputs['Generated'],sp.inputs[0]); up=math_(n,'ADD',math_(n,'MULTIPLY',sp.outputs[2],.5),.5)
 r=N(n,'ValToRGB'); r.color_ramp.interpolation='EASE'; e=r.color_ramp.elements; e[0].position=.10; e[0].color=(.10,.085,.075,1); e[1].position=.95; e[1].color=(1.55,1.5,1.4,1)
 for p,c in((.40,(.42,.38,.35)),(.52,(.86,.84,.82)),(.66,(1.12,1.10,1.06))): x=e.new(p); x.color=(*c,1)
@@ -76,8 +76,8 @@ def hazed(m,k,full=1.0):                                 # fades a far-away mate
 # clouds: soft noisy cards that stream upwards, gone once we are below them
 def cloud(col,gain,seed):
     m=bpy.data.materials.new('cloud'); m.use_nodes=True; n=m.node_tree; n.nodes.clear(); o=N(n,'OutputMaterial'); tr=N(n,'BsdfTransparent'); em=N(n,'Emission'); mi=N(n,'MixShader'); t=N(n,'TexCoord'); g=N(n,'TexGradient',gradient_type='SPHERICAL'); n.links.new(t.outputs['Object'],g.inputs[0]); q=N(n,'TexNoise',noise_dimensions='4D'); q.inputs['W'].default_value=seed; q.inputs['Scale'].default_value=1.7; q.inputs['Detail'].default_value=7; q.inputs['Roughness'].default_value=.55; n.links.new(t.outputs['Object'],q.inputs['Vector'])
-    a=math_(n,'MULTIPLY',math_(n,'MULTIPLY',math_(n,'POWER',g.outputs[0],1.3),math_(n,'MAXIMUM',math_(n,'SUBTRACT',q.outputs[0],.36),0)),gain); n.links.new(math_(n,'MINIMUM',a,.9),mi.inputs[0]); em.inputs[0].default_value=(*col,1); n.links.new(math_(n,'ADD',.62,math_(n,'MULTIPLY',q.outputs[0],.75)),em.inputs[1]); n.links.new(tr.outputs[0],mi.inputs[1]); n.links.new(em.outputs[0],mi.inputs[2]); n.links.new(mi.outputs[0],o.inputs[0]); return m
-CL=[cloud(c,4.6,i*3.1) for i,c in enumerate([(1.0,.74,.30),(1.0,.64,.20),(1.0,.84,.48)])]
+    a=math_(n,'MULTIPLY',math_(n,'MULTIPLY',math_(n,'POWER',g.outputs[0],1.3),math_(n,'MAXIMUM',math_(n,'SUBTRACT',q.outputs[0],.36),0)),gain); n.links.new(math_(n,'MINIMUM',a,.9),mi.inputs[0]); em.inputs[0].default_value=(*col,1); n.links.new(math_(n,'ADD',.42,math_(n,'MULTIPLY',q.outputs[0],.85)),em.inputs[1]); n.links.new(tr.outputs[0],mi.inputs[1]); n.links.new(em.outputs[0],mi.inputs[2]); n.links.new(mi.outputs[0],o.inputs[0]); return m
+CL=[cloud(c,4.6,i*3.1) for i,c in enumerate([(1.0,.62,.16),(1.0,.52,.10),(1.0,.76,.32)])]
 speed=lambda t:(7+6*ss(t/3)+5*ss((t-12.6)/1.5))*(1-.55*sum(ss((t-a+.2)/.3)*(1-ss((t-a-1.9)/.4)) for a in T0.values())) if t<T_LAND else 0
 pos=np.concatenate([[0],np.cumsum([speed(f/FPS)/FPS for f in range(NF+1)])])
 for i in range(46):
@@ -106,7 +106,7 @@ tube([(-W,0,H),(0,0,H+1.5),(W,0,H)],.020,CORD,'bridle',RACK); tube([(0,0,H+1.5),
 for k,(x,y,z) in POS.items():
     s=.52 if k=='glass' else SCL.get(k,1); v,f=lathe([(0,-.05),(.60,-.05),(.64,-.03),(.66,.035),(.635,.04),(.61,.0),(0,0)],72); o=obj('dish',[(a*s,b*s,c) for a,b,c in v],f,DISH,parent=RACK); o.location=(x,y,z); m=o.modifiers.new('e','EDGE_SPLIT'); m.split_angle=.9
 # ---------- the four that melt: one mesh per simulated frame ----------
-MAT=dict(choc=mat('choc',(.085,.026,.011),.30,0,Coat_Weight=.25,Subsurface_Weight=.05),duck=mat('duck',(.93,.55,.02),.26,0,Coat_Weight=.4,Subsurface_Weight=.10),tin=mat('tin',(.80,.81,.84),.20,1),lead=mat('lead',(.20,.21,.245),.34,1))
+MAT=dict(choc=mat('choc',(.085,.026,.011),.30,0,Coat_Weight=.25,Subsurface_Weight=.05),duck=mat('duck',(1.0,.66,.004),.26,0,Coat_Weight=.4),tin=mat('tin',(.80,.81,.84),.20,1),lead=mat('lead',(.20,.21,.245),.34,1))
 def patch(k,scale,bump,rv):                              # a little unevenness, so metal and chocolate do not look like plastic
     m,n,b=MAT[k]; g=N(n,'NewGeometry'); t=N(n,'TexNoise'); t.inputs['Scale'].default_value=scale; t.inputs['Detail'].default_value=6; n.links.new(g.outputs['Position'],t.inputs['Vector']); bp=N(n,'Bump'); bp.inputs['Strength'].default_value=bump; bp.inputs['Distance'].default_value=.01; n.links.new(t.outputs[0],bp.inputs['Height']); n.links.new(bp.outputs[0],b.inputs['Normal']); r0=b.inputs['Roughness'].default_value; mr=N(n,'MapRange'); mr.inputs[1].default_value=.3; mr.inputs[2].default_value=.7; mr.inputs[3].default_value=r0-rv; mr.inputs[4].default_value=r0+rv; n.links.new(t.outputs[0],mr.inputs[0]); n.links.new(mr.outputs[0],b.inputs['Roughness'])
 patch('choc',9,.10,.08); patch('tin',7,.10,.07); patch('lead',12,.30,.12)
@@ -131,9 +131,9 @@ def ride(k,o,p0,d,off,tilt=0):                           # a hard part that ride
 DK=empty('duckparts',RACK); DK.location=POS['duck']; OR=mat('beak',(.86,.16,.012),.3,0,Coat_Weight=.4)[0]; EYE=mat('eye',(.006,.006,.008),.08)[0]; WHT=mat('white',(.9,.9,.88),.2)[0]
 bm=bmesh.new(); bmesh.ops.create_uvsphere(bm,u_segments=40,v_segments=24,radius=1); sph=bpy.data.meshes.new('sph'); bm.to_mesh(sph); bm.free(); sph.shade_smooth()
 def blob(m,s,parent): me=sph.copy(); me.materials.append(m); o=bpy.data.objects.new('blob',me); sc.collection.objects.link(o); o.parent=parent; o.scale=s; return o
-BK=empty('beak',DK); b1=blob(OR,(.175,.17,.052),BK); b1.location=(-.03,0,.03); b1.rotation_euler=(0,.10,0); b2=blob(OR,(.14,.14,.042),BK); b2.location=(0,0,-.045); b2.rotation_euler=(0,-.12,0)
-ride('duck',BK,(-.56,0,.93),(1,0,0),.02,-.9)
-for sx in(-1,1): e_=empty('eye',DK); blob(WHT,(.082,.03,.092),e_); q=blob(EYE,(.052,.030,.060),e_); q.location=(-.012,.012*sx,-.004); ride('duck',e_,(-.385,.24*sx,1.06),(0,-sx,0),-.004,-.3)
+BK=empty('beak',DK); b1=blob(OR,(.155,.15,.046),BK); b1.location=(-.03,0,.03); b1.rotation_euler=(0,.10,0); b2=blob(OR,(.125,.125,.037),BK); b2.location=(0,0,-.045); b2.rotation_euler=(0,-.12,0)
+DK.scale=(1,1,1); ride('duck',BK,(-.49,0,.82),(1,0,0),.02,-.9)
+for sx in(-1,1): e_=empty('eye',DK); blob(WHT,(.073,.027,.082),e_); q=blob(EYE,(.047,.028,.054),e_); q.location=(-.012,.012*sx,-.004); ride('duck',e_,(-.34,.21*sx,.93),(0,-sx,0),-.004,-.3)
 LP=empty('loop',RACK); LP.location=POS['lead']; BR=mat('brass',(.62,.40,.13),.25,1)[0]; q=tube([(.095*math.cos(TAU*i/40),0,.095*math.sin(TAU*i/40)) for i in range(41)],.022,BR,'ring',empty('ringp',LP)); ride('lead',q.parent,(0,0,1.19),(0,0,-1),.055,1.35)
 # ---------- the one that does not: a thin wine glass ----------
 GL,n,b=mat('glass',(1,1,1),.0,0,Transmission_Weight=1.0,IOR=1.50); G0=POS['glass']
@@ -164,9 +164,9 @@ for i in range(0,len(P),6000):
     q=P[i:i+6000]+wob[i:i+6000]; d=np.linalg.norm(q[:,None]-seeds[None],axis=2); o_=np.argsort(d,axis=1)[:,:2]; d1,d2=np.take_along_axis(d,o_,1).T; k=o_[:,0]; edge=np.clip((d2-d1)/.26,0,1); Z[i:i+6000]=-.42+(.42+sh[k]+((q-seeds[k])*tl[k]).sum(1))*(edge*edge*(3-2*edge))
 Z+=np.array([.05*noise.noise(Vector((x*2.1,y*2.1,3))) for x,y in P]); Z*=1-.85*np.exp(-((P[:,0]/2.3)**2+(P[:,1]/1.0)**2)); i=np.arange((ny-1)*nx).reshape(ny-1,nx)[:,:-1].ravel(); FLOOR=obj('floor',np.c_[P,Z],np.c_[i,i+1,i+nx+1,i+nx],ROCK); hazed(ROCK,lambda t:.018+.030*(1-ss((t-T_LAND-1.0)/1.8)))
 # the lander, 2.7 m tall, waiting in the haze
-SHIP=empty('ship',FLOOR); SHIP.location=(5.2,54,0); SHIP.rotation_euler=(0,.02,.35)
+SHIP=empty('ship',FLOOR); SHIP.location=(8.2,78,0); SHIP.rotation_euler=(0,.02,.35)
 ALU=mat('alu',(.50,.47,.43),.42,.8)[0]; DARK=mat('dark',(.10,.085,.075),.6,.4)[0]; CREAM=mat('cream',(.62,.55,.45),.7)[0]
-for m in(ALU,DARK,CREAM): hazed(m,lambda t:.0125+.075*(1-ss((t-T_LAND-1.4)/1.7)))
+for m in(ALU,DARK,CREAM): hazed(m,lambda t:.0085+.055*(1-ss((t-T_LAND-1.5)/1.6)))
 def part(prof,m,n_=72,at_=(0,0,0)): v,f=lathe(prof,n_); o=obj('part',v,f,m,parent=SHIP); o.location=at_; q=o.modifiers.new('e','EDGE_SPLIT'); q.split_angle=.6; return o
 part([(5.2,.0),(7.6,.0),(8.1,.5),(8.1,1.5),(7.7,2.0),(5.4,2.0),(5.0,1.4),(5.0,.4),(5.2,0)],DARK)                       # landing ring
 for i in range(30): a=TAU*i/30; o=obj('tooth',[(x,y,z) for x in(-.22,.22) for y in(0,.75) for z in(0,1.1)],[(0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3)],ALU,False,SHIP); o.location=(8.0*math.cos(a),8.0*math.sin(a),.3); o.rotation_euler=(0,0,a-math.pi/2)
@@ -175,11 +175,12 @@ part([(0,13.4),(3.2,13.4),(3.2,15.2),(10.4,15.2),(10.7,15.5),(10.4,15.9),(3.0,15
 part([(0,16.6),(3.6,16.6),(3.6,22.4),(3.3,22.7),(0,22.7)],CREAM); [part([(3.62,16.9+k*.95),(3.86,17.0+k*.95),(3.62,17.1+k*.95)],DARK) for k in range(6)]; part([(0,22.7),(1.2,22.7),(1.2,24.2),(0,24.2)],DARK)
 for i in range(12): a=TAU*i/12; b_=a+TAU/24; tube([(6.6*math.cos(a),6.6*math.sin(a),1.9),(4.6*math.cos(b_),4.6*math.sin(b_),6.6)],.20,ALU,'strut',SHIP); tube([(6.6*math.cos(a+TAU/12),6.6*math.sin(a+TAU/12),1.9),(4.6*math.cos(b_),4.6*math.sin(b_),6.6)],.20,ALU,'strut',SHIP)
 for a in(-1.9,-1.2): part([(0,0),(.75,0),(.75,1.1),(.55,1.3),(0,1.3)],DARK,40,(5.0*math.cos(a),5.0*math.sin(a),9.6)).rotation_euler=(math.pi/2,0,a+math.pi/2)
-l=bpy.data.lights.new('shipl','AREA'); l.size=30; l.color=(1,.66,.34); l.energy=60000; o=bpy.data.objects.new('shipl',l); sc.collection.objects.link(o); o.parent=FLOOR; o.location=(-22,30,42); o.rotation_euler=(Vector((5,54,10))-o.location).to_track_quat('-Z','Y').to_euler(); o.visible_camera=False
+l=bpy.data.lights.new('shipl','AREA'); l.size=30; l.color=(1,.66,.34); l.energy=60000; o=bpy.data.objects.new('shipl',l); sc.collection.objects.link(o); o.parent=FLOOR; o.location=(-20,50,44); o.rotation_euler=(Vector((8,78,10))-o.location).to_track_quat('-Z','Y').to_euler(); o.visible_camera=False
 A_=round((T_LAND-1.3)*FPS)
 SHIP.scale=(1.115,)*3                                    # 2.7 m tall
 for f in range(A_,NF+1): u=max(0,T_LAND-f/FPS); FLOOR.location=(0,0,-H-.03-16*u*min(1,u/.35)); FLOOR.keyframe_insert('location',frame=f)
-for o in [FLOOR,bpy.data.objects['shipl']]+list(SHIP.children): show(o,A_,NF+9)
+for o in [FLOOR,bpy.data.objects['shipl']]: show(o,A_,NF+9)
+for o in SHIP.children: show(o,round((T_LAND+.25)*FPS),NF+9)          # hidden until the dust is up
 # dust kicked up by the landing
 PUFF=bpy.data.materials.new('puff'); PUFF.use_nodes=True; n=PUFF.node_tree; n.nodes.clear(); o_=N(n,'OutputMaterial'); vs=N(n,'VolumePrincipled'); vs.inputs['Color'].default_value=(.72,.42,.20,1); tc=N(n,'TexCoord'); t_=N(n,'TexNoise'); t_.inputs['Scale'].default_value=1.6; t_.inputs['Detail'].default_value=5; n.links.new(tc.outputs['Object'],t_.inputs['Vector']); g_=N(n,'TexGradient',gradient_type='SPHERICAL'); n.links.new(tc.outputs['Object'],g_.inputs[0]); GA=N(n,'Value'); bake(GA.outputs[0],lambda t:0 if t<T_LAND else 6*math.exp(-(t-T_LAND)*.9),1)
 n.links.new(math_(n,'MULTIPLY',math_(n,'MULTIPLY',math_(n,'MAXIMUM',math_(n,'SUBTRACT',t_.outputs[0],.42),0),math_(n,'MULTIPLY',g_.outputs[0],5)),GA.outputs[0]),vs.inputs['Density']); n.links.new(vs.outputs[0],o_.inputs['Volume']); bm=bmesh.new(); bmesh.ops.create_icosphere(bm,subdivisions=4,radius=1); me=bpy.data.meshes.new('puff'); bm.to_mesh(me); me.materials.append(PUFF); PF=bpy.data.objects.new('puff',me); sc.collection.objects.link(PF)
@@ -189,13 +190,13 @@ show(PF,round(T_LAND*FPS),round((T_LAND+3.4)*FPS))
 for f in range(0,NF+3,3): t=f/FPS; k=1-ss((t-T_LAND+.4)/.5); RACK.rotation_euler=(.018*math.sin(t*.9)*k,.024*math.sin(t*1.25+.6)*k,.08*math.sin(t*.55)*k); RACK.keyframe_insert('rotation_euler',frame=f)
 cam=bpy.data.cameras.new('cam'); C=bpy.data.objects.new('cam',cam); sc.collection.objects.link(C); sc.camera=C; cam.sensor_fit='VERTICAL'; cam.sensor_height=36; cam.lens=58; cam.dof.use_dof=True; cam.dof.aperture_fstop=1.2; cam.clip_end=400
 at=lambda k,dx=0,dz=.5:(POS[k][0]+dx,0,POS[k][2]+dz)
-SHOTS=[(0,at('choc',.06,.50),4.7,.10),(1.75,at('choc',.05,.36),4.3,.10),(2.25,(0,0,.05),13.0,.04),(3.95,(0,0,.05),12.5,.04),(4.45,at('duck',-.04,.56),4.7,.10),(6.7,at('duck',-.03,.34),4.2,.13),(7.35,(0,0,.0),12.6,.03),(7.55,(0,0,.0),12.5,.03),(8.0,at('tin',.04,.72),4.9,.07),(9.9,at('tin',.03,.42),4.2,.12),(10.5,(0,0,0),12.4,.03),(10.9,(0,0,0),12.3,.03),(11.4,at('lead',-.04,.52),4.5,.10),(13.2,at('lead',-.03,.28),4.0,.14),(13.9,(0,0,-.1),12.6,.05),(T_LAND,(0,0,-.2),12.2,.05),(15.9,(0,0,-.1),11.9,.05),(16.6,(0,0,1.62),4.9,.07),(T_SHIP-.25,(0,0,1.64),4.6,.07),(T_SHIP+.65,(.62,0,.95),7.2,-.10),(DUR+.1,(.70,0,.98),7.0,-.11)]
+SHOTS=[(0,at('choc',.06,.50),4.7,.10),(1.75,at('choc',.05,.36),4.3,.10),(2.25,(0,0,.16),13.9,.04),(3.95,(0,0,.16),13.6,.04),(4.45,at('duck',-.04,.50),4.6,.10),(6.7,at('duck',-.03,.32),4.2,.13),(7.3,(0,0,.22),13.4,.03),(7.55,(0,0,.22),13.3,.03),(8.0,at('tin',.04,.72),4.9,.07),(9.9,at('tin',.03,.42),4.2,.12),(10.45,(0,0,.22),13.3,.03),(10.9,(0,0,.22),13.2,.03),(11.4,at('lead',-.04,.52),4.5,.10),(13.2,at('lead',-.03,.28),4.0,.14),(13.9,(0,0,.14),13.3,.05),(T_LAND,(0,0,.10),13.0,.05),(15.9,(0,0,.14),12.7,.05),(16.6,(0,0,1.62),4.9,.07),(T_SHIP-.25,(0,0,1.64),4.6,.07),(T_SHIP+.65,(.60,0,1.52),7.8,-.10),(DUR+.1,(.62,0,1.55),7.4,-.11)]
 for f in range(0,NF+1):
     t=f/FPS
     for (a,p,q,g0),(b_,p2,q2,g1) in zip(SHOTS,SHOTS[1:]):
         if t<=b_: u=ss((t-a)/(b_-a)); break
     L=Vector(p).lerp(Vector(p2),u); d=q+(q2-q)*u; g_=g0+(g1-g0)*u; s_=.12*math.exp(-(t-T_LAND)*7) if t>=T_LAND else 0; far=ss((t-T_SHIP-.35)/.7)
-    C.location=L+Vector((.09*d*math.sin(t*.3)+s_*math.sin(t*95),-d*math.cos(g_),d*math.sin(g_)+s_*math.sin(t*83+1))); C.rotation_euler=(L-C.location).to_track_quat('-Z','Y').to_euler(); cam.dof.focus_distance=((L-C.location).length-.2)*(1-far)+60*far; cam.dof.aperture_fstop=1.2+2.6*far
+    C.location=L+Vector((.09*d*math.sin(t*.3)+s_*math.sin(t*95),-d*math.cos(g_),d*math.sin(g_)+s_*math.sin(t*83+1))); C.rotation_euler=(L-C.location).to_track_quat('-Z','Y').to_euler(); cam.dof.focus_distance=((L-C.location).length-.2)*(1-far)+80*far; cam.dof.aperture_fstop=1.2+2.6*far
     C.keyframe_insert('location',frame=f); C.keyframe_insert('rotation_euler',frame=f); cam.dof.keyframe_insert('focus_distance',frame=f); cam.dof.keyframe_insert('aperture_fstop',frame=f)
 # ---------- render ----------
 R=sc.render; R.engine='CYCLES'; cy=sc.cycles; cy.use_denoising=True; cy.max_bounces=8; cy.transmission_bounces=8; cy.transparent_max_bounces=24; cy.caustics_reflective=False; cy.caustics_refractive=False; cy.sample_clamp_indirect=6; R.resolution_x=1080; R.resolution_y=1920; R.use_motion_blur=True; R.motion_blur_shutter=.32
