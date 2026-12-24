@@ -47,12 +47,16 @@ def overlay(im,i):
     a=255*fade(t,TL+1.5,TS+.1); txt(d,(W/2,200),'VENUS: 462°C',HK2,WHITE,a,7); txt(d,(W/2,300),'GLASS SOFTENS NEAR 560°C',F('ExtraBold',62),GOLD,a,6); stamp(im,t,TL+1.75,TS+.05,'STILL STANDING',(W/2,1440),GREEN,-4,F('ExtraBold',98))
     a=255*fade(t,TS+.35,99,.15); txt(d,(W/2,200),'THIS SPACECRAFT LASTED',F('ExtraBold',62),WHITE,a,6); a=255*fade(t,TS+.7,99,.12); txt(d,(W/2,312),'127 MINUTES',F('ExtraBold',124),GOLD,a,8); a=255*fade(t,TS+1.1,99,.2); txt(d,(W/2,410),'VENERA 13, 1982',PRE,WHITE,a,5)
     return im
-CACHE={}
-def frame(i):
-    j=src(i); p=f'{WORK}/fr/{j:04d}.png'; im=Image.open(p).convert('RGB'); im=im if im.size==(W,H) else im.resize((W,H),Image.LANCZOS); return overlay(grade(im),i)
+def picture(j):                                          # a rendered frame, with any redone areas laid over it, edges blended
+    im=Image.open(f'{WORK}/fr/{j:04d}.png').convert('RGB'); im=im if im.size==(W,H) else im.resize((W,H),Image.LANCZOS)
+    for p in glob.glob(f'{WORK}/redo/{j:04d}_*.png'):
+        x0,y0,x1,y1=map(int,os.path.basename(p)[5:-4].split('_')); q=Image.open(p).convert('RGB'); assert q.size==(x1-x0,y1-y0),(p,q.size); ramp=lambda n,a,b:np.minimum(1 if a else np.arange(1,n+1)/16,1 if b else np.arange(n,0,-1)/16).clip(0,1)*np.ones(n)
+        m=np.outer(ramp(y1-y0,y0==0,y1==H),ramp(x1-x0,x0==0,x1==W)); im.paste(q,(x0,y0),Image.fromarray((m*255).astype('u1')))
+    return im
+def frame(i): return overlay(grade(picture(src(i))),i)
 if MODE=='sheet':
     for t in map(float,ARGS):
-        i=round(t*FPS); j=src(i); q=min((int(os.path.basename(x)[:4]) for x in glob.glob(WORK+'/fr/*.png')),key=lambda k:abs(k-j)); im=Image.open(f'{WORK}/fr/{q:04d}.png').convert('RGB').resize((W,H),Image.LANCZOS); overlay(grade(im),i).save(f'{WORK}/st_{t:05.2f}.png')
+        i=round(t*FPS); j=src(i); q=min((int(os.path.basename(x)[:4]) for x in glob.glob(WORK+'/fr/*.png')),key=lambda k:abs(k-j)); overlay(grade(picture(q)),i).save(f'{WORK}/st_{t:05.2f}.png')
 # ---------- sound ----------
 SR=48000; SOUNDS=dict(wind='0146',whistle='0147',clink='1335',table='1204',broth='0492',burn='0202',bars='1776',chain='0359',creak='0616')      # bigsoundbank.com/UPLOAD/bwf-en/<id>.wav, CC0
 def load(k): r=subprocess.run(['ffmpeg','-v','error','-i',f'{WORK}/snd/{SOUNDS[k]}.wav','-f','f32le','-ac','1','-ar',str(SR),'-'],capture_output=True,check=True).stdout; return np.frombuffer(r,'<f4').astype(float)
