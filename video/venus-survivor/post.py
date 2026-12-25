@@ -46,7 +46,7 @@ def overlay(im,i):
         a=int(255*fade(t,a0,b0))
         if a>3: [cross(d,P(k)[0],P(k)[1]-52,a,44) for k in done]
     if 11.95<t<TL-.05: x,y=P('glass'); txt(d,(W/2,y+128),'ONE LEFT',HK1,GOLD,255*fade(t,11.95,TL-.05),7)
-    a=255*fade(t,TL+1.08,TS+.1); txt(d,(W/2,200),'VENUS: 462°C',HK2,WHITE,a,7); txt(d,(W/2,296),'GLASS STARTS TO SOFTEN NEAR 560°C',F('ExtraBold',50),GOLD,a,6); stamp(im,t,TL+1.75,TS+.05,'STILL STANDING',(W/2,1440),GREEN,-4,F('ExtraBold',98))
+    a=255*fade(t,TL+1.08,TS+.1); txt(d,(W/2,166),'VENUS: 462°C',HK2,WHITE,a,7); txt(d,(W/2,248),'GLASS STARTS TO SOFTEN',F('ExtraBold',56),GOLD,a,6); txt(d,(W/2,336),'NEAR 560°C',HK2,GOLD,a,7); stamp(im,t,TL+1.75,TS+.05,'STILL STANDING',(W/2,1440),GREEN,-4,F('ExtraBold',98))
     a=255*fade(t,TS+.35,99,.15); txt(d,(W/2,200),'A REAL SPACECRAFT WORKED FOR',F('ExtraBold',56),WHITE,a,6); a=255*fade(t,TS+.7,99,.12); txt(d,(W/2,312),'127 MINUTES',F('ExtraBold',124),GOLD,a,8); a=255*fade(t,TS+1.1,99,.2); txt(d,(W/2,410),'VENERA 13, ON VENUS, 1982',PRE,WHITE,a,5)
     return im
 def picture(j):                                          # a rendered frame, with any redone areas laid over it, edges blended

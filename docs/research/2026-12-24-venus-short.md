@@ -29,7 +29,7 @@ Second round, 25 December:
 - The first finished version failed our flash check in the rewind (8 brightness swings in a second, 6 is the most we allow). Blending 13 neighbouring frames brought it to 3.
 - The first reviewer said the duck, chocolate and tin did not look melted. Thin liquid threw bits into the air, so the melts are now a thick liquid simulated for longer and played fast. The result depends on the grid size: 90 for chocolate, 80 for the duck, 84 for tin and lead.
 - A new reviewer then said the same about the lead: a cushion wider than its dish. It is now simulated at 76% size, shown full size at first and shrunk while it slumps, so the pool fits the dish. Molten lead is also shinier, and the ring falls over.
-- Wording made exact: "this plastic melts at", "glass starts to soften near 560°C", "a real spacecraft worked for 127 minutes" (it stopped sending, nothing shows it was destroyed at that moment). The captions now say what we left out: chocolate would burn and plastic would break down in that heat.
+- Wording made exact: "this plastic melts at", "glass starts to soften near 560°C", "a real spacecraft worked for 127 minutes" (it stopped sending, nothing shows it was destroyed at that moment). The captions now say what we left out: chocolate would char and plastic would break down in that heat.
 - Names come in faster, so the last one stays up for about 1.5 s, and "MELTED" waits until the chocolate really has.
 
 For the next one: decide what the melted or broken end state must look like, and check it in the widest shot, before rendering the film.
