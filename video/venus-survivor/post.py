@@ -10,7 +10,8 @@ TR=json.load(open(WORK+'/track.json')); ROWS=TR['rows']; NF=len(ROWS); T0,TL,TS=
 NOUT=NF+REW; ss=lambda x:(lambda v:v*v*(3-2*v))(min(1,max(0,x))); lerp=lambda a,b,u:a+(b-a)*u
 def src(i):                                              # which rendered frame is shown at output frame i
     if i<NF: return i
-    u=(i-NF+1)/REW; return max(0,round((NF-1)*(1-ss(u)**.9)))
+    return max(0,round(back(i)))
+back=lambda i:(NF-1)*(1-ss((i-NF+1)/REW)**.9)              # the rewind, as a position between rendered frames
 F=lambda n,s: ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-%s.otf'%n,s)
 HK1,HK2,TEM,PRE,NAM,STA,SUB_,SMA,BIG=F('ExtraBold',86),F('ExtraBold',84),F('ExtraBold',112),F('Bold',42),F('ExtraBold',44),F('ExtraBold',96),F('Bold',50),F('SemiBold',40),F('ExtraBold',150)
 WHITE,GOLD,RED,GREEN,INK=(255,255,255),(255,214,70),(255,72,52),(120,240,130),(30,10,2)
@@ -29,7 +30,7 @@ def grade(im):                                           # a little more contras
 def overlay(im,i):
     j=src(i); r=ROWS[j]; t=r['t']; rew=i>=NF; d=ImageDraw.Draw(im,'RGBA'); P=lambda n:(r[n][0]*W,r[n][1]*H)
     if not rew: a=255*fade(t,-1,3.75); txt(d,(W/2,226),'WHICH ONE SURVIVES',HK1,WHITE,a,7); txt(d,(W/2,322),'THE HEAT OF VENUS?',HK2,GOLD,a,7)
-    u=float(t>2.9) if not rew else 1-ss((i-NF-REW+10)/9); y=lerp(1408,214,u); h=255*(1-ss((t-TL-1.35)/.15)) if not rew else 255      # the thermometer starts low, then takes the hook's place
+    u=float(t>2.9) if not rew else 1-ss((i-NF-REW+10)/9); y=lerp(1408,214,u); h=255*(1-ss((t-TL-.98)/.10)) if not rew else 255      # the thermometer starts low, then takes the hook's place
     if not rew: h*=1-fade(t,1.72,3.72,.12,.12)
     if u<.5 and h>3: d.rounded_rectangle((W/2-210,y-78,W/2+210,y+128),40,fill=(25,10,2,int(h*.62)))
     txt(d,(W/2,y),f"{r['c']:.0f}°C",TEM,WHITE,h,8); txt(d,(W/2,y+86),f"{r['km']:.0f} KM UP" if r['km']>.5 else 'ON THE GROUND',PRE,GOLD,h,5)
@@ -40,12 +41,13 @@ def overlay(im,i):
     a=int(255*fade(t,2.25,3.95)); 
     if a>3: x,y=P('choc'); cross(d,x,y-58,a)
     for k in('duck','tin','lead'):
-        a=255*fade(t,T0[k]-(.35 if k!='lead' else .08),T0[k]+(1.75 if k!='tin' else 1.45)); txt(d,(W/2,1312),SAY[k][0],SUB_,WHITE,a,6); txt(d,(W/2,1402),SAY[k][1],HK1,GOLD,a,7); stamp(im,t,T0[k]+.95,T0[k]+(1.9 if k!='tin' else 1.5),'MELTED',(P(k)[0]+30,P(k)[1]-300),RED)
+        a=255*fade(t,T0[k]-(.35 if k!='lead' else .08),T0[k]+(1.75 if k=='duck' else 1.45)); txt(d,(W/2,1312),SAY[k][0],SUB_,WHITE,a,6); txt(d,(W/2,1402),SAY[k][1],HK1,GOLD,a,7); stamp(im,t,T0[k]+.95,T0[k]+dict(duck=1.9,tin=1.5,lead=1.48)[k],'MELTED',(P(k)[0]+(110 if k=='duck' else 30),P(k)[1]-dict(duck=350,tin=330,lead=330)[k]),RED)
     for a0,b0,done in((6.85,7.6,('choc','duck')),(11.6,TL+1.05,('choc','duck','tin','lead'))):
         a=int(255*fade(t,a0,b0))
         if a>3: [cross(d,P(k)[0],P(k)[1]-52,a,44) for k in done]
-    a=255*fade(t,TL+1.5,TS+.1); txt(d,(W/2,200),'VENUS: 462°C',HK2,WHITE,a,7); txt(d,(W/2,300),'GLASS SOFTENS NEAR 560°C',F('ExtraBold',62),GOLD,a,6); stamp(im,t,TL+1.75,TS+.05,'STILL STANDING',(W/2,1440),GREEN,-4,F('ExtraBold',98))
-    a=255*fade(t,TS+.35,99,.15); txt(d,(W/2,200),'THIS SPACECRAFT LASTED',F('ExtraBold',62),WHITE,a,6); a=255*fade(t,TS+.7,99,.12); txt(d,(W/2,312),'127 MINUTES',F('ExtraBold',124),GOLD,a,8); a=255*fade(t,TS+1.1,99,.2); txt(d,(W/2,410),'VENERA 13, 1982',PRE,WHITE,a,5)
+    if 11.95<t<TL-.05: x,y=P('glass'); txt(d,(W/2,y+128),'ONE LEFT',HK1,GOLD,255*fade(t,11.95,TL-.05),7)
+    a=255*fade(t,TL+1.08,TS+.1); txt(d,(W/2,200),'VENUS: 462°C',HK2,WHITE,a,7); txt(d,(W/2,300),'GLASS SOFTENS NEAR 560°C',F('ExtraBold',62),GOLD,a,6); stamp(im,t,TL+1.75,TS+.05,'STILL STANDING',(W/2,1440),GREEN,-4,F('ExtraBold',98))
+    a=255*fade(t,TS+.35,99,.15); txt(d,(W/2,200),'A REAL SPACECRAFT LASTED',F('ExtraBold',62),WHITE,a,6); a=255*fade(t,TS+.7,99,.12); txt(d,(W/2,312),'127 MINUTES',F('ExtraBold',124),GOLD,a,8); a=255*fade(t,TS+1.1,99,.2); txt(d,(W/2,410),'VENERA 13, ON VENUS, 1982',PRE,WHITE,a,5)
     return im
 def picture(j):                                          # a rendered frame, with any redone areas laid over it, edges blended
     im=Image.open(f'{WORK}/fr/{j:04d}.png').convert('RGB'); im=im if im.size==(W,H) else im.resize((W,H),Image.LANCZOS)
@@ -53,7 +55,10 @@ def picture(j):                                          # a rendered frame, wit
         x0,y0,x1,y1=map(int,os.path.basename(p)[5:-4].split('_')); q=Image.open(p).convert('RGB'); assert q.size==(x1-x0,y1-y0),(p,q.size); ramp=lambda n,a,b:np.minimum(1 if a else np.arange(1,n+1)/16,1 if b else np.arange(n,0,-1)/16).clip(0,1)*np.ones(n)
         m=np.outer(ramp(y1-y0,y0==0,y1==H),ramp(x1-x0,x0==0,x1==W)); im.paste(q,(x0,y0),Image.fromarray((m*255).astype('u1')))
     return im
-def frame(i): return overlay(grade(picture(src(i))),i)
+def blur(i,n=13,reach=2.2):                              # the rewind jumps ~22 frames at a time: average its neighbours, or it flickers
+    js=[max(0,min(NF-1,round(back(i+k)))) for k in np.linspace(-reach,reach,n)]; w=np.hanning(n+2)[1:-1]; w/=w.sum()
+    return Image.fromarray((sum(q*np.asarray(picture(j),'f4') for q,j in zip(w,js))+.5).astype('u1'))
+def frame(i): return overlay(grade(picture(i) if i<NF else blur(i)),i)
 if MODE=='sheet':
     for t in map(float,ARGS):
         i=round(t*FPS); j=src(i); q=min((int(os.path.basename(x)[:4]) for x in glob.glob(WORK+'/fr/*.png')),key=lambda k:abs(k-j)); overlay(grade(picture(q)),i).save(f'{WORK}/st_{t:05.2f}.png')

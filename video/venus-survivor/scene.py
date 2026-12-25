@@ -1,6 +1,6 @@
 # blender -b --factory-startup --python scene.py -- <folder> still <samples> <percent> <t> [<t> ...]                test frames at the given seconds
 # blender -b --factory-startup --python scene.py -- <folder> frames <samples> <percent> <first> <last> [seconds]   numbered frames into <folder>/fr/, carries on where it stopped
-# blender -b --factory-startup --python scene.py -- <folder> redo <samples> <first> <last> [seconds]               only the areas around the tin, duck and lead, into <folder>/redo/ (post.py lays them over fr/)
+# blender -b --factory-startup --python scene.py -- <folder> redo <samples> <first> <last> [seconds]               only the areas around what melts (and the cloud frames in full), into <folder>/redo/ (post.py lays them over fr/)
 # blender -b --factory-startup --python scene.py -- <folder> track                                                 writes track.json for post.py
 # <folder> holds melt_choc.npz, melt_duck.npz, melt_tin.npz, melt_lead.npz from melt.py.
 # Five things on one rack fall through the air of Venus. 1 unit = 10 cm.
@@ -74,10 +74,11 @@ n.links.new(up,r.inputs[0]); hz=N(n,'RGB'); mx=N(n,'Mix',data_type='RGBA',blend_
 def hazed(m,k,full=1.0):                                 # fades a far-away material into the haze with distance
     n=m.node_tree; b=n.nodes['Principled BSDF']; o=n.nodes['Material Output']; cd=N(n,'CameraData'); em=N(n,'Emission'); bake(em.inputs[0],lambda t:(*[c*.86 for c in HZ(t)],1)); bake(em.inputs[1],HG); mi=N(n,'MixShader'); f=N(n,'Value'); bake(f.outputs[0],k if callable(k) else lambda t:k)
     n.links.new(math_(n,'MULTIPLY',math_(n,'SUBTRACT',1,math_(n,'EXPONENT',math_(n,'MULTIPLY',math_(n,'MULTIPLY',cd.outputs['View Distance'],-1),f.outputs[0]))),full),mi.inputs[0]); n.links.new(b.outputs[0],mi.inputs[1]); n.links.new(em.outputs[0],mi.inputs[2]); n.links.new(mi.outputs[0],o.inputs[0])
-# clouds: soft noisy cards that stream upwards, gone once we are below them
+# clouds: soft noisy cards that stream upwards and thin out to nothing as we drop below them
+CLR=(156,208); thin=lambda t:1-ss((t*FPS-CLR[0])/(CLR[1]-CLR[0]))
 def cloud(col,gain,seed):
     m=bpy.data.materials.new('cloud'); m.use_nodes=True; n=m.node_tree; n.nodes.clear(); o=N(n,'OutputMaterial'); tr=N(n,'BsdfTransparent'); em=N(n,'Emission'); mi=N(n,'MixShader'); t=N(n,'TexCoord'); g=N(n,'TexGradient',gradient_type='SPHERICAL'); n.links.new(t.outputs['Object'],g.inputs[0]); q=N(n,'TexNoise',noise_dimensions='4D'); q.inputs['W'].default_value=seed; q.inputs['Scale'].default_value=1.7; q.inputs['Detail'].default_value=7; q.inputs['Roughness'].default_value=.55; n.links.new(t.outputs['Object'],q.inputs['Vector'])
-    a=math_(n,'MULTIPLY',math_(n,'MULTIPLY',math_(n,'POWER',g.outputs[0],1.3),math_(n,'MAXIMUM',math_(n,'SUBTRACT',q.outputs[0],.36),0)),gain); n.links.new(math_(n,'MINIMUM',a,.9),mi.inputs[0]); em.inputs[0].default_value=(*col,1); n.links.new(math_(n,'ADD',.42,math_(n,'MULTIPLY',q.outputs[0],.85)),em.inputs[1]); n.links.new(tr.outputs[0],mi.inputs[1]); n.links.new(em.outputs[0],mi.inputs[2]); n.links.new(mi.outputs[0],o.inputs[0]); return m
+    a=math_(n,'MULTIPLY',math_(n,'MULTIPLY',math_(n,'POWER',g.outputs[0],1.3),math_(n,'MAXIMUM',math_(n,'SUBTRACT',q.outputs[0],.36),0)),gain); v=N(n,'Value'); bake(v.outputs[0],thin); n.links.new(math_(n,'MULTIPLY',math_(n,'MINIMUM',a,.9),v.outputs[0]),mi.inputs[0]); em.inputs[0].default_value=(*col,1); n.links.new(math_(n,'ADD',.42,math_(n,'MULTIPLY',q.outputs[0],.85)),em.inputs[1]); n.links.new(tr.outputs[0],mi.inputs[1]); n.links.new(em.outputs[0],mi.inputs[2]); n.links.new(mi.outputs[0],o.inputs[0]); return m
 CL=[cloud(c,4.6,i*3.1) for i,c in enumerate([(1.0,.62,.16),(1.0,.52,.10),(1.0,.76,.32)])]
 speed=lambda t:(7+6*ss(t/3)+5*ss((t-11.4)/1.3))*(1-.55*sum(ss((t-a+.2)/.3)*(1-ss((t-a-1.9)/.4)) for a in T0.values())) if t<T_LAND else 0
 pos=np.concatenate([[0],np.cumsum([speed(f/FPS)/FPS for f in range(NF+1)])])
@@ -85,8 +86,8 @@ for i in range(46):
     far=i%6!=0; y=float(rng.uniform(4,26)) if far else float(rng.uniform(-4.5,-2.5)); s=float(rng.uniform(3,7)) if far else float(rng.uniform(1.2,2.2)); z0=float(rng.uniform(-46,6)); x=float(rng.uniform(-9,9))*(1 if far else .35)
     if not far: x=math.copysign(1.9+abs(x)*.4,x); s*=.8            # the ones in front stay at the sides, off the objects
     o=obj('cloud',[(-1,0,-1),(1,0,-1),(1,0,1),(-1,0,1)],[(0,1,2,3)],CL[i%3],False); o.scale=(s*1.5,1,s); o.visible_shadow=o.visible_diffuse=False; k=.55 if y>14 else 1
-    for f in range(0,190): o.location=(x,y,z0+pos[f]*1.15*k); o.keyframe_insert('location',frame=f)
-    show(o,0,189)
+    for f in range(0,CLR[1]+1): o.location=(x,y,z0+pos[f]*1.15*k); o.keyframe_insert('location',frame=f)
+    show(o,0,CLR[1])
 # ---------- light: a soft glow from above, never a sharp sun ----------
 def area(name,loc,look,size,col,en,sy=None,parent=None):
     l=bpy.data.lights.new(name,'AREA'); l.size=size; l.shape='RECTANGLE' if sy else 'SQUARE'
@@ -117,7 +118,7 @@ def silver(k,share):                                     # in an all-orange sky 
     for p,c in((.44,.035),(.53,.10),(.63,.26),(.76,.74),(.87,.30)): x=e.new(p); x.color=(c*.97,c*.98,c*1.02,1)
     n.links.new(math_(n,'ADD',math_(n,'MULTIPLY',sp.outputs[2],.5),.5),r.inputs[0]); em=N(n,'Emission'); n.links.new(r.outputs[0],em.inputs[0]); mi=N(n,'MixShader'); mi.inputs[0].default_value=share; n.links.new(b.outputs[0],mi.inputs[1]); n.links.new(em.outputs[0],mi.inputs[2]); n.links.new(mi.outputs[0],o.inputs[0])
 silver('tin',.62)
-SIM={}; END={}; RATE=dict(choc=1.45,duck=1.2,tin=1.15,lead=1.2)      # how fast each melt plays
+SIM={}; END={}; RATE=dict(choc=1.45,duck=1.25,tin=1.15,lead=1.2)      # how fast each melt plays
 SIT=dict(duck=(.11,14),lead=(.075,12),tin=(.03,7))                      # the first mesh hovers a little: press it flat onto its dish, and let go as the melt takes over
 sit=lambda k,i: SIT[k][0]*(1-ss((i-2)/(SIT[k][1]-2))) if k in SIT else 0
 def fr(k,i): z=SIM[k]; return z[f'v{i}'].astype('f4')/8192,z[f't{i}'].astype('i4'),z[f'l{i}']
@@ -230,18 +231,19 @@ elif MODE=='track':                                      # screen positions (0-1
         for k,p in POS.items(): c=wc(sc,C,RACK.matrix_world@Vector((p[0],0,p[2]-.02))); row[k]=[round(c.x,4),round(1-c.y,4)]; c=wc(sc,C,RACK.matrix_world@Vector((p[0],0,p[2]+(1.4 if k=='glass' else 1.3)))); row[k+'_top']=[round(c.x,4),round(1-c.y,4)]
         out.append(row)
     json.dump({'fps':FPS,'dur':DUR,'t0':T0,'t_land':T_LAND,'t_ship':T_SHIP,'melt':MELT,'km':KM,'rows':out},open(HERE+'/track.json','w'))
-elif MODE=='redo':                                       # used once, when these three changed after most frames were done
-    import os,time,glob; from bpy_extras.object_utils import world_to_camera_view as wc; cy.samples=int(ARGS[0]); a_,b_=int(ARGS[1]),int(ARGS[2]); lim=float(ARGS[3]) if len(ARGS)>3 else 1e9; t0=time.time(); done=0; os.makedirs(HERE+'/redo',exist_ok=True); R.use_border=True; R.use_crop_to_border=True; UNTIL=dict(tin=441,duck=END['duck'][0]+14,lead=END['lead'][0]+12); TALL=dict(tin=1.62,duck=1.25,lead=1.45); left=0
+elif MODE=='redo':                                       # for when only the melts changed after most frames were done
+    import os,time,glob; from bpy_extras.object_utils import world_to_camera_view as wc; cy.samples=int(ARGS[0]); a_,b_=int(ARGS[1]),int(ARGS[2]); lim=float(ARGS[3]) if len(ARGS)>3 else 1e9; t0=time.time(); done=0; os.makedirs(HERE+'/redo',exist_ok=True); R.use_border=True; R.use_crop_to_border=True; FROM=dict(choc=1,duck=END['duck'][0]-1,tin=END['tin'][0]-1); TALL=dict(choc=1.55,duck=1.25,tin=1.62); left=0
     for f in range(a_,b_+1):
         if glob.glob(f'{HERE}/redo/{f:04d}_*.png'): continue
         if time.time()-t0>lim: left+=1; continue
         box=[]
         for k in TALL:
-            if f>=UNTIL[k]: continue
+            if f<FROM[k]: continue
             q=[]
-            for g in(f-1,f,f+1): sc.frame_set(max(0,g)); q+=[wc(sc,C,RACK.matrix_world@Vector((POS[k][0]+x,y,POS[k][2]+z))) for x in(-.86,.80) for y in(-.72,.72) for z in(-.14,TALL[k])]
+            for g in(f-1,f,f+1): sc.frame_set(max(0,g)); q+=[wc(sc,C,RACK.matrix_world@Vector((POS[k][0]+x,y,POS[k][2]+z))) for x in(-.90,.90) for y in(-.80,.80) for z in(-.34,TALL[k] if f<END[k][0]+40 else .85)]
             x0,x1,y0,y1=min(c.x for c in q)*1080-24,max(c.x for c in q)*1080+24,min(1-c.y for c in q)*1920-24,max(1-c.y for c in q)*1920+24; x0,x1,y0,y1=max(0,int(x0)),min(1080,int(x1)),max(0,int(y0)),min(1920,int(y1))
             if x1-x0>8 and y1-y0>8: box.append((x0,y0,x1,y1))
+        if CLR[0]<=f<=CLR[1]: box=[(0,0,1080,1920)]
         size=lambda b:(b[2]-b[0])*(b[3]-b[1]); one=lambda a,b:(min(a[0],b[0]),min(a[1],b[1]),max(a[2],b[2]),max(a[3],b[3])); go=True
         while go:                                        # two boxes become one when that costs no more
             go=False

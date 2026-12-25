@@ -6,7 +6,8 @@ from mathutils import Vector
 OUT,NAME,*ARGS=sys.argv[sys.argv.index('--')+1:]; RES=int(ARGS[0]) if ARGS else 90; TAU=2*math.pi
 for o in list(bpy.data.objects): bpy.data.objects.remove(o)
 sc=bpy.context.scene; sc.render.fps=30; link=sc.collection.objects.link
-SPEC=dict(choc=dict(n=60,visc=.10),duck=dict(n=66,visc=.34),tin=dict(n=60,visc=.10),lead=dict(n=60,visc=.06))[NAME]
+# n simulated frames, every keep-th one is saved. Runnier settings throw bits into the air, so it is thick, runs for long and is played fast
+SPEC=dict(choc=dict(n=300,visc=.30,keep=3),duck=dict(n=330,visc=.34,keep=3),tin=dict(n=300,visc=.30,keep=4),lead=dict(n=60,visc=.06,keep=1))[NAME]
 def lathe(prof,n=48):
     v=[(r*math.cos(TAU*j/n),r*math.sin(TAU*j/n),z) for r,z in prof for j in range(n)]
     return v,[(i*n+j,i*n+(j+1)%n,(i+1)*n+(j+1)%n,(i+1)*n+j) for i in range(len(prof)-1) for j in range(n)]
@@ -54,7 +55,9 @@ t0=time.time(); bpy.ops.object.select_all(action='DESELECT'); dom.select_set(Tru
 with bpy.context.temp_override(object=dom,active_object=dom): print(bpy.ops.fluid.bake_all())
 print('baked in',round(time.time()-t0),'s'); V=[v0+np.array([0,0,.012],'f4')]; F=[f0]
 for fr in range(1,SPEC['n']+1):
-    sc.frame_set(fr); e=dom.evaluated_get(bpy.context.evaluated_depsgraph_get()); q=e.to_mesh(); a=np.empty(len(q.vertices)*3,'f4'); q.vertices.foreach_get('co',a); a=a.reshape(-1,3)+np.array(dom.location,'f4'); lt=np.empty(len(q.polygons),'i4'); q.polygons.foreach_get('loop_total',lt); li=np.empty(len(q.loops),'i4'); q.loops.foreach_get('vertex_index',li); e.to_mesh_clear()
+    sc.frame_set(fr)
+    if fr%SPEC['keep']: continue
+    e=dom.evaluated_get(bpy.context.evaluated_depsgraph_get()); q=e.to_mesh(); a=np.empty(len(q.vertices)*3,'f4'); q.vertices.foreach_get('co',a); a=a.reshape(-1,3)+np.array(dom.location,'f4'); lt=np.empty(len(q.polygons),'i4'); q.polygons.foreach_get('loop_total',lt); li=np.empty(len(q.loops),'i4'); q.loops.foreach_get('vertex_index',li); e.to_mesh_clear()
     V.append(a); F.append((lt,li))
 out={'n':len(V)}
 for i,(a,b) in enumerate(zip(V,F)):
