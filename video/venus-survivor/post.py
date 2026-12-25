@@ -22,7 +22,7 @@ def stamp(im,t,t0,t1,s,xy,col,rot=-6,f=STA):             # slams in: large to sm
     if not t0<=t<t1: return
     u=(t-t0)/.16; k=1+(.9 if len(s)<9 else .25)*(1-ss(u))-.06*math.exp(-((u-1.2)/.3)**2) if u<2 else 1; a=int(255*min(1,u*2.2,(t1-t)/.14)); w=int(f.getlength(s))+90; L=Image.new('RGBA',(w,170),(0,0,0,0)); q=ImageDraw.Draw(L); q.text((w/2,85),s,font=f,fill=(*col,a),anchor='mm',stroke_width=9,stroke_fill=(*INK,int(a*.95)))
     L=L.resize((max(1,int(w*k)),max(1,int(170*k))),Image.BICUBIC).rotate(rot,expand=True,resample=Image.BICUBIC); im.paste(L,(int(xy[0]-L.width/2),int(xy[1]-L.height/2)),L)
-NAMES=dict(choc='CHOCOLATE',duck='PLASTIC DUCK',tin='TIN SOLDIER',lead='LEAD WEIGHT',glass='WINE GLASS'); SAY=dict(duck=('PLASTIC MELTS AT','ABOUT 130°C'),tin=('TIN MELTS AT','232°C'),lead=('LEAD MELTS AT','327°C'))
+NAMES=dict(choc='CHOCOLATE',duck='PLASTIC DUCK',tin='TIN SOLDIER',lead='LEAD WEIGHT',glass='WINE GLASS'); HIT=dict(duck=.95,tin=.95,lead=.78); SAY=dict(duck=('THIS PLASTIC MELTS AT','ABOUT 130°C'),tin=('TIN MELTS AT','232°C'),lead=('LEAD MELTS AT','327°C'))
 def cross(d,x,y,a,k=54):
     for c,w in((INK,24),(RED,14)): d.line((x-k,y-k,x+k,y+k),fill=(*c,a),width=w); d.line((x-k,y+k,x+k,y-k),fill=(*c,a),width=w)
 def grade(im):                                           # a little more contrast and colour
@@ -35,23 +35,23 @@ def overlay(im,i):
     if u<.5 and h>3: d.rounded_rectangle((W/2-210,y-78,W/2+210,y+128),40,fill=(25,10,2,int(h*.62)))
     txt(d,(W/2,y),f"{r['c']:.0f}°C",TEM,WHITE,h,8); txt(d,(W/2,y+86),f"{r['km']:.0f} KM UP" if r['km']>.5 else 'ON THE GROUND',PRE,GOLD,h,5)
     if rew: return im
-    stamp(im,t,.75,1.70,'MELTED',(P('choc')[0]+30,P('choc')[1]-330),RED)
+    stamp(im,t,1.05,1.80,'MELTED',(P('choc')[0]+30,P('choc')[1]-330),RED)
     for k,n in enumerate(('choc','glass','duck','tin','lead')):
-        t0=2.15+.15*k; a=255*fade(t,t0,3.95); x,y=P(n); txt(d,(x,y+44-24*(1-ss((t-t0)/.14))),NAMES[n],NAM,WHITE if n!='glass' else WHITE,a,5)
+        t0=2.05+.09*k; a=255*fade(t,t0,3.95); x,y=P(n); txt(d,(x,y+44-24*(1-ss((t-t0)/.14))),NAMES[n],NAM,WHITE if n!='glass' else WHITE,a,5)
     a=int(255*fade(t,2.25,3.95)); 
     if a>3: x,y=P('choc'); cross(d,x,y-58,a)
     for k in('duck','tin','lead'):
-        a=255*fade(t,T0[k]-(.35 if k!='lead' else .08),T0[k]+(1.75 if k=='duck' else 1.45)); txt(d,(W/2,1312),SAY[k][0],SUB_,WHITE,a,6); txt(d,(W/2,1402),SAY[k][1],HK1,GOLD,a,7); stamp(im,t,T0[k]+.95,T0[k]+dict(duck=1.9,tin=1.5,lead=1.48)[k],'MELTED',(P(k)[0]+(110 if k=='duck' else 30),P(k)[1]-dict(duck=350,tin=330,lead=330)[k]),RED)
+        a=255*fade(t,T0[k]-(.35 if k!='lead' else .08),T0[k]+(1.75 if k=='duck' else 1.45)); txt(d,(W/2,1312),SAY[k][0],SUB_,WHITE,a,6); txt(d,(W/2,1402),SAY[k][1],HK1,GOLD,a,7); stamp(im,t,T0[k]+HIT[k],T0[k]+dict(duck=1.9,tin=1.5,lead=1.58)[k],'MELTED',(P(k)[0]+(110 if k=='duck' else 30),P(k)[1]-dict(duck=350,tin=330,lead=330)[k]),RED)
     for a0,b0,done in((6.85,7.6,('choc','duck')),(11.6,TL+1.05,('choc','duck','tin','lead'))):
         a=int(255*fade(t,a0,b0))
         if a>3: [cross(d,P(k)[0],P(k)[1]-52,a,44) for k in done]
     if 11.95<t<TL-.05: x,y=P('glass'); txt(d,(W/2,y+128),'ONE LEFT',HK1,GOLD,255*fade(t,11.95,TL-.05),7)
-    a=255*fade(t,TL+1.08,TS+.1); txt(d,(W/2,200),'VENUS: 462°C',HK2,WHITE,a,7); txt(d,(W/2,300),'GLASS SOFTENS NEAR 560°C',F('ExtraBold',62),GOLD,a,6); stamp(im,t,TL+1.75,TS+.05,'STILL STANDING',(W/2,1440),GREEN,-4,F('ExtraBold',98))
-    a=255*fade(t,TS+.35,99,.15); txt(d,(W/2,200),'A REAL SPACECRAFT LASTED',F('ExtraBold',62),WHITE,a,6); a=255*fade(t,TS+.7,99,.12); txt(d,(W/2,312),'127 MINUTES',F('ExtraBold',124),GOLD,a,8); a=255*fade(t,TS+1.1,99,.2); txt(d,(W/2,410),'VENERA 13, ON VENUS, 1982',PRE,WHITE,a,5)
+    a=255*fade(t,TL+1.08,TS+.1); txt(d,(W/2,200),'VENUS: 462°C',HK2,WHITE,a,7); txt(d,(W/2,296),'GLASS STARTS TO SOFTEN NEAR 560°C',F('ExtraBold',50),GOLD,a,6); stamp(im,t,TL+1.75,TS+.05,'STILL STANDING',(W/2,1440),GREEN,-4,F('ExtraBold',98))
+    a=255*fade(t,TS+.35,99,.15); txt(d,(W/2,200),'A REAL SPACECRAFT WORKED FOR',F('ExtraBold',56),WHITE,a,6); a=255*fade(t,TS+.7,99,.12); txt(d,(W/2,312),'127 MINUTES',F('ExtraBold',124),GOLD,a,8); a=255*fade(t,TS+1.1,99,.2); txt(d,(W/2,410),'VENERA 13, ON VENUS, 1982',PRE,WHITE,a,5)
     return im
 def picture(j):                                          # a rendered frame, with any redone areas laid over it, edges blended
     im=Image.open(f'{WORK}/fr/{j:04d}.png').convert('RGB'); im=im if im.size==(W,H) else im.resize((W,H),Image.LANCZOS)
-    for p in glob.glob(f'{WORK}/redo/{j:04d}_*.png'):
+    for p in glob.glob(f'{WORK}/redo/{j:04d}_*.png')+glob.glob(f'{WORK}/redo2/{j:04d}_*.png'):      # redo2: a second round, on top
         x0,y0,x1,y1=map(int,os.path.basename(p)[5:-4].split('_')); q=Image.open(p).convert('RGB'); assert q.size==(x1-x0,y1-y0),(p,q.size); ramp=lambda n,a,b:np.minimum(1 if a else np.arange(1,n+1)/16,1 if b else np.arange(n,0,-1)/16).clip(0,1)*np.ones(n)
         m=np.outer(ramp(y1-y0,y0==0,y1==H),ramp(x1-x0,x0==0,x1==W)); im.paste(q,(x0,y0),Image.fromarray((m*255).astype('u1')))
     return im
@@ -83,13 +83,13 @@ def sound():
     def slump(at,g,k=.6): br=load('broth'); put(fat(band(rate(cut(br,2+at%3,4.6+at%3),k),70,2600),3)*np.exp(-np.arange(int(2.6*SR/k)-1+2)[:len(rate(cut(br,2+at%3,4.6+at%3),k))]/SR*.8),at,g,.25,.05,.5); x=axis(.5); put(np.sin(2*np.pi*np.cumsum(70+190*np.exp(-x*9))/SR)*np.exp(-x*7),at+.05,g*.8,.2)
     def hiss(at,g,d=1.4): b=load('burn'); put(band(cut(b,20,20+d),1500,9000),at,g,.2,.03,.5)
     A=T0['choc'],T0['duck'],T0['tin'],T0['lead']
-    slump(A[0]-.02,.62,.72); boom(.75,.55)
+    slump(A[0]-.02,.62,.72); boom(1.05,.55)
     x=axis(1.35); f=(780*np.exp(-x*1.05)+110)*(1+.05*np.sin(2*np.pi*9*x)); p=2*np.pi*np.cumsum(f)/SR; sq=np.tanh(1.6*np.sin(p)+.8*np.sin(2*p+.5)+.4*np.sin(3*p)); put(band(sq,250,5200)*np.exp(-x*.9),A[1]+.12,.20,.35,.01,.4); slump(A[1]+.1,.55,.6); hiss(A[1],.10)          # the duck's last squeak
     glide(1.9,1500,240,((1,1),(1.51,.6),(2.76,.45),(4.07,.25)),.11,A[2]+.08,1.7,.7); glide(1.6,520,85,((1,1),(2.4,.5)),.18,A[2]+.15,1.9,.5); slump(A[2]+.2,.50,.5); hiss(A[2]+.1,.12); put(band(rate(cut(load('creak'),12.2,13.4),.5),90,1800),A[2]-.15,.20,.5,.05,.4)
     glide(1.9,300,46,((1,1),(1.5,.5),(2.98,.25)),.30,A[3]+.05,1.6,.5); slump(A[3]+.05,.75,.42); hiss(A[3]+.1,.14); put(band(rate(cut(load('creak'),3.4,4.8),.34),60,1500),A[3]-.2,.22,.6,.05,.5)
-    for a in A[1:]: rise(a,.75,.20); boom(a+1.0,.62); 
+    for a,k in zip(A[1:],('duck','tin','lead')): rise(a,.75,.20); boom(a+HIT[k]+.05,.62)
     for at in(2.2,4.4,7.0,7.8,9.6,11.7,TL+1.3,TS+.35): whoosh(at,.17)
-    for k in range(5): x=axis(.05); put(np.sin(2*np.pi*(560+95*k)*x)*np.exp(-x*85),2.15+.15*k,.30,.3)
+    for k in range(5): x=axis(.05); put(np.sin(2*np.pi*(560+95*k)*x)*np.exp(-x*85),2.05+.09*k,.30,.3)
     for a0,c in((6.85,2),(11.6,4)):
         for k in range(c): x=axis(.09); put(np.sin(2*np.pi*(300-25*k)*x)*np.exp(-x*40)+.4*norm(band(rng.normal(size=len(x)),300,3000))*np.exp(-x*70),a0+.07*k,.26,.2)
     at=11.5

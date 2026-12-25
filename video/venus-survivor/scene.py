@@ -1,6 +1,6 @@
 # blender -b --factory-startup --python scene.py -- <folder> still <samples> <percent> <t> [<t> ...]                test frames at the given seconds
 # blender -b --factory-startup --python scene.py -- <folder> frames <samples> <percent> <first> <last> [seconds]   numbered frames into <folder>/fr/, carries on where it stopped
-# blender -b --factory-startup --python scene.py -- <folder> redo <samples> <first> <last> [seconds]               only the areas around what melts (and the cloud frames in full), into <folder>/redo/ (post.py lays them over fr/)
+# blender -b --factory-startup --python scene.py -- <folder> redo <samples> <first> <last> [seconds] [names]              only the areas around what melts (and the cloud frames in full), into <folder>/redo/ (post.py lays them over fr/)
 # blender -b --factory-startup --python scene.py -- <folder> track                                                 writes track.json for post.py
 # <folder> holds melt_choc.npz, melt_duck.npz, melt_tin.npz, melt_lead.npz from melt.py.
 # Five things on one rack fall through the air of Venus. 1 unit = 10 cm.
@@ -112,42 +112,44 @@ MAT=dict(choc=mat('choc',(.085,.026,.011),.30,0,Coat_Weight=.25,Subsurface_Weigh
 def patch(k,scale,bump,rv):                              # a little unevenness, so metal and chocolate do not look like plastic
     m,n,b=MAT[k]; g=N(n,'NewGeometry'); t=N(n,'TexNoise'); t.inputs['Scale'].default_value=scale; t.inputs['Detail'].default_value=6; n.links.new(g.outputs['Position'],t.inputs['Vector']); bp=N(n,'Bump'); bp.inputs['Strength'].default_value=bump; bp.inputs['Distance'].default_value=.01; n.links.new(t.outputs[0],bp.inputs['Height']); n.links.new(bp.outputs[0],b.inputs['Normal']); r0=b.inputs['Roughness'].default_value; mr=N(n,'MapRange'); mr.inputs[1].default_value=.3; mr.inputs[2].default_value=.7; mr.inputs[3].default_value=r0-rv; mr.inputs[4].default_value=r0+rv; n.links.new(t.outputs[0],mr.inputs[0]); n.links.new(mr.outputs[0],b.inputs['Roughness'])
 patch('choc',9,.10,.08); patch('tin',7,.10,.07); patch('lead',12,.30,.12)
-def silver(k,share):                                     # in an all-orange sky polished tin mirrors only orange and looks like clear glass: add a neutral studio reflection of its own
+def silver(k,share,more=.10,dry=(.52,.72,1.0),molten=(.30,.42,.58),rough=(.23,.37),gloss=.08):                                     # in an all-orange sky polished tin mirrors only orange and looks like clear glass: add a neutral studio reflection of its own
     n,b=MAT[k][1:]; o=n.nodes['Material Output']; g=N(n,'NewGeometry'); nb=b.inputs['Normal'].links[0].from_socket; v=N(n,'VectorMath',operation='REFLECT'); v2=N(n,'VectorMath',operation='SCALE'); v2.inputs['Scale'].default_value=-1; n.links.new(g.outputs['Incoming'],v2.inputs[0]); n.links.new(v2.outputs[0],v.inputs[0]); n.links.new(nb,v.inputs[1]); sp=N(n,'SeparateXYZ'); n.links.new(v.outputs[0],sp.inputs[0])
     up=math_(n,'ADD',math_(n,'MULTIPLY',sp.outputs[2],.5),.5); wet=lambda t:ss((t-T0[k])/.6); C_=[]      # liquid: darker, with sharper highlights
     for hi,cs in((.17,(.035,.10,.26,.74,.30)),(.17,(.02,.05,.12,.34,.12))):
         r=N(n,'ValToRGB'); r.color_ramp.interpolation='EASE'; e=r.color_ramp.elements; e[0].position=.05; e[0].color=(.05,.055,.065,1); e[1].position=.97; e[1].color=(hi-.01,hi,hi+.01,1); n.links.new(up,r.inputs[0]); C_.append(r.outputs[0])
         for p,c in zip((.44,.53,.63,.76,.87),cs): x=e.new(p); x.color=(c*.97,c*.98,c*1.02,1)
-    mx=N(n,'Mix',data_type='RGBA'); bake(mx.inputs['Factor'],wet); n.links.new(C_[0],mx.inputs[6]); n.links.new(C_[1],mx.inputs[7]); em=N(n,'Emission'); n.links.new(mx.outputs[2],em.inputs[0]); bake(b.inputs['Base Color'],lambda t:(*lerp((.52,.72,1.0),(.30,.42,.58),wet(t)),1)); mr=b.inputs['Roughness'].links[0].from_node; bake(mr.inputs[3],lambda t:.23-.08*wet(t)); bake(mr.inputs[4],lambda t:.37-.08*wet(t))
-    mi=N(n,'MixShader'); bake(mi.inputs[0],lambda t:share+.10*wet(t)); n.links.new(b.outputs[0],mi.inputs[1]); n.links.new(em.outputs[0],mi.inputs[2]); n.links.new(mi.outputs[0],o.inputs[0])
-silver('tin',.62)
-SIM={}; END={}; PLAY=dict(choc=(64,1.45),duck=(84,1.45),tin=(52,1.25),lead=(50,1))      # frames each melt takes, and how gently it starts (1: evenly)
+    mx=N(n,'Mix',data_type='RGBA'); bake(mx.inputs['Factor'],wet); n.links.new(C_[0],mx.inputs[6]); n.links.new(C_[1],mx.inputs[7]); em=N(n,'Emission'); n.links.new(mx.outputs[2],em.inputs[0]); bake(b.inputs['Base Color'],lambda t:(*lerp(dry,molten,wet(t)),1)); mr=b.inputs['Roughness'].links[0].from_node; bake(mr.inputs[3],lambda t:rough[0]-gloss*wet(t)); bake(mr.inputs[4],lambda t:rough[1]-gloss*wet(t))
+    mi=N(n,'MixShader'); bake(mi.inputs[0],lambda t:share+more*wet(t)); n.links.new(b.outputs[0],mi.inputs[1]); n.links.new(em.outputs[0],mi.inputs[2]); n.links.new(mi.outputs[0],o.inputs[0])
+silver('tin',.62); silver('lead',0,.46,(.13,.19,.30),(.15,.20,.28),(.24,.48),.13); bake(MAT['lead'][2].inputs['Normal'].links[0].from_node.inputs['Strength'],lambda t:.30-.24*ss((t-T0['lead'])/.6))      # dull lead turns to bright liquid metal
+SIM={}; END={}; PLAY=dict(choc=(64,1.45),duck=(84,1.45),tin=(52,1.25),lead=(48,1.25))      # frames each melt takes, and how gently it starts (1: evenly)
 SIT=dict(duck=(.11,6),lead=(.075,12),tin=(.03,4))                      # the first mesh hovers a little: press it flat onto its dish, and let go as the melt takes over
+flat=lambda k,i: 1-.28*ss((i/PLAY[k][0]-.3)/.7) if k=='lead' else 1      # molten lead is heavy: it lies a little flatter than the thick liquid that was simulated
 sit=lambda k,i: SIT[k][0]*(1-ss((i-2)/(SIT[k][1]-2))) if k in SIT else 0
 def fr(k,i): z=SIM[k]; return z[f'v{i}'].astype('f4')/8192,z[f't{i}'].astype('i4'),z[f'l{i}']
 for k in MAT:
     SIM[k]=np.load(f'{HERE}/melt_{k}.npz'); a=round(T0[k]*FPS); IDX=[round((int(SIM[k]['n'])-1)*(j/PLAY[k][0])**PLAY[k][1]) for j in range(PLAY[k][0]+1)]; n_=len(IDX); END[k]=(a,n_,IDX)
     for i in range(n_):
-        v,lt,li=fr(k,IDX[i]); s_=sit(k,IDX[i]); v[:,2]=np.maximum(v[:,2]-s_,np.minimum(v[:,2],.002)) if s_ else v[:,2]; me=bpy.data.meshes.new(k); me.vertices.add(len(v)); me.vertices.foreach_set('co',v.ravel()); me.loops.add(len(li)); me.loops.foreach_set('vertex_index',li); me.polygons.add(len(lt)); me.polygons.foreach_set('loop_start',np.r_[0,np.cumsum(lt)[:-1]].astype('i4')); me.update(calc_edges=True); me.shade_smooth(); me.materials.append(MAT[k][0])
-        o=bpy.data.objects.new(k,me); sc.collection.objects.link(o); o.parent=RACK; o.location=(POS[k][0],0,POS[k][2]-(.045*max(0,1-i/6) if k=='choc' else 0)); o.scale=(SCL[k],)*3      # the bar starts sitting on its dish
+        v,lt,li=fr(k,IDX[i]); s_=sit(k,IDX[i]); v[:,2]=np.maximum(v[:,2]-s_,np.minimum(v[:,2],.002)) if s_ else v[:,2]; v[:,2]*=flat(k,i); me=bpy.data.meshes.new(k); me.vertices.add(len(v)); me.vertices.foreach_set('co',v.ravel()); me.loops.add(len(li)); me.loops.foreach_set('vertex_index',li); me.polygons.add(len(lt)); me.polygons.foreach_set('loop_start',np.r_[0,np.cumsum(lt)[:-1]].astype('i4')); me.update(calc_edges=True); me.shade_smooth(); me.materials.append(MAT[k][0])
+        o=bpy.data.objects.new(k,me); sc.collection.objects.link(o); o.parent=RACK; o.location=(POS[k][0],0,POS[k][2]-(.062*max(0,1-i/6) if k=='choc' else 0)); o.scale=(SCL[k],)*3      # the bar starts sitting on its dish
         if k=='choc' and i==0: m=o.modifiers.new('e','EDGE_SPLIT'); m.split_angle=.7
+        if k=='lead' and i: m=o.modifiers.new('s','SMOOTH'); m.factor=.5; m.iterations=5      # the liquid's mesh has tiny pits that glint on shiny metal
         show(o,0 if i==0 else a+i,a+i+1 if i<n_-1 else NF+9)
 from mathutils.bvhtree import BVHTree
-def ride(k,o,p0,d,off,tilt=0,sink=0):                           # a hard part that rides on the melting surface: keeps its share of the height, pressed on along d
+def ride(k,o,p0,d,off,tilt=0,sink=0,ax=1):                           # a hard part that rides on the melting surface: keeps its share of the height, pressed on along d
     a,n_,IDX=END[k]; v0=fr(k,0)[0]; top0=v0[:,2].max(); P=[]
     for i in range(n_):
-        v,lt,li=fr(k,IDX[i]); s=np.r_[0,np.cumsum(lt)]; tr=BVHTree.FromPolygons(v.tolist(),[li[s[j]:s[j+1]].tolist() for j in range(len(lt))]); body=v[v[:,2]>-.02]; q=np.sort(body[:,2])[-max(3,len(body)//200)]/np.sort(v0[:,2])[-max(3,len(v0)//200)]; z=max(.05,p0[2]*q); D=Vector(d).normalized(); c=Vector((p0[0]*(.55+.45*q) if d[0]==0 else 0,p0[1] if d[1]==0 else 0,z)); h=tr.ray_cast(c-D*2.2,D)
+        v,lt,li=fr(k,IDX[i]); v[:,2]*=flat(k,i); s=np.r_[0,np.cumsum(lt)]; tr=BVHTree.FromPolygons(v.tolist(),[li[s[j]:s[j+1]].tolist() for j in range(len(lt))]); body=v[v[:,2]>-.02]; q=np.sort(body[:,2])[-max(3,len(body)//200)]/np.sort(v0[:,2])[-max(3,len(v0)//200)]; z=max(.05,p0[2]*q); D=Vector(d).normalized(); c=Vector((p0[0]*(.55+.45*q) if d[0]==0 else 0,p0[1] if d[1]==0 else 0,z)); h=tr.ray_cast(c-D*2.2,D)
         if h[0] is None: h=tr.find_nearest(Vector((p0[0],p0[1],z)))
         P.append((h[0]-D*off,1-q))
     for i in range(n_):
-        w_=[P[j] for j in range(max(0,i-3),min(n_,i+4))]; c=sum((x[0] for x in w_),Vector())/len(w_); q=sum(x[1] for x in w_)/len(w_); c.z-=sit(k,IDX[i])+sink*q; o.location=c; o.rotation_euler[1]=tilt*q; f=a+i; o.keyframe_insert('location',frame=f); o.keyframe_insert('rotation_euler',frame=f)
+        w_=[P[j] for j in range(max(0,i-3),min(n_,i+4))]; c=sum((x[0] for x in w_),Vector())/len(w_); q=sum(x[1] for x in w_)/len(w_); c.z-=sit(k,IDX[i])+sink*q; o.location=c; o.rotation_euler[ax]=tilt*q; f=a+i; o.keyframe_insert('location',frame=f); o.keyframe_insert('rotation_euler',frame=f)
 DK=empty('duckparts',RACK); DK.location=POS['duck']; OR=mat('beak',(.86,.16,.012),.3,0,Coat_Weight=.4)[0]; EYE=mat('eye',(.006,.006,.008),.08)[0]; WHT=mat('white',(.9,.9,.88),.2)[0]
 bm=bmesh.new(); bmesh.ops.create_uvsphere(bm,u_segments=40,v_segments=24,radius=1); sph=bpy.data.meshes.new('sph'); bm.to_mesh(sph); bm.free(); sph.shade_smooth()
 def blob(m,s,parent): me=sph.copy(); me.materials.append(m); o=bpy.data.objects.new('blob',me); sc.collection.objects.link(o); o.parent=parent; o.scale=s; return o
 BK=empty('beak',DK); b1=blob(OR,(.155,.15,.046),BK); b1.location=(-.03,0,.03); b1.rotation_euler=(0,.10,0); b2=blob(OR,(.125,.125,.037),BK); b2.location=(0,0,-.045); b2.rotation_euler=(0,-.12,0)
 DK.scale=(1,1,1); ride('duck',BK,(-.49,0,.82),(1,0,0),.02,-.9)
 for sx in(-1,1): e_=empty('eye',DK); blob(WHT,(.073,.027,.082),e_); q=blob(EYE,(.047,.028,.054),e_); q.location=(-.012,.012*sx,-.004); ride('duck',e_,(-.34,.21*sx,.93),(0,-sx,0),-.004,-.3,.16*(sx>0))      # the far eye goes under
-LP=empty('loop',RACK); LP.location=POS['lead']; BR=mat('brass',(.62,.40,.13),.25,1)[0]; q=tube([(.095*math.cos(TAU*i/40),0,.095*math.sin(TAU*i/40)) for i in range(41)],.022,BR,'ring',empty('ringp',LP)); ride('lead',q.parent,(0,0,1.19),(0,0,-1),.055,1.35)
+LP=empty('loop',RACK); LP.location=POS['lead']; BR=mat('brass',(.62,.40,.13),.25,1)[0]; q=tube([(.095*math.cos(TAU*i/40),0,.095*math.sin(TAU*i/40)) for i in range(41)],.022,BR,'ring',empty('ringp',LP)); ride('lead',q.parent,(0,0,1.19),(0,0,-1),.055,1.45,.07,0)
 # ---------- the one that does not: a thin wine glass ----------
 GL,n,b=mat('glass',(1,1,1),.0,0,Transmission_Weight=1.0,IOR=1.50); G0=POS['glass']
 def smooth(p,k=8):
@@ -235,7 +237,7 @@ elif MODE=='track':                                      # screen positions (0-1
         out.append(row)
     json.dump({'fps':FPS,'dur':DUR,'t0':T0,'t_land':T_LAND,'t_ship':T_SHIP,'melt':MELT,'km':KM,'rows':out},open(HERE+'/track.json','w'))
 elif MODE=='redo':                                       # for when only the melts changed after most frames were done
-    import os,time,glob; from bpy_extras.object_utils import world_to_camera_view as wc; cy.samples=int(ARGS[0]); a_,b_=int(ARGS[1]),int(ARGS[2]); lim=float(ARGS[3]) if len(ARGS)>3 else 1e9; t0=time.time(); done=0; os.makedirs(HERE+'/redo',exist_ok=True); R.use_border=True; R.use_crop_to_border=True; FROM=dict(choc=1,duck=END['duck'][0]-1,tin=END['tin'][0]-1); TALL=dict(choc=1.55,duck=1.25,tin=1.62); left=0
+    import os,time,glob; from bpy_extras.object_utils import world_to_camera_view as wc; cy.samples=int(ARGS[0]); a_,b_=int(ARGS[1]),int(ARGS[2]); lim=float(ARGS[3]) if len(ARGS)>3 else 1e9; t0=time.time(); done=0; os.makedirs(HERE+'/redo',exist_ok=True); ONLY=ARGS[4].split(',') if len(ARGS)>4 else list(MAT); R.use_border=True; R.use_crop_to_border=True; FROM=dict(choc=0,duck=END['duck'][0]-1,tin=END['tin'][0]-1,lead=END['lead'][0]-1); TALL={k:v for k,v in dict(choc=1.55,duck=1.25,tin=1.62,lead=1.36).items() if k in ONLY}; left=0
     for f in range(a_,b_+1):
         if glob.glob(f'{HERE}/redo/{f:04d}_*.png'): continue
         if time.time()-t0>lim: left+=1; continue
@@ -246,7 +248,7 @@ elif MODE=='redo':                                       # for when only the mel
             for g in(f-1,f,f+1): sc.frame_set(max(0,g)); q+=[wc(sc,C,RACK.matrix_world@Vector((POS[k][0]+x,y,POS[k][2]+z))) for x in(-.90,.90) for y in(-.80,.80) for z in(-.34,TALL[k] if f<END[k][0]+40 else .85)]
             x0,x1,y0,y1=min(c.x for c in q)*1080-24,max(c.x for c in q)*1080+24,min(1-c.y for c in q)*1920-24,max(1-c.y for c in q)*1920+24; x0,x1,y0,y1=max(0,int(x0)),min(1080,int(x1)),max(0,int(y0)),min(1920,int(y1))
             if x1-x0>8 and y1-y0>8: box.append((x0,y0,x1,y1))
-        if CLR[0]<=f<=CLR[1]: box=[(0,0,1080,1920)]
+        if CLR[0]<=f<=CLR[1] and len(ONLY)==4: box=[(0,0,1080,1920)]
         size=lambda b:(b[2]-b[0])*(b[3]-b[1]); one=lambda a,b:(min(a[0],b[0]),min(a[1],b[1]),max(a[2],b[2]),max(a[3],b[3])); go=True
         while go:                                        # two boxes become one when that costs no more
             go=False
