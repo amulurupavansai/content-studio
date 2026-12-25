@@ -130,7 +130,7 @@ for k in MAT:
     SIM[k]=np.load(f'{HERE}/melt_{k}.npz'); a=round(T0[k]*FPS); IDX=[round((int(SIM[k]['n'])-1)*(j/PLAY[k][0])**PLAY[k][1]) for j in range(PLAY[k][0]+1)]; n_=len(IDX); END[k]=(a,n_,IDX)
     for i in range(n_):
         v,lt,li=fr(k,IDX[i]); s_=sit(k,IDX[i]); v[:,2]=np.maximum(v[:,2]-s_,np.minimum(v[:,2],.002)) if s_ else v[:,2]; v[:,2]*=flat(k,i); me=bpy.data.meshes.new(k); me.vertices.add(len(v)); me.vertices.foreach_set('co',v.ravel()); me.loops.add(len(li)); me.loops.foreach_set('vertex_index',li); me.polygons.add(len(lt)); me.polygons.foreach_set('loop_start',np.r_[0,np.cumsum(lt)[:-1]].astype('i4')); me.update(calc_edges=True); me.shade_smooth(); me.materials.append(MAT[k][0])
-        o=bpy.data.objects.new(k,me); sc.collection.objects.link(o); o.parent=RACK; o.location=(POS[k][0],0,POS[k][2]-(.062*max(0,1-i/6) if k=='choc' else 0)); o.scale=(SCL[k],)*3      # the bar starts sitting on its dish
+        o=bpy.data.objects.new(k,me); sc.collection.objects.link(o); o.parent=RACK; o.location=(POS[k][0],0,POS[k][2]-({0:.062,1:.066,2:.030}.get(IDX[i],0) if k=='choc' else 0)); o.scale=(SCL[k],)*3      # the bar's first meshes hover: seat them on the dish, and never let the top rise
         if k=='choc' and i==0: m=o.modifiers.new('e','EDGE_SPLIT'); m.split_angle=.7
         if k=='lead' and i: m=o.modifiers.new('s','SMOOTH'); m.factor=.5; m.iterations=5      # the liquid's mesh has tiny pits that glint on shiny metal
         show(o,0 if i==0 else a+i,a+i+1 if i<n_-1 else NF+9)
