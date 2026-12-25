@@ -1,4 +1,4 @@
-# blender -b --factory-startup --python melt.py -- <folder> <choc|duck|tin|lead> [resolution]     writes <folder>/melt_<name>.npz
+# blender -b --factory-startup --python melt.py -- <folder> <choc|duck|tin|lead> [resolution: use 90 choc, 80 duck, 84 tin and lead]     writes <folder>/melt_<name>.npz
 # Each object is turned into a thick liquid and slumps on its dish (Mantaflow with viscosity). One mesh per frame, stored small.
 # 1 unit = 10 cm. The object's origin is the middle of the dish; the camera looks along +y.
 import bpy, bmesh, math, sys, os, time, shutil, numpy as np
