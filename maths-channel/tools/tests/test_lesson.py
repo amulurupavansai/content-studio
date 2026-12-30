@@ -86,3 +86,36 @@ def test_per_language_timing_is_checked_for_each_language():
 def test_per_language_timing_missing_a_language_is_named():
     l = good(); l["scenes"][0]["texts"][0]["from"] = {"en": 1.0, "hi": 1.0}
     assert check_lesson(l) == ["s1/t1 has no 'from' time for te"]
+
+
+def with_mangoes(**more):
+    l = good(); l["scenes"][0]["props"] = {"mangoes": {"left": 3, "right": 2, **more}}
+    return l
+
+
+def test_known_prop_with_good_values_has_no_errors():
+    assert check_lesson(with_mangoes(action="count", beats=[1, 2, 3, 4, 4.5])) == []
+
+
+def test_unknown_prop_is_reported():
+    l = good(); l["scenes"][0]["props"] = {"balloons": {"count": 4}}
+    assert "s1 uses unknown prop balloons" in check_lesson(l)
+
+
+def test_mangoes_without_counts_is_reported():
+    l = good(); l["scenes"][0]["props"] = {"mangoes": {"left": 3}}
+    assert "s1 mangoes needs whole numbers 'left' and 'right'" in check_lesson(l)
+
+
+def test_unknown_mango_action_is_reported():
+    assert "s1 mangoes has unknown action spin" in check_lesson(with_mangoes(action="spin"))
+
+
+def test_beats_must_match_the_number_of_mangoes_in_each_language():
+    l = with_mangoes(action="count", beats={"en": [1, 2, 3, 4, 4.5], "hi": [1, 2, 3, 4, 4.5], "te": [1, 2]})
+    assert check_lesson(l) == ["s1 mangoes has 2 beats but 5 mangoes (te)"]
+
+
+def test_prop_timing_missing_a_language_is_named():
+    l = with_mangoes(action="arrive", at={"en": 1.0, "hi": 1.2})
+    assert check_lesson(l) == ["s1 mangoes has no 'at' time for te"]

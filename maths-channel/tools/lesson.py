@@ -89,6 +89,31 @@ def scene_for(scene: dict, lang: str) -> dict:
     return out
 
 
+MANGO_ACTIONS = {None, "arrive", "count", "join"}
+
+
+def _check_props(sid: str, props: dict, langs: list[str]) -> list[str]:
+    errs = [f"{sid} uses unknown prop {name}" for name in props if name != "mangoes"]
+    m = props.get("mangoes")
+    if m is None:
+        return errs
+    if not all(isinstance(m.get(f), int) and m[f] >= 0 for f in ("left", "right")):
+        return errs + [f"{sid} mangoes needs whole numbers 'left' and 'right'"]
+    if m.get("action") not in MANGO_ACTIONS:
+        errs.append(f"{sid} mangoes has unknown action {m['action']}")
+    for f in ("at", "beats"):
+        if isinstance(m.get(f), dict):
+            errs.extend(f"{sid} mangoes has no '{f}' time for {lang}" for lang in langs if lang not in m[f])
+    if "beats" in m:
+        total = m["left"] + m["right"]
+        per_lang = isinstance(m["beats"], dict)
+        for lang in ([l for l in langs if l in m["beats"]] if per_lang else [None]):
+            n = len(_pick(m["beats"], lang))
+            if n != total:
+                errs.append(f"{sid} mangoes has {n} beats but {total} mangoes" + (f" ({lang})" if lang else ""))
+    return errs
+
+
 def check_lesson(lesson: dict) -> list[str]:
     errs: list[str] = []
     langs = lesson.get("languages") or []
@@ -98,6 +123,7 @@ def check_lesson(lesson: dict) -> list[str]:
         for member in scene.get("cast", []):
             if member["who"] not in KNOWN_CAST:
                 errs.append(f"{sid} uses unknown character {member['who']}")
+        errs.extend(_check_props(sid, scene.get("props") or {}, langs))
         narration = scene.get("narration") or {}
         for lang in langs:
             if not (narration.get(lang) or "").strip():
