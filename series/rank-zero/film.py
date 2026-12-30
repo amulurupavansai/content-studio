@@ -494,7 +494,7 @@ def pose(t):
         on = (25.05 <= t < 25.2) or (25.4 <= t < 28.2) or (36.0 <= t < 36.25)
         if on:
             kip.rank('∞'); g = 1 if t > 36 else ease(t, 25.4, 26.2)
-            kip.num.scale = (.62 + .1 * g,) * 3
+            kip.num.scale = (1.05 + .2 * g,) * 3
             glow.location = (301.97, -1.9, 1.9); glow.data.energy = 10 + 30 * g
         kip.head.rotation_euler[0] = -.3 * ease(t, 25.6, 26.4) * (1 - ease(t, 28.2, 28.4)) if t < 30 else 0
         if t < 30: shot((301.97, -4.5 + (t - 23.15) * .12, 1.7), (301.97, 0, 1.98), 44, False)
