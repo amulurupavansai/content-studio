@@ -37,7 +37,7 @@ blender -b -P maths-channel/blender/build_scene.py -- --lesson maths-channel/les
 ```
 
 ```bash
-python maths-channel/blender/assemble.py --frames frames/hi --lesson maths-channel/lessons/p0-test/lesson.json --audio maths-channel/lessons/p0-test/audio/en --out p0-test-hi.mp4
+python maths-channel/blender/assemble.py --frames frames/hi --lesson maths-channel/lessons/p0-test/lesson.json --audio maths-channel/lessons/p0-test/audio/hi --lang hi --out p0-test-hi.mp4
 ```
 
 The two checks print nothing when all is well. The render skips frames that already exist, so a stopped render can be started again and carries on.
@@ -47,7 +47,18 @@ The two checks print nothing when all is well. The render skips frames that alre
 - Every number shown on screen must be said in that language's narration.
 - Every text item and every scene's narration must exist in every language the lesson lists.
 - Narration longer than its scene stops the assembly.
+- A text picture is not drawn, and a scene is not rendered, while the lesson check reports a problem.
+- A character, pose, place, set or prop the Blender code cannot draw is reported by the check, not found in the render.
+- On-screen text may only use characters the bundled fonts can draw (`⅓` is not one; write `1/3`).
+- Frames are only reused when the lesson, text pictures, language and render settings are unchanged. Otherwise the render stops and asks for the folder to be deleted. `--still` writes `still-<frame>.png`, which never goes into the video.
+- A scene that has narration text must have its audio file, unless `--allow-silent` is given.
+- A map row may only depend on rows above it, and its id must agree with its class and strand.
+
+## Rules for the writer (no tool checks these)
+
 - Hindi and Telugu explain in that language but keep maths words in English.
+- शून्य is the robot's name. For the number, the narration says ज़ीरो (Hindi) or జీరో (Telugu); the check does not count शून्य as zero.
+- Numbers above 100 are written as digits in the narration text.
 
 ## Tests
 

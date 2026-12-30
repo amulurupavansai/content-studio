@@ -119,3 +119,104 @@ def test_beats_must_match_the_number_of_mangoes_in_each_language():
 def test_prop_timing_missing_a_language_is_named():
     l = with_mangoes(action="arrive", at={"en": 1.0, "hi": 1.2})
     assert check_lesson(l) == ["s1 mangoes has no 'at' time for te"]
+
+
+def errs_after(change):
+    l = good(); change(l["scenes"][0]); return check_lesson(l)
+
+
+def test_shunya_the_name_is_not_the_number_zero_in_hindi():
+    def ch(s):
+        s["narration"]["hi"] = "शून्य कहता है तीन और दो मिलकर पाँच होते हैं।"
+        s["texts"][0]["content"]["hi"] = "3 + 2 + 0 = 5"
+    assert "s1/t1 shows 0 but the hi narration does not say it" in errs_after(ch)
+
+
+def test_zero_said_as_zero_counts_in_hindi_and_telugu():
+    from lesson import numbers_said
+    assert "0" in numbers_said("तीन में से तीन गए तो ज़ीरो बचा", "hi")
+    assert "0" in numbers_said("మూడు లోంచి మూడు తీస్తే జీరో", "te")
+
+
+def test_telugu_article_oka_is_not_the_number_one():
+    from lesson import numbers_said
+    assert "1" not in numbers_said("అను ఒక పండు తిన్నది", "te")
+
+
+def test_lesson_without_languages_is_reported():
+    l = good(); del l["languages"]
+    assert check_lesson(l) == ["lesson has no 'languages' list"]
+
+
+def test_character_without_a_model_is_reported():
+    assert "s1 uses kabir, who has no 3D model yet" in errs_after(lambda s: s["cast"][0].update(who="kabir", pose="rest"))
+
+
+def test_unknown_pose_is_reported():
+    assert "s1 anu has no pose dance" in errs_after(lambda s: s["cast"][0].update(pose="dance"))
+    assert "s1 anu has no pose dance" in errs_after(lambda s: s["cast"][0].update(then="dance", enters=1.0))
+
+
+def test_unknown_place_for_a_character_is_reported():
+    assert "s1 puts anu at unknown place roof" in errs_after(lambda s: s["cast"][0].update(at="roof"))
+
+
+def test_unknown_set_is_reported():
+    assert "s1 uses unknown set beach" in errs_after(lambda s: s.update(set="beach"))
+
+
+def test_unknown_place_for_a_text_is_reported():
+    assert "s1/t1 is at unknown place wall" in errs_after(lambda s: s["texts"][0].update(at="wall"))
+
+
+def test_text_without_a_start_time_is_reported():
+    assert "s1/t1 has no 'from' time" in errs_after(lambda s: s["texts"][0].pop("from"))
+
+
+def test_repeated_scene_and_text_ids_are_reported():
+    l = good(); l["scenes"].append(copy.deepcopy(l["scenes"][0]))
+    l["scenes"][0]["texts"].append(copy.deepcopy(l["scenes"][0]["texts"][0]))
+    errs = check_lesson(l)
+    assert "scene id s1 is used twice" in errs and "s1 has two texts called t1" in errs
+
+
+def test_entry_time_is_checked_for_each_language():
+    assert "s1 anu has no 'enters' time for te" in errs_after(lambda s: s["cast"][0].update(enters={"en": 1, "hi": 1}))
+    assert "s1 anu enters at 9.0 but the scene is 5.0 seconds" in errs_after(lambda s: s["cast"][0].update(enters=9.0))
+
+
+def test_prop_times_must_be_inside_the_scene():
+    assert "s1 mangoes has a beat at 99 but the scene is 5.0 seconds" in check_lesson(
+        with_mangoes(action="count", beats=[1, 2, 3, 4, 99]))
+    assert "s1 mangoes arrives at 7.0 but the scene is 5.0 seconds" in check_lesson(with_mangoes(action="arrive", at=7.0))
+
+
+def test_more_mangoes_than_the_bench_holds_is_reported():
+    l = good(); l["scenes"][0]["props"] = {"mangoes": {"left": 12, "right": 8}}
+    assert "s1 mangoes has 20 mangoes but the bench holds 8" in check_lesson(l)
+
+
+def test_scene_stamp_changes_with_settings_and_with_the_text_pictures(tmp_path):
+    from lesson import scene_stamp
+    s = good()["scenes"][0]
+    d = tmp_path / "s1"; d.mkdir(); (d / "t1.png").write_bytes(b"one")
+    a = scene_stamp(s, str(tmp_path), "en", 100, "eevee", 32)
+    assert a == scene_stamp(s, str(tmp_path), "en", 100, "eevee", 32)
+    assert a != scene_stamp(s, str(tmp_path), "en", 25, "eevee", 32)
+    assert a != scene_stamp(s, str(tmp_path), "hi", 100, "eevee", 32)
+    (d / "t1.png").write_bytes(b"two")
+    assert a != scene_stamp(s, str(tmp_path), "en", 100, "eevee", 32)
+
+
+def test_lists_of_models_poses_places_and_sets_match_the_blender_code():
+    import ast, lesson as L
+    blender = os.path.join(os.path.dirname(__file__), "..", "..", "blender")
+    def names(file, var):
+        tree = ast.parse(open(os.path.join(blender, file), encoding="utf-8").read())
+        node = next(n.value for n in tree.body if isinstance(n, ast.Assign) and n.targets[0].id == var)
+        return node
+    poses = {k.value: {p.value for p in v.keys} for k, v in zip(names("characters.py", "POSES").keys, names("characters.py", "POSES").values)}
+    assert poses == L.POSES
+    assert {k.value for k in names("characters.py", "BUILDERS").keys} == set(L.POSES)
+    assert {k.value for k in names("build_scene.py", "SLOT_X").keys} == L.CAST_PLACES
+    assert {k.value for k in names("build_scene.py", "SETS").keys} == L.SETS

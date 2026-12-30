@@ -12,9 +12,10 @@ const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>':
 const html = `<!doctype html><meta charset="utf-8"><style>
 @font-face{font-family:L;font-weight:700;src:url(${font('noto-sans-latin-700-normal.woff2')})}
 @font-face{font-family:D;font-weight:700;src:url(${font('noto-sans-devanagari-devanagari-700-normal.woff2')})}
+@font-face{font-family:M;src:url(${font('noto-sans-math-math-400-normal.woff2')})}
 @font-face{font-family:T;font-weight:700;src:url(${font('noto-sans-telugu-telugu-700-normal.woff2')})}
 html,body{margin:0;background:transparent}
-.t{display:inline-block;padding:24px 32px;font:700 ${job.size}px/1.35 L,D,T;white-space:pre;}
+.t{display:inline-block;padding:24px 32px;font:700 ${job.size}px/1.35 L,D,T,M;white-space:pre;}
 </style>${job.items.map((it, i) => `<div><span class="t" id="i${i}" style="color:${it.color}">${esc(it.text)}</span></div>`).join('')}`;
 
 (async () => {
@@ -23,8 +24,8 @@ const page = await browser.newPage({ viewport: { width: 3840, height: 1200 }, de
 await page.setContent(html);
 const missing = await page.evaluate(async () => {
   // Fonts load lazily, so ask for each one by name before checking it.
-  const want = [['L', 'A3'], ['D', 'क'], ['T', 'త']];
-  await Promise.all(want.map(([fam, sample]) => document.fonts.load(`700 40px ${fam}`, sample)));
+  const want = [['L', 'A3'], ['D', 'क'], ['T', 'త'], ['M', '√']];
+  await Promise.all(want.map(([fam, sample]) => document.fonts.load(`${fam === 'M' ? 400 : 700} 40px ${fam}`, sample)));
   await document.fonts.ready;
   return want.filter(([fam]) => ![...document.fonts].some((f) => f.family === fam && f.status === 'loaded'))
     .map(([fam]) => fam);

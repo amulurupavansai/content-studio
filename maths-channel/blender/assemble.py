@@ -3,7 +3,7 @@
 Usage: python assemble.py --frames <dir> --lesson <lesson.json> --audio <dir> --out <mp4>
 
 Frames are <frames>/<scene id>/<frame:05d>.png, narration is <audio>/<scene id>.mp3.
-Each scene's narration starts with its scene. A scene with no narration file is silent.
+Each scene's narration starts with its scene. A scene whose lesson has no narration text is silent.
 """
 import argparse
 import json
@@ -18,7 +18,8 @@ def _duration(path: str) -> float:
     return float(out.strip())
 
 
-def assemble(lesson_path: str, frames_dir: str, audio_dir: str, out_path: str) -> None:
+def assemble(lesson_path: str, frames_dir: str, audio_dir: str, out_path: str,
+             lang: str | None = None, allow_silent: bool = False) -> None:
     with open(lesson_path, encoding="utf-8") as f:
         lesson = json.load(f)
     fps = int(lesson.get("fps", 24))
@@ -28,7 +29,16 @@ def assemble(lesson_path: str, frames_dir: str, audio_dir: str, out_path: str) -
         for n in range(1, round(seconds * fps) + 1):
             if not os.path.exists(os.path.join(frames_dir, sid, "%05d.png" % n)):
                 raise ValueError("%s is missing frame %05d" % (sid, n))
+        stamp = os.path.join(frames_dir, sid, "render.json")
+        if lang and os.path.exists(stamp):
+            with open(stamp, encoding="utf-8") as f:
+                made_for = json.load(f).get("lang")
+            if made_for != lang:
+                raise ValueError("%s frames were rendered for %s, not %s" % (sid, made_for, lang))
         audio = os.path.join(audio_dir, sid + ".mp3")
+        has_words = any((v or "").strip() for v in (scene.get("narration") or {}).values())
+        if has_words and not os.path.exists(audio) and not allow_silent:
+            raise ValueError("%s has narration but there is no %s.mp3 in %s" % (sid, sid, audio_dir))
         if os.path.exists(audio):
             length = _duration(audio)
             if length > seconds:
@@ -61,9 +71,10 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--frames", required=True)
     ap.add_argument("--lesson", required=True)
-    ap.add_argument("--lang", help="kept for the record; frames and audio folders already say the language")
+    ap.add_argument("--lang", help="stops if the frames were rendered for another language")
+    ap.add_argument("--allow-silent", action="store_true", help="let a scene with narration text have no audio file")
     ap.add_argument("--audio", required=True)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
-    assemble(a.lesson, a.frames, a.audio, a.out)
+    assemble(a.lesson, a.frames, a.audio, a.out, lang=a.lang, allow_silent=a.allow_silent)
     print("wrote", a.out, "%.2f seconds" % _duration(a.out))

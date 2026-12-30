@@ -48,3 +48,18 @@ def test_missing_frame_is_named(tmp_path):
     lp, frames, audio, out = make(tmp_path, skip_frame=("s2", 7))
     with pytest.raises(ValueError, match=r"s2 is missing frame 00007"):
         assemble(lp, frames, audio, out)
+
+
+def test_scene_with_narration_text_but_no_audio_file_stops(tmp_path):
+    lp, frames, audio, out = make(tmp_path)
+    lesson = json.loads(open(lp).read()); lesson["scenes"][1]["narration"] = {"en": "Two."}
+    open(lp, "w").write(json.dumps(lesson)); os.remove(os.path.join(audio, "s2.mp3"))
+    with pytest.raises(ValueError, match="s2 has narration but there is no s2.mp3"):
+        assemble(lp, frames, audio, out)
+
+
+def test_frames_rendered_for_another_language_stop(tmp_path):
+    lp, frames, audio, out = make(tmp_path)
+    open(os.path.join(frames, "s1", "render.json"), "w").write(json.dumps({"stamp": "x", "lang": "hi"}))
+    with pytest.raises(ValueError, match="s1 frames were rendered for hi, not te"):
+        assemble(lp, frames, audio, out, lang="te")

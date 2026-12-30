@@ -11,7 +11,23 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
+def uncovered(text: str) -> list[str]:
+    """Characters the bundled fonts cannot draw (a different machine would draw them in some other font)."""
+    with open(os.path.join(HERE, "fonts", "coverage.json"), encoding="utf-8") as f:
+        ranges = json.load(f)["ranges"]
+    return [c for c in dict.fromkeys(text) if not c.isspace() and not any(a <= ord(c) <= b for a, b in ranges)]
+
+
 def render_texts(lesson: dict, lang: str, out_dir: str, size: int = 120) -> dict[str, str]:
+    sys.path.insert(0, HERE)
+    from lesson import check_lesson
+    problems = check_lesson(lesson)
+    for scene in lesson["scenes"]:
+        for text in scene.get("texts", []):
+            for c in uncovered((text.get("content") or {}).get(lang) or ""):
+                problems.append(f"{scene['id']}/{text['id']} uses {c}, which the bundled fonts cannot draw")
+    if problems:
+        raise ValueError("lesson has problems, nothing drawn:\n" + "\n".join(problems))
     out: dict[str, str] = {}
     items = []
     for scene in lesson["scenes"]:

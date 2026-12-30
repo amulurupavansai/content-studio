@@ -17,7 +17,7 @@ import bpy
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import characters as ch  # noqa: E402
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
-from lesson import scene_for  # noqa: E402
+from lesson import check_lesson, scene_for, scene_stamp  # noqa: E402
 
 SLOT_X = {"left": -2.35, "right": 2.35, "centre": 0.0}
 SIZE = {"anu": 1.25, "shunya": 1.3}
@@ -247,17 +247,37 @@ def main():
     with open(args.lesson, encoding="utf-8") as f:
         lesson = json.load(f)
     fps = int(lesson.get("fps", 24))
-    for spec in lesson["scenes"]:
-        if args.scene and spec["id"] != args.scene:
+    problems = check_lesson(lesson)
+    if problems:
+        sys.exit("lesson has problems, nothing rendered:\n" + "\n".join(problems))
+    for raw in lesson["scenes"]:
+        if args.scene and raw["id"] != args.scene:
             continue
-        spec = scene_for(spec, args.lang)   # each language is timed to its own narration
+        spec = scene_for(raw, args.lang)   # each language is timed to its own narration
         total = round(float(spec["seconds"]) * fps)
-        frames = [args.still] if args.still else range(1, total + 1)
-        todo = []
-        for f in frames:
-            path = os.path.join(args.out, spec["id"], "%05d.png" % f)
-            if not os.path.exists(path):
-                todo.append((f, path))
+        folder = os.path.join(args.out, spec["id"])
+        if args.still:
+            if not 1 <= args.still <= total:
+                sys.exit("scene %s has frames 1 to %d, not %d" % (spec["id"], total, args.still))
+            # a still is a preview: its own name, always drawn again, never part of the video
+            frames, todo = [args.still], [(args.still, os.path.join(folder, "still-%05d.png" % args.still))]
+        else:
+            frames = range(1, total + 1)
+            stamp = {"stamp": scene_stamp(raw, args.texts, args.lang, args.scale, args.engine, args.samples), "lang": args.lang}
+            stamp_path = os.path.join(folder, "render.json")
+            if os.path.exists(stamp_path):
+                with open(stamp_path, encoding="utf-8") as f:
+                    if json.load(f) != stamp:
+                        sys.exit("%s holds frames made from a different lesson, text, language or setting.\n"
+                                 "Delete that folder to render again, or give another --out." % folder)
+            elif os.path.isdir(folder) and any(n[:5].isdigit() for n in os.listdir(folder)):
+                sys.exit("%s holds frames with no record of how they were made.\n"
+                         "Delete that folder to render again, or give another --out." % folder)
+            os.makedirs(folder, exist_ok=True)
+            with open(stamp_path, "w", encoding="utf-8") as f:
+                json.dump(stamp, f)
+            todo = [(f, os.path.join(folder, "%05d.png" % f)) for f in frames
+                    if not os.path.exists(os.path.join(folder, "%05d.png" % f))]
         print("scene %s: %d of %d frames to render" % (spec["id"], len(todo), len(list(frames))))
         if not todo:
             continue

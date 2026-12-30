@@ -49,3 +49,18 @@ def test_empty_required_field_is_reported(tmp_path):
 def test_bad_status_is_reported(tmp_path):
     errs = validate_map(write(tmp_path, [row("c1-number-01", 1, status="done")]))
     assert any("c1-number-01 has unknown status done" in e for e in errs)
+
+
+def test_dependency_on_a_later_row_of_the_same_class_is_reported(tmp_path):
+    errs = validate_map(write(tmp_path, [row("c1-number-01", 1, "c1-number-02"), row("c1-number-02", 1)]))
+    assert "c1-number-01 depends on c1-number-02, which comes later in the file" in errs
+
+
+def test_id_that_disagrees_with_its_class_is_reported(tmp_path):
+    errs = validate_map(write(tmp_path, [row("c5-number-01", 1)]))
+    assert "c5-number-01 does not match its class 1" in errs
+
+
+def test_id_that_disagrees_with_its_strand_is_reported(tmp_path):
+    line = row("c1-number-01", 1).replace(",number,", ",geometry,")
+    assert "c1-number-01 does not match its strand geometry" in validate_map(write(tmp_path, [line]))
