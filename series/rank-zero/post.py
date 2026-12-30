@@ -25,7 +25,7 @@ ev.append(f'Dialogue: 0,{ts(0)},{ts(END)},Tag,,0,0,0,,{{\\pos(540,150)}}RANK ZER
 ev.append(f'Dialogue: 1,{ts(35.0)},{ts(END)},Cap,,0,0,0,,{{\\pos(540,1400)\\fad(150,0)}}WHAT IS HIS\\N{{\\c&H2BE0FF&}}REAL NUMBER?')
 ev.append(f'Dialogue: 1,{ts(35.5)},{ts(END)},Tag,,0,0,0,,{{\\pos(540,1600)\\fad(150,0)\\fs58\\c&HFFFFFF&}}FOLLOW FOR PART 2')
 ass = work + '/cap.ass'
-open(ass, 'w').write('''[Script Info]
+open(ass, 'w', encoding='utf-8').write('''[Script Info]
 ScriptType: v4.00+
 PlayResX: 1080
 PlayResY: 1920
