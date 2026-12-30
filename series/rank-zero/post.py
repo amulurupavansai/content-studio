@@ -91,6 +91,6 @@ mix = np.stack([mix, mix], 1); mix[:, 0] += np.roll(music * duck, 300) * .3; mix
 wav = work + '/mix.f32'; mix.astype('f4').tofile(wav)
 print('voice rms dB', 20 * np.log10(rms(voice)), 'music', 20 * np.log10(rms(music)), 'fx peak', 20 * np.log10(np.abs(fx).max()))
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', str(FPS), '-i', FR + '/%04d.jpg', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', wav,
-                '-vf', f"scale=1080:1920:flags=lanczos,unsharp=5:5:0.5,subtitles={ass}:fontsdir=/usr/share/fonts/opentype/inter,fps=30,format=yuv420p",
+                '-vf', f"scale=1080:1920:flags=lanczos,unsharp=5:5:0.5,subtitles={ass}:fontsdir={here}/fonts,fps=30,format=yuv420p",
                 '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-ar', '48000', '-c:v', 'libx264', '-crf', '17', '-preset', os.environ.get('PRESET', 'slow'), '-c:a', 'aac', '-b:a', '192k',
                 '-t', str(END), '-movflags', '+faststart', OUT], check=True)
