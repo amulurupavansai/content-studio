@@ -174,7 +174,8 @@ def pose(state, scene_spec, t):
                     z = -5.0   # out of sight until it arrives (the leaf is a child and follows)
                 z = z + (1 - k) * 0.9 + 0.25 * math.sin(math.pi * k)
             elif action == "count":
-                beat = arrive_t + 0.62 * i
+                beats = props.get("beats")   # the moment each number is spoken
+                beat = beats[i] if beats else arrive_t + 0.62 * i
                 if beat <= t:
                     s = 1.0 + 0.45 * math.exp(-6 * (t - beat)) * abs(math.cos(9 * (t - beat)))
                     z += 0.18 * math.exp(-5 * (t - beat))

@@ -1,0 +1,69 @@
+"""Join rendered frames and narration into one video with ffmpeg.
+
+Usage: python assemble.py --frames <dir> --lesson <lesson.json> --audio <dir> --out <mp4>
+
+Frames are <frames>/<scene id>/<frame:05d>.png, narration is <audio>/<scene id>.mp3.
+Each scene's narration starts with its scene. A scene with no narration file is silent.
+"""
+import argparse
+import json
+import os
+import subprocess
+import tempfile
+
+
+def _duration(path: str) -> float:
+    out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path],
+                         capture_output=True, text=True, check=True).stdout
+    return float(out.strip())
+
+
+def assemble(lesson_path: str, frames_dir: str, audio_dir: str, out_path: str) -> None:
+    with open(lesson_path, encoding="utf-8") as f:
+        lesson = json.load(f)
+    fps = int(lesson.get("fps", 24))
+    plan = []
+    for scene in lesson["scenes"]:
+        sid, seconds = scene["id"], float(scene["seconds"])
+        for n in range(1, round(seconds * fps) + 1):
+            if not os.path.exists(os.path.join(frames_dir, sid, "%05d.png" % n)):
+                raise ValueError("%s is missing frame %05d" % (sid, n))
+        audio = os.path.join(audio_dir, sid + ".mp3")
+        if os.path.exists(audio):
+            length = _duration(audio)
+            if length > seconds:
+                raise ValueError("%s narration is %.2f seconds but the scene is %.1f" % (sid, length, seconds))
+        else:
+            audio = None
+        plan.append((sid, seconds, audio))
+
+    with tempfile.TemporaryDirectory() as tmp:
+        parts = []
+        for sid, seconds, audio in plan:
+            part = os.path.join(tmp, sid + ".mp4")
+            sound = ["-i", audio] if audio else ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo"]
+            subprocess.run(
+                ["ffmpeg", "-v", "error", "-y", "-framerate", str(fps), "-i", os.path.join(frames_dir, sid, "%05d.png"),
+                 *sound, "-af", "apad", "-t", "%.3f" % seconds,
+                 "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "17", "-r", str(fps),
+                 "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2", part], check=True)
+            parts.append(part)
+        listing = os.path.join(tmp, "parts.txt")
+        with open(listing, "w", encoding="utf-8") as f:
+            for p in parts:
+                f.write("file '%s'\n" % p.replace("\\", "/"))
+        os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", listing,
+                        "-c", "copy", "-movflags", "+faststart", out_path], check=True)
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--frames", required=True)
+    ap.add_argument("--lesson", required=True)
+    ap.add_argument("--lang", help="kept for the record; frames and audio folders already say the language")
+    ap.add_argument("--audio", required=True)
+    ap.add_argument("--out", required=True)
+    a = ap.parse_args()
+    assemble(a.lesson, a.frames, a.audio, a.out)
+    print("wrote", a.out, "%.2f seconds" % _duration(a.out))

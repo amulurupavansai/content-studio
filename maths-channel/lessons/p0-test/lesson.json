@@ -9,7 +9,7 @@
  "scenes": [
   {
    "id": "s1",
-   "seconds": 6.0,
+   "seconds": 6.5,
    "set": "courtyard",
    "cast": [
     {
@@ -21,7 +21,7 @@
      "who": "shunya",
      "pose": "roll",
      "at": "right",
-     "enters": 2.5,
+     "enters": 3.3,
      "then": "point"
     }
    ],
@@ -34,8 +34,8 @@
     {
      "id": "t1",
      "at": "board",
-     "from": 3.0,
-     "to": 6.0,
+     "from": 3.8,
+     "to": 6.5,
      "content": {
       "en": "3 + 2",
       "hi": "3 + 2",
@@ -45,8 +45,8 @@
     {
      "id": "t2",
      "at": "caption",
-     "from": 0.5,
-     "to": 6.0,
+     "from": 0.4,
+     "to": 6.5,
      "color": "#b23a1e",
      "content": {
       "en": "Anu's mangoes",
@@ -60,13 +60,13 @@
      "left": 3,
      "right": 2,
      "action": "arrive",
-     "at": 2.3
+     "at": 3.6
     }
    }
   },
   {
    "id": "s2",
-   "seconds": 7.0,
+   "seconds": 9.5,
    "set": "courtyard",
    "cast": [
     {
@@ -90,7 +90,7 @@
      "id": "t1",
      "at": "board",
      "from": 0.0,
-     "to": 7.0,
+     "to": 9.5,
      "content": {
       "en": "3 + 2 = ?",
       "hi": "3 + 2 = ?",
@@ -103,7 +103,13 @@
      "left": 3,
      "right": 2,
      "action": "count",
-     "at": 3.6
+     "beats": [
+      4.4,
+      5.28,
+      6.16,
+      7.12,
+      7.92
+     ]
     }
    }
   },
@@ -143,7 +149,7 @@
     {
      "id": "t2",
      "at": "caption",
-     "from": 3.0,
+     "from": 4.9,
      "to": 7.0,
      "color": "#b23a1e",
      "content": {
@@ -158,7 +164,7 @@
      "left": 3,
      "right": 2,
      "action": "join",
-     "at": 0.4
+     "at": 0.3
     }
    }
   }
