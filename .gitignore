@@ -4,3 +4,5 @@ out
 next-env.d.ts
 *.tsbuildinfo
 .superpowers/
+__pycache__/
+*.pyc
