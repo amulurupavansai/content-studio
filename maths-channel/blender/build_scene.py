@@ -240,6 +240,8 @@ def main():
     ap.add_argument("--samples", type=int, default=32)
     ap.add_argument("--scale", type=int, default=100)
     args = ap.parse_args(argv)
+    # Blender resolves relative image paths against the .blend file, not the folder you ran from
+    args.lesson, args.texts, args.out = (os.path.abspath(x) for x in (args.lesson, args.texts, args.out))
     with open(args.lesson, encoding="utf-8") as f:
         lesson = json.load(f)
     fps = int(lesson.get("fps", 24))
