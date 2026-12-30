@@ -378,7 +378,7 @@ PM = pbr((.1, .1, .13), rough=.35, scale=80, bump=.05, metal=1)
 cyl((300, 0, .2), .13, .4, PM)
 pole = empty((300, 0, .4)); PL = 5.2
 cyl((0, 0, PL / 2), .085, PL, PM, pole); box((.25, 0, PL), (.8, .34, .26), mat((1, .85, .5), .3, 30), .2, pole)
-light((.25, 0, PL - .35), 520, (1, .8, .5), .15, 'POINT', parent=pole); beam(pole, (.25, 0, PL - .1))
+light((.25, 0, PL - .35), 520, (1, .8, .5), .15, 'POINT', parent=pole); BEAM = beam(pole, (.25, 0, PL - .1))
 toy = ball((0, 0, -200), (.13, .13, .13), mat((1, .2, .25), .25))
 light((296, -7, 6), 150, (.45, .55, 1), 8, target=(302, 0, 1)); light((306, -5, 2), 70, (.6, .6, 1), 5, target=(302, 0, 1.2))
 light((304.5, 4.6, 3.4), 220, (1, .2, .7), 3, target=(302.5, 0, 0)); light((298, 4.6, 3.4), 200, (.1, .8, 1), 3, target=(300.5, 0, 0))
@@ -517,7 +517,7 @@ def on_frame(scene, *_):
     f = scene.frame_current; t0 = f / FPS; t = (f + scene.frame_subframe) / FPS
     for a_, b_ in zip(CUTS, CUTS[1:]):
         if a_ <= t0 + 1e-6 < b_: t = min(max(t, a_), b_ - 1e-3)
-    pose(t)
+    pose(t); BEAM.hide_render = t >= 22.05                      # no haze over the close-ups
     if 15.95 <= t < 28.45 or t >= 32.3: rainfall(300, t)
     elif t >= 28.45: rainfall(400, t)
 bpy.app.handlers.frame_change_pre.append(on_frame)
