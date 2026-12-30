@@ -432,7 +432,7 @@ def pose(t):
         kip.at(0, 2.6 - u * .5).walk(u * 6, .4)
         for i, f in enumerate(crowd[:8]):
             sx = -1 if i % 2 else 1
-            f.at(sx * (1.05 + (i // 2) * .28 + k * 1.15), 3.4 + (i // 2) * 1.5, sx * k * .9)
+            f.at(sx * (1.05 + (i // 2) * .28 + k * .55), 4.2 + (i // 2) * 2.2, sx * k * .9)
             f.head.rotation_euler[2] = -sx * k * .5
             if k < 1: f.walk(u * 9 + i, .3 * math.sin(k * math.pi))
         shot((0, -2.6 + u * .25, 1.55), (0, 2.4, 1.75), 42, True)
