@@ -1,0 +1,269 @@
+"""Build and render a lesson's scenes. Runs inside Blender:
+
+  blender -b -P build_scene.py -- --lesson <lesson.json> --lang <en|hi|te> --texts <dir> --out <frames dir>
+          [--scene <id>] [--still <frame>] [--engine eevee|cycles] [--samples N] [--scale PERCENT]
+
+Writes <out>/<scene id>/<frame:05d>.png. A frame file that already exists is skipped,
+so a stopped render carries on where it left off.
+"""
+import argparse
+import json
+import math
+import os
+import sys
+
+import bpy
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import characters as ch  # noqa: E402
+
+SLOT_X = {"left": -2.35, "right": 2.35, "centre": 0.0}
+SIZE = {"anu": 1.25, "shunya": 1.3}
+BOARD = {"loc": (0.0, 2.33, 2.05), "max_w": 3.3, "max_h": 1.15}
+CAPTION = {"loc": (0.0, 2.40, 3.2), "max_w": 3.6, "max_h": 0.55}
+BENCH_Z = 0.62
+MANGO = (1.0, 0.62, 0.08)
+
+
+def ease(x):
+    x = min(1.0, max(0.0, x))
+    return x * x * (3 - 2 * x)
+
+
+def box(loc, size, color, rough=0.8):
+    bpy.ops.mesh.primitive_cube_add(size=1, location=loc)
+    ob = bpy.context.object
+    ob.scale = size
+    ob.data.materials.append(ch.mat(color, rough=rough))
+    return ob
+
+
+def build_courtyard():
+    box((0, 0, -0.05), (30, 30, 0.1), (0.80, 0.52, 0.36))            # ground
+    box((0, 2.6, 2.5), (30, 0.3, 5), (0.98, 0.90, 0.72))             # wall
+    box((0, 2.44, 0.35), (30, 0.06, 0.7), (0.86, 0.45, 0.30))        # wall skirting
+    box((0, 2.44, 2.05), (3.9, 0.08, 1.75), (0.45, 0.28, 0.14))      # board frame
+    box((0, 2.41, 2.05), (3.6, 0.08, 1.45), (0.07, 0.25, 0.19))      # board
+    box((0, 0.1, BENCH_Z - 0.06), (2.6, 0.55, 0.10), (0.55, 0.35, 0.18))   # bench top
+    for x in (-1.15, 1.15):
+        box((x, 0.1, (BENCH_Z - 0.1) / 2), (0.12, 0.45, BENCH_Z - 0.1), (0.45, 0.28, 0.14))
+    for x in (-4.7, 4.7):                                             # potted plants
+        ch.cyl((x, 1.6, 0.3), 0.35, 0.6, (0.75, 0.36, 0.22), r2=0.45)
+        for i, (dx, dz, r) in enumerate(((0, 1.0, 0.55), (-0.3, 1.5, 0.4), (0.3, 1.6, 0.42))):
+            ch.sphere((x + dx, 1.6, dz), r, (0.20, 0.55, 0.22))
+    bpy.ops.object.light_add(type="SUN", location=(4, -6, 8), rotation=(math.radians(50), 0, math.radians(25)))
+    bpy.context.object.data.energy = 2.4
+    bpy.context.object.data.angle = math.radians(8)
+    world = bpy.data.worlds.new("w")
+    world.use_nodes = True
+    bg = world.node_tree.nodes["Background"]
+    bg.inputs[0].default_value = (0.62, 0.80, 1.0, 1)
+    bg.inputs[1].default_value = 0.55
+    bpy.context.scene.world = world
+
+
+SETS = {"courtyard": build_courtyard}
+
+
+def text_plane(png, slot):
+    img = bpy.data.images.load(png)
+    w, h = img.size
+    k = min(slot["max_w"] / w, slot["max_h"] / h)
+    bpy.ops.mesh.primitive_plane_add(size=1, location=slot["loc"], rotation=(math.pi / 2, 0, 0))
+    ob = bpy.context.object
+    full = (w * k, h * k, 1)
+    m = bpy.data.materials.new("text")
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = img
+    emit = nt.nodes.new("ShaderNodeEmission")
+    clear = nt.nodes.new("ShaderNodeBsdfTransparent")
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    nt.links.new(tex.outputs["Color"], emit.inputs["Color"])
+    nt.links.new(tex.outputs["Alpha"], mix.inputs[0])
+    nt.links.new(clear.outputs[0], mix.inputs[1])
+    nt.links.new(emit.outputs[0], mix.inputs[2])
+    nt.links.new(mix.outputs[0], out.inputs["Surface"])
+    if hasattr(m, "surface_render_method"):
+        m.surface_render_method = "BLENDED"
+    ob.data.materials.append(m)
+    ob.visible_shadow = False
+    return ob, full
+
+
+def mango_spots(left, right):
+    """Bench positions: the left group, a gap, then the right group; and one joined row."""
+    n = left + right
+    apart = [(-1.0 + 0.27 * i) for i in range(left)] + [(1.0 - 0.27 * (right - 1 - i)) for i in range(right)]
+    joined = [(-0.27 * (n - 1) / 2 + 0.27 * i) for i in range(n)]
+    return apart, joined
+
+
+def build(scene_spec, lang, text_dir):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    ch._mats.clear()
+    SETS[scene_spec["set"]]()
+    state = {"cast": [], "texts": [], "mangoes": []}
+    for member in scene_spec.get("cast", []):
+        c = ch.BUILDERS[member["who"]]()
+        state["cast"].append((member, c))
+    for t in scene_spec.get("texts", []):
+        png = os.path.join(text_dir, scene_spec["id"], t["id"] + ".png")
+        ob, full = text_plane(png, CAPTION if t["at"] == "caption" else BOARD)
+        state["texts"].append((t, ob, full))
+    props = (scene_spec.get("props") or {}).get("mangoes")
+    if props:
+        for i in range(props["left"] + props["right"]):
+            ob = ch.sphere((0, 0.1, BENCH_Z + 0.11), 0.115, MANGO, scale=(1, 0.85, 1.15))
+            leaf = ch.sphere((0.03, 0, 0.13), 0.035, (0.15, 0.5, 0.15), ob, scale=(1.6, 0.5, 0.5))
+            state["mangoes"].append(ob)
+    bpy.ops.object.camera_add(location=(0, -7.2, 1.8))
+    cam = bpy.context.object
+    cam.data.lens = 35
+    bpy.context.scene.camera = cam
+    state["cam"] = cam
+    return state
+
+
+def pose(state, scene_spec, t):
+    """Put everything where it belongs at time t (seconds from the scene's start)."""
+    dur = float(scene_spec["seconds"])
+    props = (scene_spec.get("props") or {}).get("mangoes")
+    arrive_t = float(props.get("at", 0)) if props else 0.0
+    for member, c in state["cast"]:
+        who, x = member["who"], SLOT_X[member["at"]]
+        root = c["root"]
+        enter = 1.0
+        if member.get("enters"):
+            enter = ease(t / float(member["enters"]))
+            x = x + (1 - enter) * (7.0 if x > 0 else -7.0)
+        bob = 0.03 * math.sin(t * 2.6 + (1.3 if who == "shunya" else 0))
+        if who == "shunya":
+            root.location = (x, 0.0, 0.05 + bob)
+        else:
+            root.location = (x, 0.0, 0.0)
+        k = SIZE[who]
+        root.scale = (k, k, k * (1 + (0.012 * math.sin(t * 2.2) if who != "shunya" else 0)))
+        root.rotation_euler = (0, 0, math.radians(18 if x < 0 else -18))
+        blend = ease(t / 0.6) if not member.get("enters") else 1.0 - 0.0 * enter
+        p = member["pose"]
+        if member.get("enters") and enter >= 1.0 and member.get("then"):
+            p = member["then"]
+        ch.apply_pose(c, who, p, blend)
+        if p == "cheer":
+            root.location.z += 0.10 * abs(math.sin(t * 5.0)) * ease(t / 0.5)
+    for spec, ob, full in state["texts"]:
+        a, b = float(spec["from"]), float(spec["to"])
+        on = a <= t <= b
+        ob.hide_render = not on
+        k = ease((t - a) / 0.3) if on else 0.0
+        ob.scale = (full[0] * (0.6 + 0.4 * k), full[1] * (0.6 + 0.4 * k), 1)
+    if props:
+        left, right = props["left"], props["right"]
+        apart, joined = mango_spots(left, right)
+        for i, ob in enumerate(state["mangoes"]):
+            x, z, s = apart[i], BENCH_Z + 0.11, 1.0
+            action = props.get("action")
+            if action == "arrive" and i >= left:
+                k = ease((t - arrive_t) / 1.0)
+                x = apart[i] + (1 - k) * 2.0
+                if t < arrive_t:
+                    z = -5.0   # out of sight until it arrives (the leaf is a child and follows)
+                z = z + (1 - k) * 0.9 + 0.25 * math.sin(math.pi * k)
+            elif action == "count":
+                beat = arrive_t + 0.62 * i
+                if beat <= t:
+                    s = 1.0 + 0.45 * math.exp(-6 * (t - beat)) * abs(math.cos(9 * (t - beat)))
+                    z += 0.18 * math.exp(-5 * (t - beat))
+            elif action == "join":
+                k = ease((t - arrive_t) / 1.2)
+                x = apart[i] + (joined[i] - apart[i]) * k
+            ob.location = (x, 0.1, z)
+            ob.scale = (s, 0.85 * s, 1.15 * s)
+    cam = state["cam"]
+    k = t / dur
+    cam.location = (0.2 * math.sin(k * math.pi), -7.2 + 0.5 * k, 1.8)
+    cam.rotation_euler = (math.radians(90.0), 0, 0)
+
+
+def configure(args):
+    sc = bpy.context.scene
+    sc.render.resolution_x, sc.render.resolution_y = 1920, 1080
+    sc.render.resolution_percentage = args.scale
+    sc.render.fps = 24
+    sc.render.image_settings.file_format = "PNG"
+    try:
+        sc.view_settings.view_transform = "Standard"
+    except TypeError:
+        pass
+    engines = [e.identifier for e in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items]
+    if args.engine == "eevee":
+        sc.render.engine = next(e for e in engines if "EEVEE" in e)
+        if hasattr(sc, "eevee") and hasattr(sc.eevee, "taa_render_samples"):
+            sc.eevee.taa_render_samples = args.samples
+    else:
+        sc.render.engine = "CYCLES"
+        sc.cycles.samples = args.samples
+        sc.cycles.use_denoising = True
+        prefs = bpy.context.preferences.addons["cycles"].preferences
+        for kind in ("OPTIX", "CUDA"):
+            try:
+                prefs.compute_device_type = kind
+                prefs.get_devices()
+                gpus = [d for d in prefs.devices if d.type == kind]
+                if gpus:
+                    for d in prefs.devices:
+                        d.use = d.type == kind
+                    sc.cycles.device = "GPU"
+                    print("render device:", kind, gpus[0].name)
+                    break
+            except Exception:
+                continue
+        else:
+            print("render device: CPU")
+
+
+def main():
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--lesson", required=True)
+    ap.add_argument("--lang", required=True, choices=["en", "hi", "te"])
+    ap.add_argument("--texts", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--scene")
+    ap.add_argument("--still", type=int)
+    ap.add_argument("--engine", default="eevee", choices=["eevee", "cycles"])
+    ap.add_argument("--samples", type=int, default=32)
+    ap.add_argument("--scale", type=int, default=100)
+    args = ap.parse_args(argv)
+    with open(args.lesson, encoding="utf-8") as f:
+        lesson = json.load(f)
+    fps = int(lesson.get("fps", 24))
+    for spec in lesson["scenes"]:
+        if args.scene and spec["id"] != args.scene:
+            continue
+        total = round(float(spec["seconds"]) * fps)
+        frames = [args.still] if args.still else range(1, total + 1)
+        todo = []
+        for f in frames:
+            path = os.path.join(args.out, spec["id"], "%05d.png" % f)
+            if not os.path.exists(path):
+                todo.append((f, path))
+        print("scene %s: %d of %d frames to render" % (spec["id"], len(todo), len(list(frames))))
+        if not todo:
+            continue
+        state = build(spec, args.lang, args.texts)
+        configure(args)
+        for f, path in todo:
+            pose(state, spec, (f - 1) / fps)
+            bpy.context.view_layer.update()
+            bpy.context.scene.render.filepath = path + ".part.png"
+            bpy.ops.render.render(write_still=True)
+            os.replace(path + ".part.png", path)   # a frame only gets its name once it is complete
+
+
+if __name__ == "__main__":
+    main()
