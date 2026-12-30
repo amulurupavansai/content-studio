@@ -1,7 +1,7 @@
 # python post.py FRAMES_DIR VOICE.mp3 OUT.mp4      adds word-by-word captions, a synthesised music bed and sound effects
 import sys, json, os, subprocess, numpy as np
 from scipy.signal import butter, sosfilt
-FR, VO, OUT = sys.argv[1:4]; here = os.path.dirname(os.path.abspath(__file__)); W = json.load(open(here + '/words.json'))
+FR, VO, OUT = sys.argv[1:4]; OUT = os.path.abspath(OUT); here = os.path.dirname(os.path.abspath(__file__)); W = json.load(open(here + '/words.json'))
 SR, END, FPS = 44100, 37.0, 24
 work = os.path.dirname(os.path.abspath(OUT))
 
@@ -90,7 +90,14 @@ mix = voice + music * duck + fx; mix *= np.clip((END - t) / .25, 0, 1)
 mix = np.stack([mix, mix], 1); mix[:, 0] += np.roll(music * duck, 300) * .3; mix[:, 1] += np.roll(music * duck, -300) * .3
 wav = work + '/mix.f32'; mix.astype('f4').tofile(wav)
 print('voice rms dB', 20 * np.log10(rms(voice)), 'music', 20 * np.log10(rms(music)), 'fx peak', 20 * np.log10(np.abs(fx).max()))
-subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', str(FPS), '-i', FR + '/%04d.jpg', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', wav,
-                '-vf', f"scale=1080:1920:flags=lanczos,unsharp=5:5:0.5,subtitles={ass}:fontsdir={here}/fonts,fps=30,format=yuv420p",
-                '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-ar', '48000', '-c:v', 'libx264', '-crf', '17', '-preset', os.environ.get('PRESET', 'slow'), '-c:a', 'aac', '-b:a', '192k',
-                '-t', str(END), '-movflags', '+faststart', OUT], check=True)
+import shutil
+if os.path.isdir(work + '/fonts'): shutil.rmtree(work + '/fonts')
+shutil.copytree(here + '/fonts', work + '/fonts')
+# bloom on the bright parts, a colour grade and a vignette; captions go on last so they stay crisp
+vf = ("scale=1080:1920:flags=lanczos,split[a][b];[b]colorlevels=rimin=0.70:gimin=0.70:bimin=0.70,gblur=sigma=24[g];"
+      "[a][g]blend=all_mode=screen:all_opacity=0.5,eq=contrast=1.07:saturation=1.2,"
+      "curves=r='0/0 0.5/0.53 1/1':g='0/0 0.5/0.5 1/1':b='0/0.035 0.5/0.49 1/0.96',vignette=PI/5.5,"
+      "subtitles=cap.ass:fontsdir=fonts,fps=30,format=yuv420p")
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', str(FPS), '-i', os.path.abspath(FR) + '/%04d.jpg', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', 'mix.f32',
+                '-filter_complex', vf, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-ar', '48000', '-c:v', 'libx264', '-crf', '16', '-preset', os.environ.get('PRESET', 'slow'),
+                '-c:a', 'aac', '-b:a', '192k', '-t', str(END), '-movflags', '+faststart', os.path.abspath(OUT)], check=True, cwd=work)
