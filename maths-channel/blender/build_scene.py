@@ -16,6 +16,8 @@ import bpy
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import characters as ch  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
+from lesson import scene_for  # noqa: E402
 
 SLOT_X = {"left": -2.35, "right": 2.35, "centre": 0.0}
 SIZE = {"anu": 1.25, "shunya": 1.3}
@@ -248,6 +250,7 @@ def main():
     for spec in lesson["scenes"]:
         if args.scene and spec["id"] != args.scene:
             continue
+        spec = scene_for(spec, args.lang)   # each language is timed to its own narration
         total = round(float(spec["seconds"]) * fps)
         frames = [args.still] if args.still else range(1, total + 1)
         todo = []

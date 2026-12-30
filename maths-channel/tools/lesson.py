@@ -1,4 +1,5 @@
 """Load and check a lesson file (see ../README.md for the format)."""
+import copy
 import json
 import re
 
@@ -63,6 +64,31 @@ def load_lesson(path: str) -> dict:
         return json.load(f)
 
 
+def _pick(value, lang):
+    """A timing may be one number for every language, or a number per language."""
+    return value[lang] if isinstance(value, dict) else value
+
+
+def scene_for(scene: dict, lang: str) -> dict:
+    """A copy of the scene with every per-language timing resolved to `lang`.
+
+    Timings are text from/to, cast enters, and the prop's at/beats. Each language's
+    narration runs at its own pace, so these may differ between languages.
+    """
+    out = copy.deepcopy(scene)
+    for text in out.get("texts", []):
+        for f in ("from", "to"):
+            text[f] = _pick(text[f], lang)
+    for member in out.get("cast", []):
+        if "enters" in member:
+            member["enters"] = _pick(member["enters"], lang)
+    for prop in (out.get("props") or {}).values():
+        for f in ("at", "beats"):
+            if f in prop:
+                prop[f] = _pick(prop[f], lang)
+    return out
+
+
 def check_lesson(lesson: dict) -> list[str]:
     errs: list[str] = []
     langs = lesson.get("languages") or []
@@ -78,10 +104,17 @@ def check_lesson(lesson: dict) -> list[str]:
                 errs.append(f"{sid} has no narration for {lang}")
         for text in scene.get("texts", []):
             key = f"{sid}/{text['id']}"
-            if float(text["to"]) > seconds:
-                errs.append(f"{key} ends at {float(text['to'])} but the scene is {seconds} seconds")
-            if float(text["from"]) < 0 or float(text["from"]) >= float(text["to"]):
-                errs.append(f"{key} has a time window that is empty or starts before 0")
+            missing = [f"{key} has no '{f}' time for {lang}" for f in ("from", "to")
+                       if isinstance(text[f], dict) for lang in langs if lang not in text[f]]
+            errs.extend(missing)
+            per_lang = any(isinstance(text[f], dict) for f in ("from", "to"))
+            for lang in ([] if missing else langs if per_lang else [None]):
+                tag = f" ({lang})" if lang else ""
+                a, b = (float(_pick(text[f], lang)) for f in ("from", "to"))
+                if b > seconds:
+                    errs.append(f"{key} ends at {b} but the scene is {seconds} seconds{tag}")
+                if a < 0 or a >= b:
+                    errs.append(f"{key} has a time window that is empty or starts before 0{tag}")
             for lang in langs:
                 shown = (text.get("content") or {}).get(lang) or ""
                 if not shown.strip():

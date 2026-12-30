@@ -61,3 +61,28 @@ def test_text_window_outside_scene_is_reported():
 def test_unknown_cast_member_is_reported():
     l = good(); l["scenes"][0]["cast"][0]["who"] = "raju"
     assert "s1 uses unknown character raju" in check_lesson(l)
+
+
+def test_scene_for_language_picks_that_languages_timing():
+    from lesson import scene_for
+    s = good()["scenes"][0]
+    s["texts"][0]["from"] = {"en": 1.0, "hi": 2.5, "te": 3.0}
+    s["cast"][0]["enters"] = {"en": 1.0, "hi": 1.5, "te": 2.0}
+    s["props"] = {"mangoes": {"left": 3, "right": 2, "action": "count",
+                              "beats": {"en": [1, 2, 3, 4, 5], "hi": [1.5, 2, 2.5, 3, 3.5], "te": [1, 2, 3, 4, 4.5]}}}
+    hi = scene_for(s, "hi")
+    assert hi["texts"][0]["from"] == 2.5 and hi["texts"][0]["to"] == 5.0
+    assert hi["cast"][0]["enters"] == 1.5
+    assert hi["props"]["mangoes"]["beats"] == [1.5, 2, 2.5, 3, 3.5]
+    assert hi["narration"]["hi"].startswith("तीन")           # language text is left alone
+    assert s["texts"][0]["from"]["hi"] == 2.5                 # the lesson itself is not changed
+
+
+def test_per_language_timing_is_checked_for_each_language():
+    l = good(); l["scenes"][0]["texts"][0]["to"] = {"en": 5.0, "hi": 5.0, "te": 9.0}
+    assert check_lesson(l) == ["s1/t1 ends at 9.0 but the scene is 5.0 seconds (te)"]
+
+
+def test_per_language_timing_missing_a_language_is_named():
+    l = good(); l["scenes"][0]["texts"][0]["from"] = {"en": 1.0, "hi": 1.0}
+    assert check_lesson(l) == ["s1/t1 has no 'from' time for te"]
