@@ -18,6 +18,7 @@ This plan covers Phase 0 only. Phase 1 (the five-lesson pilot) gets its own plan
 - No copyrighted characters, no real living people. Guests are long-dead or folklore figures only.
 - All on-screen numbers, equations and words are real text, never generated imagery.
 - Voice and on-screen text are separate layers per language: `en`, `hi`, `te`.
+- Hindi and Telugu explain in that language but keep maths words in English (addition, triangle, equals), spoken and on screen.
 - Video is 16:9, 1920x1080, 24 fps. Shorts are 1080x1920.
 - Character animation is limited: poses, gestures, simple mouth movement. No full lip sync.
 - Narrator-led, with short character lines.

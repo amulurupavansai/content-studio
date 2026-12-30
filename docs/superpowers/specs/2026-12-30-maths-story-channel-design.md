@@ -116,7 +116,7 @@ It is built in detail one stage at a time: Classes 1 to 5 in full first, the res
 
 1. Script in English from its map row.
 2. Maths check: a separate reviewer pass solves every example independently and checks the script against the NCERT text. A lesson does not go on until it passes.
-3. Hindi and Telugu scripts, written as natural speech, not word-for-word translation, with the maths terms CBSE students use in that language.
+3. Hindi and Telugu scripts, written as natural speech, not word-for-word translation. The explanation is in Hindi or Telugu, but maths words stay in English (addition, triangle, equals, fraction), spoken and on screen. This is the owner's instruction: no pure Hindi or Telugu maths terms.
 4. Narration and character voices in three languages.
 5. Animation in Blender on the owner's laptop.
 6. Assembly, colour and sound with ffmpeg. DaVinci Resolve is not needed for this and is left uninstalled unless the pilot shows a gap.

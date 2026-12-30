@@ -28,12 +28,12 @@
       "cast": [{"who": "anu", "pose": "cheer", "at": "left"}, {"who": "shunya", "pose": "cheer", "at": "right"}],
       "narration": {
         "en": "Three and two make five. Putting things together is called addition.",
-        "hi": "तीन और दो मिलकर पाँच होते हैं। चीज़ों को मिलाने को जोड़ कहते हैं।",
-        "te": "మూడు, రెండు కలిపితే ఐదు. వస్తువులను కలపడాన్ని కూడిక అంటారు."
+        "hi": "तीन और दो मिलकर पाँच होते हैं। चीज़ों को मिलाने को addition कहते हैं।",
+        "te": "మూడు, రెండు కలిపితే ఐదు. వస్తువులను కలపడాన్ని addition అంటారు."
       },
       "texts": [
         {"id": "t1", "at": "board", "from": 0.0, "to": 7.0, "content": {"en": "3 + 2 = 5", "hi": "3 + 2 = 5", "te": "3 + 2 = 5"}},
-        {"id": "t2", "at": "caption", "from": 3.0, "to": 7.0, "color": "#ffd23f", "content": {"en": "Addition", "hi": "जोड़", "te": "కూడిక"}}
+        {"id": "t2", "at": "caption", "from": 3.0, "to": 7.0, "color": "#ffd23f", "content": {"en": "Addition", "hi": "Addition", "te": "Addition"}}
       ]
     }
   ]
