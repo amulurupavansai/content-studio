@@ -1,0 +1,102 @@
+"""Load and check a lesson file (see ../README.md for the format)."""
+import json
+import re
+
+KNOWN_CAST = {"anu", "kabir", "meera", "shunya"}
+
+_EN_UNITS = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
+_EN_TENS = {20: "twenty", 30: "thirty", 40: "forty", 50: "fifty", 60: "sixty", 70: "seventy", 80: "eighty", 90: "ninety"}
+
+_HI = ("शून्य एक दो तीन चार पाँच छह सात आठ नौ दस ग्यारह बारह तेरह चौदह पंद्रह सोलह सत्रह अठारह उन्नीस "
+       "बीस इक्कीस बाईस तेईस चौबीस पच्चीस छब्बीस सत्ताईस अट्ठाईस उनतीस तीस इकतीस बत्तीस तैंतीस चौंतीस पैंतीस छत्तीस सैंतीस अड़तीस उनतालीस "
+       "चालीस इकतालीस बयालीस तैंतालीस चौवालीस पैंतालीस छियालीस सैंतालीस अड़तालीस उनचास पचास इक्यावन बावन तिरपन चौवन पचपन छप्पन सत्तावन अट्ठावन उनसठ "
+       "साठ इकसठ बासठ तिरसठ चौंसठ पैंसठ छियासठ सड़सठ अड़सठ उनहत्तर सत्तर इकहत्तर बहत्तर तिहत्तर चौहत्तर पचहत्तर छिहत्तर सतहत्तर अठहत्तर उनासी "
+       "अस्सी इक्यासी बयासी तिरासी चौरासी पचासी छियासी सत्तासी अट्ठासी नवासी नब्बे इक्यानवे बानवे तिरानवे चौरानवे पंचानवे छियानवे सत्तानवे अट्ठानवे निन्यानवे सौ").split()
+_HI_ALSO = {"शून्य": 0, "पांच": 5, "छः": 6, "छे": 6, "पन्द्रह": 15, "एक सौ": 100}
+
+_TE_UNITS = "సున్నా ఒకటి రెండు మూడు నాలుగు ఐదు ఆరు ఏడు ఎనిమిది తొమ్మిది పది పదకొండు పన్నెండు పదమూడు పద్నాలుగు పదిహేను పదహారు పదిహేడు పద్దెనిమిది పంతొమ్మిది".split()
+_TE_TENS = {20: "ఇరవై", 30: "ముప్పై", 40: "నలభై", 50: "యాభై", 60: "అరవై", 70: "డెబ్బై", 80: "ఎనభై", 90: "తొంభై"}
+_TE_ALSO = {"వంద": 100, "నూరు": 100, "ఒక": 1}
+
+
+def _compose(units, tens):
+    words = {w: n for n, w in enumerate(units)}
+    for t, tw in tens.items():
+        words[tw] = t
+        for u in range(1, 10):
+            words[f"{tw} {units[u]}"] = t + u
+    return words
+
+
+NUMBER_WORDS = {
+    "en": {**_compose(_EN_UNITS, _EN_TENS), "hundred": 100, "one hundred": 100, "a hundred": 100},
+    "hi": {**{w: n for n, w in enumerate(_HI)}, **_HI_ALSO},
+    "te": {**_compose(_TE_UNITS, _TE_TENS), **_TE_ALSO},
+}
+
+_NUM = re.compile(r"\d+(?:\.\d+)?")
+_PUNCT = re.compile(r"[\s,.;:!?।\"'()\-–—]+")
+
+
+def numbers_said(text: str, lang: str) -> set[str]:
+    """Numbers the narration says, as digit strings. Longest phrase wins, so
+    'twenty-one' is 21 and not also 20 and 1."""
+    words = NUMBER_WORDS.get(lang, {})
+    tokens = [t for t in _PUNCT.split(text.lower()) if t]
+    said: set[str] = set()
+    i = 0
+    while i < len(tokens):
+        two = " ".join(tokens[i:i + 2])
+        if two in words:
+            said.add(str(words[two])); i += 2
+        elif tokens[i] in words:
+            said.add(str(words[tokens[i]])); i += 1
+        else:
+            said.update(_NUM.findall(tokens[i])); i += 1
+    # decimals are split by the punctuation rule above, so add them whole too
+    said.update(_NUM.findall(text))
+    return said
+
+
+def load_lesson(path: str) -> dict:
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def check_lesson(lesson: dict) -> list[str]:
+    errs: list[str] = []
+    langs = lesson.get("languages") or []
+    for scene in lesson.get("scenes", []):
+        sid = scene["id"]
+        seconds = float(scene["seconds"])
+        for member in scene.get("cast", []):
+            if member["who"] not in KNOWN_CAST:
+                errs.append(f"{sid} uses unknown character {member['who']}")
+        narration = scene.get("narration") or {}
+        for lang in langs:
+            if not (narration.get(lang) or "").strip():
+                errs.append(f"{sid} has no narration for {lang}")
+        for text in scene.get("texts", []):
+            key = f"{sid}/{text['id']}"
+            if float(text["to"]) > seconds:
+                errs.append(f"{key} ends at {float(text['to'])} but the scene is {seconds} seconds")
+            if float(text["from"]) < 0 or float(text["from"]) >= float(text["to"]):
+                errs.append(f"{key} has a time window that is empty or starts before 0")
+            for lang in langs:
+                shown = (text.get("content") or {}).get(lang) or ""
+                if not shown.strip():
+                    errs.append(f"{key} has no text for {lang}")
+                    continue
+                said = numbers_said(narration.get(lang) or "", lang)
+                for n in dict.fromkeys(_NUM.findall(shown)):
+                    if n not in said:
+                        errs.append(f"{key} shows {n} but the {lang} narration does not say it")
+    return errs
+
+
+if __name__ == "__main__":
+    import sys
+    problems = check_lesson(load_lesson(sys.argv[1]))
+    for p in problems:
+        print(p)
+    sys.exit(1 if problems else 0)

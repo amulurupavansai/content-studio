@@ -1,0 +1,40 @@
+{
+  "id": "p0-test",
+  "languages": ["en", "hi", "te"],
+  "fps": 24,
+  "scenes": [
+    {
+      "id": "s1", "seconds": 6.0, "set": "courtyard",
+      "cast": [{"who": "anu", "pose": "wonder", "at": "left"}, {"who": "shunya", "pose": "roll", "at": "right"}],
+      "narration": {
+        "en": "Anu has three mangoes. Her friend Shunya rolls in with two more.",
+        "hi": "अनु के पास तीन आम हैं। उसका दोस्त शून्य दो और आम लेकर आता है।",
+        "te": "అను దగ్గర మూడు మామిడి పండ్లు ఉన్నాయి. తన స్నేహితుడు శూన్య ఇంకో రెండు పండ్లు తెచ్చాడు."
+      },
+      "texts": [{"id": "t1", "at": "board", "from": 3.0, "to": 6.0, "content": {"en": "3 + 2", "hi": "3 + 2", "te": "3 + 2"}}]
+    },
+    {
+      "id": "s2", "seconds": 7.0, "set": "courtyard",
+      "cast": [{"who": "anu", "pose": "count", "at": "left"}, {"who": "shunya", "pose": "point", "at": "right"}],
+      "narration": {
+        "en": "How many mangoes are there now? Let us count them together. One, two, three, four, five!",
+        "hi": "अब कुल कितने आम हुए? चलो साथ में गिनें। एक, दो, तीन, चार, पाँच!",
+        "te": "ఇప్పుడు మొత్తం ఎన్ని పండ్లు? కలిసి లెక్కపెడదాం. ఒకటి, రెండు, మూడు, నాలుగు, ఐదు!"
+      },
+      "texts": [{"id": "t1", "at": "board", "from": 0.0, "to": 7.0, "content": {"en": "3 + 2 = ?", "hi": "3 + 2 = ?", "te": "3 + 2 = ?"}}]
+    },
+    {
+      "id": "s3", "seconds": 7.0, "set": "courtyard",
+      "cast": [{"who": "anu", "pose": "cheer", "at": "left"}, {"who": "shunya", "pose": "cheer", "at": "right"}],
+      "narration": {
+        "en": "Three and two make five. Putting things together is called addition.",
+        "hi": "तीन और दो मिलकर पाँच होते हैं। चीज़ों को मिलाने को जोड़ कहते हैं।",
+        "te": "మూడు, రెండు కలిపితే ఐదు. వస్తువులను కలపడాన్ని కూడిక అంటారు."
+      },
+      "texts": [
+        {"id": "t1", "at": "board", "from": 0.0, "to": 7.0, "content": {"en": "3 + 2 = 5", "hi": "3 + 2 = 5", "te": "3 + 2 = 5"}},
+        {"id": "t2", "at": "caption", "from": 3.0, "to": 7.0, "color": "#ffd23f", "content": {"en": "Addition", "hi": "जोड़", "te": "కూడిక"}}
+      ]
+    }
+  ]
+}
