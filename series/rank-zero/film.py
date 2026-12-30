@@ -378,9 +378,9 @@ PM = pbr((.1, .1, .13), rough=.35, scale=80, bump=.05, metal=1)
 cyl((300, 0, .2), .13, .4, PM)
 pole = empty((300, 0, .4)); PL = 5.2
 cyl((0, 0, PL / 2), .085, PL, PM, pole); box((.25, 0, PL), (.8, .34, .26), mat((1, .85, .5), .3, 30), .2, pole)
-light((.25, 0, PL - .35), 900, (1, .8, .5), .15, 'POINT', parent=pole); beam(pole, (.25, 0, PL - .1))
+light((.25, 0, PL - .35), 520, (1, .8, .5), .15, 'POINT', parent=pole); beam(pole, (.25, 0, PL - .1))
 toy = ball((0, 0, -200), (.13, .13, .13), mat((1, .2, .25), .25))
-light((296, -7, 6), 260, (.5, .6, 1), 8, target=(302, 0, 1)); light((306, -5, 2), 120, (.6, .6, 1), 5, target=(302, 0, 1.2))
+light((296, -7, 6), 150, (.45, .55, 1), 8, target=(302, 0, 1)); light((306, -5, 2), 70, (.6, .6, 1), 5, target=(302, 0, 1.2))
 light((304.5, 4.6, 3.4), 220, (1, .2, .7), 3, target=(302.5, 0, 0)); light((298, 4.6, 3.4), 200, (.1, .8, 1), 3, target=(300.5, 0, 0))
 neon('NOODLES', (304.4, 4.9, 3.1), .5, (1, .15, .6)); neon('RANK UP!', (297.6, 4.9, 3.5), .5, (.1, .85, 1)); neon('24H', (301.2, 4.9, 2.6), .45, (1, .8, .1))
 for i, x in enumerate((296.2, 305.6)): inst('bin', mk_bin, (x, 3.6, 0)); inst('planter', mk_planter, (x + (1.6 if i == 0 else -1.6), 3.9, 0))
@@ -494,13 +494,13 @@ def pose(t):
         on = (25.05 <= t < 25.2) or (25.4 <= t < 28.2) or (36.0 <= t < 36.25)
         if on:
             kip.rank('∞'); g = 1 if t > 36 else ease(t, 25.4, 26.2)
-            kip.num.scale = (.95 + .15 * g,) * 3
-            glow.location = (301.97, -1.9, 1.9); glow.data.energy = 20 + 70 * g
+            kip.num.scale = (.62 + .1 * g,) * 3
+            glow.location = (301.97, -1.9, 1.9); glow.data.energy = 10 + 30 * g
         kip.head.rotation_euler[0] = -.3 * ease(t, 25.6, 26.4) * (1 - ease(t, 28.2, 28.4)) if t < 30 else 0
-        if t < 30: shot((301.97, -3.6 + (t - 23.15) * .1, 1.7), (301.97, 0, 2.1), 50, False)
+        if t < 30: shot((301.97, -4.5 + (t - 23.15) * .12, 1.7), (301.97, 0, 1.98), 44, False)
         else:
             kip.head.rotation_euler[2] = -.25 * (1 - ease(t, 32.6, 33.4))
-            shot((301.6, -3.9 + (t - 32.3) * .18, 1.75), (301.97, 0, 2.05), 48, False)
+            shot((301.6, -4.6 + (t - 32.3) * .2, 1.75), (301.97, 0, 1.95), 44, False)
     else:                                                                # 9-10a the lamp keeper
         tamsin.at(400.3, 0, -.25); staff.location = (400.3 + .5, -.12, 0)
         tamsin.head.rotation_euler[0] = -.12
