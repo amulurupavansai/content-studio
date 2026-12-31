@@ -218,7 +218,7 @@ def test_lists_of_models_poses_places_and_sets_match_the_blender_code():
     blender = os.path.join(os.path.dirname(__file__), "..", "..", "blender")
     def names(file, var):
         tree = ast.parse(open(os.path.join(blender, file), encoding="utf-8").read())
-        node = next(n.value for n in tree.body if isinstance(n, ast.Assign) and n.targets[0].id == var)
+        node = next(n.value for n in tree.body if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", None) == var)
         return node
     poses = {k.value: {p.value for p in v.keys} for k, v in zip(names("characters.py", "POSES").keys, names("characters.py", "POSES").values)}
     assert poses == L.POSES
