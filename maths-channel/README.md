@@ -73,3 +73,5 @@ python -m pytest maths-channel/tools/tests -q
 - `props.items`: things to count. `kind` (`leaf`, `plate`, `token`), `count` 1 to 9, `layout` (`row` or `pile`), `from` (when they appear), and `touch`: a list of `[item, seconds, number]`. Each touch lifts that item and shows the number above it; the number must be said in the narration. Touching an item twice, or leaving one out, is how a wrong count is shown.
 - `short` on the lesson: the scene ids that make the vertical Short.
 - `speak`, `from` and `touch` may be given per language, like the other timings.
+- `only: "short"` on a scene keeps it out of the main video; it must be in the lesson's `short` list.
+- The Short: render with `--portrait` (only the `short` scenes, 1080x1920, into its own frames folder) and join with `assemble.py --short`.

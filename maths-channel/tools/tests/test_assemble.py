@@ -63,3 +63,33 @@ def test_frames_rendered_for_another_language_stop(tmp_path):
     open(os.path.join(frames, "s1", "render.json"), "w").write(json.dumps({"stamp": "x", "lang": "hi"}))
     with pytest.raises(ValueError, match="s1 frames were rendered for hi, not te"):
         assemble(lp, frames, audio, out, lang="te")
+
+
+def make_with_short(tmp_path):
+    lp, frames, audio, out = make(tmp_path)
+    lesson = json.loads(open(lp).read())
+    lesson["scenes"][1]["only"] = "short"
+    lesson["short"] = ["s2"]
+    open(lp, "w").write(json.dumps(lesson))
+    return lp, frames, audio, out
+
+
+def test_main_video_leaves_out_scenes_that_are_only_for_the_short(tmp_path):
+    lp, frames, audio, out = make_with_short(tmp_path)
+    assemble(lp, frames, audio, out)
+    assert abs(float(probe(out)["format"]["duration"]) - 1.0) < 0.15
+
+
+def test_short_holds_only_the_scenes_the_lesson_lists(tmp_path):
+    lp, frames, audio, out = make_with_short(tmp_path)
+    assemble(lp, frames, audio, out, short=True)
+    assert abs(float(probe(out)["format"]["duration"]) - 1.0) < 0.15
+    import shutil
+    shutil.rmtree(os.path.join(frames, "s1"))      # the Short must not need the other scenes' frames
+    assemble(lp, frames, audio, out, short=True)
+
+
+def test_short_of_a_lesson_with_no_short_list_stops(tmp_path):
+    lp, frames, audio, out = make(tmp_path)
+    with pytest.raises(ValueError, match="lesson lists no scenes for a short"):
+        assemble(lp, frames, audio, out, short=True)

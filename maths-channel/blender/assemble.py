@@ -19,12 +19,21 @@ def _duration(path: str) -> float:
 
 
 def assemble(lesson_path: str, frames_dir: str, audio_dir: str, out_path: str,
-             lang: str | None = None, allow_silent: bool = False) -> None:
+             lang: str | None = None, allow_silent: bool = False, short: bool = False) -> None:
+    """short=True joins only the scenes the lesson lists for its Short, in that order;
+    otherwise every scene except those marked only for the Short."""
     with open(lesson_path, encoding="utf-8") as f:
         lesson = json.load(f)
     fps = int(lesson.get("fps", 24))
     plan = []
-    for scene in lesson["scenes"]:
+    if short:
+        if not lesson.get("short"):
+            raise ValueError("lesson lists no scenes for a short")
+        by_id = {sc["id"]: sc for sc in lesson["scenes"]}
+        chosen = [by_id[sid] for sid in lesson["short"]]
+    else:
+        chosen = [sc for sc in lesson["scenes"] if sc.get("only") != "short"]
+    for scene in chosen:
         sid, seconds = scene["id"], float(scene["seconds"])
         for n in range(1, round(seconds * fps) + 1):
             if not os.path.exists(os.path.join(frames_dir, sid, "%05d.png" % n)):
@@ -73,8 +82,9 @@ if __name__ == "__main__":
     ap.add_argument("--lesson", required=True)
     ap.add_argument("--lang", help="stops if the frames were rendered for another language")
     ap.add_argument("--allow-silent", action="store_true", help="let a scene with narration text have no audio file")
+    ap.add_argument("--short", action="store_true", help="join only the lesson's Short scenes")
     ap.add_argument("--audio", required=True)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
-    assemble(a.lesson, a.frames, a.audio, a.out, lang=a.lang, allow_silent=a.allow_silent)
+    assemble(a.lesson, a.frames, a.audio, a.out, lang=a.lang, allow_silent=a.allow_silent, short=a.short)
     print("wrote", a.out, "%.2f seconds" % _duration(a.out))

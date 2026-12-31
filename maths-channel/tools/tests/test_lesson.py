@@ -287,3 +287,16 @@ def test_per_language_touch_times_are_resolved_and_checked():
     l = with_items(touch={"en": [[1, 1.0, 1]], "hi": [[1, 1.5, 1]]})
     assert "s1 items has no 'touch' time for te" in check_lesson(l)
     assert scene_for(l["scenes"][0], "hi")["props"]["items"]["touch"] == [[1, 1.5, 1]]
+
+
+def test_scene_only_for_the_short_must_be_listed_in_the_short():
+    assert "s1 is only for the short but the short does not list it" in errs_after(lambda s: s.update(only="short"))
+
+
+def test_unknown_only_value_is_reported():
+    assert "s1 has unknown 'only' value reel" in errs_after(lambda s: s.update(only="reel"))
+
+
+def test_scene_only_for_the_short_passes_when_listed():
+    l = good(); l["scenes"][0]["only"] = "short"; l["short"] = ["s1"]
+    assert check_lesson(l) == []

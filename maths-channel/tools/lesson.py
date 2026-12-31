@@ -207,6 +207,11 @@ def check_lesson(lesson: dict) -> list[str]:
         voice = scene.get("voice", "narrator")
         if voice != "narrator" and voice not in [m["who"] for m in scene.get("cast", [])]:
             errs.append(f"{sid} is voiced by {voice}, who is not in the scene")
+        only = scene.get("only")
+        if only is not None and only != "short":
+            errs.append(f"{sid} has unknown 'only' value {only}")
+        elif only == "short" and sid not in (lesson.get("short") or []):
+            errs.append(f"{sid} is only for the short but the short does not list it")
         if scene.get("camera", "wide") not in CAMERAS:
             errs.append(f"{sid} uses unknown camera {scene['camera']}")
         speak = scene.get("speak")

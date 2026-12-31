@@ -332,6 +332,8 @@ def main():
             continue
         if args.portrait and raw["id"] not in (lesson.get("short") or []):
             continue
+        if not args.portrait and raw.get("only") == "short":
+            continue
         spec = scene_for(raw, args.lang)   # each language is timed to its own narration
         total = round(float(spec["seconds"]) * fps)
         folder = os.path.join(args.out, spec["id"])
