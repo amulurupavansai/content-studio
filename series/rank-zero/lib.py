@@ -138,7 +138,7 @@ RED, BLUE, GREEN, GOLD = (1, .16, .12), (.25, .65, 1), (.3, 1, .45), (1, .72, .1
 def rank_mat(r):
     if r in ('0',): return mat(RED, .3, 2.2)
     if r == '∞': return mat((1, .8, .25), .3, 3)
-    if r == 'paint': return mat((.75, .6, .2), .8)
+    if r == 'paint': return mat((.34, .27, .2), .95)
     try: n = int(r)
     except ValueError: return mat((.5, .5, .56), .6, .2)
     return mat(BLUE if n < 50 else GREEN if n < 80 else GOLD, .3, 1.8)
@@ -404,8 +404,6 @@ if 400 in SETS:  #400: the lamp keeper's corner
     ground(400, True); backrow(400, 4, 23)
     cyl((398.6, .8, 2.4), .085, 4.8, PM); box((398.85, .8, 4.8), (.8, .34, .26), mat((1, .85, .5), .3, 30), .2)
     light((398.85, .8, 4.45), 170, (1, .8, .5), .15, 'POINT'); beam(None, (398.85, .8, 4.7), 1.8, 4.6)
-    staff = empty((0, 0, -200)); cyl((0, 0, 1.0), .03, 2.0, pbr((.3, .22, .15), rough=.7, scale=60, bump=.3), staff); box((0, 0, 2.08), (.2, .2, .24), mat((1, .7, .3), .3, 25), .2, staff)
-    light((-.2, -.45, 1.75), 28, (1, .65, .3), .1, 'POINT', parent=staff)
     light((396, -6, 5), 90, (.4, .5, 1), 8, target=(400, 0, 1)); light((402.6, 3.2, 3.2), 180, (.6, .2, 1), 3, target=(400.5, 0, 0))
     neon('LAMPS', (402.3, 3.4, 3.0), .5, (.7, .3, 1)); inst('bin', mk_bin, (402.2, 2.2, 0)); rain(400, seed=2)
 
@@ -432,12 +430,12 @@ if 500 in SETS:  # the record hall, indoors at night
         for y in (2.6, -2.2):
             cyl((500 + x, y, 9.4), .02, 3, INK); box((500 + x, y, 7.8), (.9, .9, .3), HGLOW, .3)
             HL.append(light((500 + x, y, 7.5), 0, (1, .88, .68), 2.5, target=(500 + x, y, 0)))
-    MOON5 = light((497, -9, 8), 60, (.35, .45, 1), 8, target=(500, 2, 1.5))
+    MOON5 = light((497, -9, 8), 140, (.35, .45, 1), 8, target=(500, 2, 1.5))
     lantern = empty((0, 0, -200)); box((0, 0, 0), (.16, .16, .2), mat((1, .75, .35), .3, 18), .2, lantern); LAN = light((0, -.25, 0), 0, (1, .7, .35), .1, 'POINT', parent=lantern)
     def hall_lights(k):
         """0 dark with moonlight and a lantern, 1 every lamp on."""
-        HGLOW.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 16 * k
-        for l in HL: l.data.energy = 900 * k
+        HGLOW.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 5 * k
+        for l in HL: l.data.energy = 260 * k
 if 600 in SETS:  # the trial yard, day
     ground(600)
     YW = pbr((.88, .86, .94), 'brick', rough=.8, scale=1.6, bump=.5, col2=(.8, .78, .9))
@@ -478,9 +476,10 @@ if 900 in SETS:  # far hills with another town
         box((900 + 3 + x, 44 + r_.uniform(-1.5, 1.5), 9.5 + h / 2), (r_.uniform(.8, 1.4), 1, h), mat(r_.choice(WALLS), .8, .25))
         if i % 2 == 0: text(str(r_.randint(11, 98)), (900 + 3 + x, 42.4, 10.2 + h), .5, mat(r_.choice((BLUE, GREEN, GOLD)), .3, 6))
     light((903, 38, 14), 900, (1, .75, .4), 6, target=(903, 44, 10))
-    box((900, 4, .6), (5, 3, 1.2), pbr((.14, .26, .18), rough=.95, scale=6, bump=.3), .3)
+staff = empty((0, 0, -200)); cyl((0, 0, 1.0), .03, 2.0, pbr((.3, .22, .15), rough=.7, scale=60, bump=.3), staff); box((0, 0, 2.08), (.2, .2, .24), mat((1, .7, .3), .3, 25), .2, staff)
+light((-.2, -.45, 1.75), 28, (1, .65, .3), .1, 'POINT', parent=staff)
 FLY = [text('0', (0, 0, -200), .4, mat(GOLD, .3, 4)) for i in range(12)]
-SHARD = [box((0, 0, -200), (.12, .03, .16), mat((1, .75, .2), .3, 8)) for i in range(18)]
+SHARD = [box((0, 0, 0), (.12, .03, .16), mat((1, .75, .2), .3, 8)) for i in range(18)]
 sun = light((0, 0, 50), 3.0, (1, .95, .85), .02, 'SUN'); sun.rotation_euler = (math.radians(52), 0, math.radians(-32))
 world = D.worlds.new('w'); sc.world = world; world.use_nodes = True; nt = world.node_tree; BG = nt.nodes['Background']
 tcw = nt.nodes.new('ShaderNodeTexCoord'); sepw = nt.nodes.new('ShaderNodeSeparateXYZ')
