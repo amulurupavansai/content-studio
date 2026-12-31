@@ -65,3 +65,11 @@ The two checks print nothing when all is well. The render skips frames that alre
 ```bash
 python -m pytest maths-channel/tools/tests -q
 ```
+
+## Lesson fields added for full lessons
+
+- `voice` on a scene: `narrator` (default) or the name of a character in that scene. That character's mouth moves during `speak`: `[from, to]` seconds.
+- `camera` on a scene: `wide` (default), `left`, `right`, `board` or `bench`.
+- `props.items`: things to count. `kind` (`leaf`, `plate`, `token`), `count` 1 to 9, `layout` (`row` or `pile`), `from` (when they appear), and `touch`: a list of `[item, seconds, number]`. Each touch lifts that item and shows the number above it; the number must be said in the narration. Touching an item twice, or leaving one out, is how a wrong count is shown.
+- `short` on the lesson: the scene ids that make the vertical Short.
+- `speak`, `from` and `touch` may be given per language, like the other timings.

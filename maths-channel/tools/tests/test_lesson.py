@@ -220,3 +220,61 @@ def test_lists_of_models_poses_places_and_sets_match_the_blender_code():
     assert {k.value for k in names("characters.py", "BUILDERS").keys} == set(L.POSES)
     assert {k.value for k in names("build_scene.py", "SLOT_X").keys} == L.CAST_PLACES
     assert {k.value for k in names("build_scene.py", "SETS").keys} == L.SETS
+
+
+def with_items(**more):
+    l = good()
+    l["scenes"][0]["props"] = {"items": {"kind": "leaf", "count": 3, "layout": "row", "from": 0.5,
+                                         "touch": [[1, 1.0, 1], [2, 2.0, 2], [3, 3.0, 3]], **more}}
+    l["scenes"][0]["narration"] = {"en": "One, two, three. Three plus two is five.", "hi": "एक, दो, तीन। तीन और दो मिलकर पाँच होते हैं।",
+                                   "te": "ఒకటి, రెండు, మూడు. మూడు, రెండు కలిపితే ఐదు."}
+    return l
+
+
+def test_scene_with_items_voice_and_camera_passes():
+    l = with_items(); l["scenes"][0].update(voice="anu", camera="bench", speak=[0.2, 4.0]); l["short"] = ["s1"]
+    assert check_lesson(l) == []
+
+
+def test_voice_must_be_the_narrator_or_someone_in_the_scene():
+    assert "s1 is voiced by shunya, who is not in the scene" in errs_after(lambda s: s.update(voice="shunya"))
+
+
+def test_unknown_camera_is_reported():
+    assert "s1 uses unknown camera drone" in errs_after(lambda s: s.update(camera="drone"))
+
+
+def test_short_must_name_real_scenes():
+    l = good(); l["short"] = ["s1", "s9"]
+    assert "short names unknown scene s9" in check_lesson(l)
+
+
+def test_speaking_window_must_be_inside_the_scene():
+    assert "s1 speaking ends at 9.0 but the scene is 5.0 seconds" in errs_after(lambda s: s.update(voice="anu", speak=[0.5, 9.0]))
+
+
+def test_unknown_item_kind_is_reported():
+    assert "s1 items has unknown kind dragon" in check_lesson(with_items(kind="dragon"))
+
+
+def test_item_count_must_be_one_to_nine():
+    assert "s1 items needs a count from 1 to 9" in check_lesson(with_items(count=12))
+
+
+def test_touching_an_item_that_is_not_there_is_reported():
+    assert "s1 items touches item 4 but there are only 3" in check_lesson(with_items(touch=[[4, 1.0, 1]]))
+
+
+def test_touch_after_the_scene_ends_is_reported():
+    assert "s1 items has a touch at 8.0 but the scene is 5.0 seconds" in check_lesson(with_items(touch=[[1, 8.0, 1]]))
+
+
+def test_number_shown_at_a_touch_must_be_said():
+    assert "s1 items shows 7 but the en narration does not say it" in check_lesson(with_items(touch=[[1, 1.0, 7]]))
+
+
+def test_per_language_touch_times_are_resolved_and_checked():
+    from lesson import scene_for
+    l = with_items(touch={"en": [[1, 1.0, 1]], "hi": [[1, 1.5, 1]]})
+    assert "s1 items has no 'touch' time for te" in check_lesson(l)
+    assert scene_for(l["scenes"][0], "hi")["props"]["items"]["touch"] == [[1, 1.5, 1]]

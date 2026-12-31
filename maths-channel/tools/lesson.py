@@ -12,6 +12,9 @@ CAST_PLACES = {"left", "right", "centre"}
 TEXT_PLACES = {"board", "caption"}
 SETS = {"courtyard"}
 BENCH_HOLDS = 8
+ITEM_KINDS = {"leaf", "plate", "token"}
+ITEMS_MAX = 9
+CAMERAS = {"wide", "left", "right", "board", "bench"}
 
 _EN_UNITS = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
 _EN_TENS = {20: "twenty", 30: "thirty", 40: "forty", 50: "fifty", 60: "sixty", 70: "seventy", 80: "eighty", 90: "ninety"}
@@ -91,8 +94,10 @@ def scene_for(scene: dict, lang: str) -> dict:
     for member in out.get("cast", []):
         if "enters" in member:
             member["enters"] = _pick(member["enters"], lang)
+    if "speak" in out:
+        out["speak"] = _pick(out["speak"], lang)
     for prop in (out.get("props") or {}).values():
-        for f in ("at", "beats"):
+        for f in ("at", "beats", "from", "touch"):
             if f in prop:
                 prop[f] = _pick(prop[f], lang)
     return out
@@ -101,8 +106,33 @@ def scene_for(scene: dict, lang: str) -> dict:
 MANGO_ACTIONS = {None, "arrive", "count", "join"}
 
 
-def _check_props(sid: str, props: dict, langs: list[str], seconds: float) -> list[str]:
-    errs = [f"{sid} uses unknown prop {name}" for name in props if name != "mangoes"]
+def _check_items(sid: str, it: dict, langs: list[str], seconds: float, narration: dict) -> list[str]:
+    if it.get("kind") not in ITEM_KINDS:
+        return [f"{sid} items has unknown kind {it.get('kind')}"]
+    count = it.get("count")
+    if not isinstance(count, int) or not 1 <= count <= ITEMS_MAX:
+        return [f"{sid} items needs a count from 1 to {ITEMS_MAX}"]
+    errs = []
+    touch = it.get("touch") or []
+    if isinstance(touch, dict):
+        errs.extend(f"{sid} items has no 'touch' time for {lang}" for lang in langs if lang not in touch)
+    for lang in langs:
+        said = numbers_said(narration.get(lang) or "", lang)
+        for entry in (touch.get(lang, []) if isinstance(touch, dict) else touch):
+            item, t = entry[0], float(entry[1])
+            if not 1 <= item <= count:
+                errs.append(f"{sid} items touches item {item} but there are only {count}")
+            if t > seconds:
+                errs.append(f"{sid} items has a touch at {t} but the scene is {seconds} seconds")
+            if len(entry) > 2 and str(entry[2]) not in said:
+                errs.append(f"{sid} items shows {entry[2]} but the {lang} narration does not say it")
+    return list(dict.fromkeys(errs))
+
+
+def _check_props(sid: str, props: dict, langs: list[str], seconds: float, narration: dict | None = None) -> list[str]:
+    errs = [f"{sid} uses unknown prop {name}" for name in props if name not in ("mangoes", "items")]
+    if "items" in props:
+        errs.extend(_check_items(sid, props["items"], langs, seconds, narration or {}))
     m = props.get("mangoes")
     if m is None:
         return errs
@@ -171,8 +201,17 @@ def check_lesson(lesson: dict) -> list[str]:
             errs.append(f"{sid} uses unknown set {scene.get('set')}")
         for member in scene.get("cast", []):
             errs.extend(_check_cast(sid, member, langs, seconds))
-        errs.extend(_check_props(sid, scene.get("props") or {}, langs, seconds))
         narration = scene.get("narration") or {}
+        errs.extend(_check_props(sid, scene.get("props") or {}, langs, seconds, narration))
+        voice = scene.get("voice", "narrator")
+        if voice != "narrator" and voice not in [m["who"] for m in scene.get("cast", [])]:
+            errs.append(f"{sid} is voiced by {voice}, who is not in the scene")
+        if scene.get("camera", "wide") not in CAMERAS:
+            errs.append(f"{sid} uses unknown camera {scene['camera']}")
+        speak = scene.get("speak")
+        for window in (speak.values() if isinstance(speak, dict) else [speak] if speak else []):
+            if float(window[1]) > seconds:
+                errs.append(f"{sid} speaking ends at {float(window[1])} but the scene is {seconds} seconds")
         for lang in langs:
             if not (narration.get(lang) or "").strip():
                 errs.append(f"{sid} has no narration for {lang}")
@@ -208,6 +247,9 @@ def check_lesson(lesson: dict) -> list[str]:
                 for n in dict.fromkeys(_NUM.findall(shown)):
                     if n not in said:
                         errs.append(f"{key} shows {n} but the {lang} narration does not say it")
+    for sid in lesson.get("short") or []:
+        if sid not in seen_scenes:
+            errs.append(f"short names unknown scene {sid}")
     return errs
 
 
