@@ -670,7 +670,7 @@ def _post(): box((0, 0, 1.45), (.24, .24, 3.0), WOOD, .15); box((.42, 0, 2.75), 
 put(prop(_post), (LOOK[0], LOOK[1], LZ - .05))
 TALLY = [boxes([((-.08 + .032 * (i % 5) if i % 5 < 4 else -.03, -.125, .75 + .14 * (i // 5)), (.012 if i % 5 < 4 else .15, .012, .10 if i % 5 < 4 else .012), None if i % 5 < 4 else (0, -.5, 0))], mat((.95, .85, .6), .8)) for i in range(50)]
 for o in TALLY: o.location = (LOOK[0], LOOK[1], LZ)
-LAN = empty((0, 0, -900)); LANG = D.materials.new('flame'); _f = NT(LANG); _f.base((1, .6, .2)); _f.set(Emission_Color=(1, .50, .12, 1), Emission_Strength=14); LANE = _f.b
+LAN = empty((0, 0, -900)); LANG = D.materials.new('flame'); _f = NT(LANG); _f.base((1, .6, .2)); _f.set(Emission_Color=(1, .42, .07, 1), Emission_Strength=5); LANE = _f.b
 def _lantern(): cyl((0, 0, -.50), .15, .06, BRASS); cyl((0, 0, -.16), .15, .05, BRASS, None, .13); cyl((0, 0, -.10), .12, .1, BRASS, None, .03); [cyl((.125 * math.cos(i * pi / 2 + .78), .125 * math.sin(i * pi / 2 + .78), -.33), .012, .32, BRASS, n=8) for i in range(4)]; torus((0, 0, -.02), .06, .012, BRASS, rot=(pi / 2, 0, 0)); cyl((0, 0, -.45), .03, .08, WHITE, n=10)
 put(prop(_lantern), (0, 0, 0), 0, 1, LAN); FLAME = ball((0, 0, -.34), (.05, .05, .10), LANG, LAN, 16); LANL = light((0, 0, -.33), 0, (1, .55, .18), .08, 'POINT', parent=LAN)
 def lantern(x, y, z, k=1.0, t=0, s=1.0):

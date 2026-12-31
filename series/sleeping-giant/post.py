@@ -86,7 +86,7 @@ for a, b, tone in P['music']:
     x, k = a, 0
     while x < min(b, END) - .05:
         c = CH[tone][(k // 8) % len(CH[tone])]
-        if k % 8 == 0: put(music, x, pad([H(s) for s in c], min(b - x, beat * 4)), {'warm': .22, 'soft': .4, 'dark': .32, 'epic': .5}[tone])
+        if k % 8 == 0: put(music, x, pad([H(s) for s in c], min(b - x, beat * 4)), {'warm': .22, 'soft': .4, 'dark': .32, 'epic': .75}[tone])
         if tone in ('warm', 'dark', 'epic'): put(music, x, pluck(H(c[(0, 2, 1, 3, 2, 3, 1, 2)[k % 8]] + 12)), {'warm': .5, 'dark': .34, 'epic': .42}[tone])
         if tone == 'soft' and k % 2 == 0: put(music, x, pluck(H(c[(k // 2) % 4] + 12), 1.4), .42)
         if tone == 'epic' and k % 4 in (0, 3): put(music, x, thump(50, .5, .16), .9)
@@ -95,12 +95,12 @@ for a, b, tone in P['music']:
         k += 1; x += beat / 2
 for a, b in P.get('riser', []): q = np.clip((t - a) / (b - a), 0, 1) ** 2 * (t < b) * (t >= a); music += hp(lp(rng.standard_normal(N), 4000), 900) * q * .3
 for at in CUTS[1:]:
-    if at < CARD: put(fx, at - .12, whoosh(), .14)
+    if at < CARD: put(fx, at - .12, whoosh(), .10)
 for at, kind, gn in P['fx']: put(fx, at, SND[kind](), gn)
 if not JOIN: put(fx, CARD, thump(38, 1.4, .4), .9)
 v = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', VO, '-af', f'atempo={SPEED}', '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, 'f4').astype('f8')
 voice = np.zeros(N); voice[:min(N, len(v))] = v[:N]; rms = lambda z: np.sqrt((z ** 2).mean()); voice *= .12 / (np.sqrt((voice[np.abs(voice) > 1e-4] ** 2).mean()) + 1e-9)
-music *= .024 / rms(music); fx = np.tanh(fx * .42) * .42
+music *= .030 / rms(music); fx = np.tanh(fx * .6) * .75
 talk = lp(np.abs(voice), 6); duck = 1 - .42 * np.clip(talk / (talk.max() * .25), 0, 1)
 L_, R_ = music * duck, np.roll(music, 420) * duck; mix = np.stack([voice + fx + L_, voice + fx + R_], 1); mix *= (np.clip((END - t) / .25, 0, 1) if not JOIN else np.clip((END - t) / .03, 0, 1))[:, None]
 mix.astype('f4').tofile(work + '/mix.f32'); print('voice', round(20 * np.log10(rms(voice)), 1), 'music', round(20 * np.log10(rms(music)), 1), 'fx peak', round(20 * np.log10(np.abs(fx).max()), 1), 'peak', round(float(np.abs(mix).max()), 2))
@@ -108,5 +108,5 @@ shutil.rmtree(work + '/fonts', ignore_errors=True); shutil.copytree(here + '/fon
 # soft bloom, a light grade and vignette; captions last so they stay crisp
 vf = ("scale=1080:1920:flags=lanczos,split[a][b];[b]colorlevels=rimin=0.72:gimin=0.72:bimin=0.72,gblur=sigma=22[g];[a][g]blend=all_mode=screen:all_opacity=0.38,format=yuv444p,"
       "eq=contrast=1.06:saturation=1.12:gamma=1.04,unsharp=5:5:0.35:5:5:0,vignette=PI/7,subtitles=cap.ass:fontsdir=fonts,fps=30,format=yuv420p")
-subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', str(FPS), '-i', os.path.abspath(FR) + '/%04d.jpg', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', 'mix.f32', '-filter_complex', vf, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-ar', '48000',
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', str(FPS), '-i', os.path.abspath(FR) + '/%04d.jpg', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', 'mix.f32', '-filter_complex', vf, '-af', 'alimiter=limit=0.6:attack=3:release=60:level=disabled,loudnorm=I=-13.5:TP=-1.2:LRA=11', '-ar', '48000',
                 '-c:v', 'libx264', '-crf', '16', '-preset', os.environ.get('PRESET', 'slow'), '-c:a', 'aac', '-b:a', '192k', '-t', str(END), '-movflags', '+faststart', OUT], check=True, cwd=work)

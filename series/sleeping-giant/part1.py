@@ -13,6 +13,7 @@ def background(t):
 def lookout(t, k=1): lantern_hang(k, t)
 
 def pose(t):
+    MATCH.location = (0, 0, -900)
     if t < 2.55:                                                         # everybody has a giant
         mood('day'); background(t); moss_.at(.9, 5.0, 0).idle(t); moss_.wave(t); pot.wave(t + .4, 'L'); hay.wave(t + 1)
         small[0].at(-3.1, -2.6, .3).idle(t).wave(t, 'L'); small[1].at(3.6, -1.6, -.2).idle(t).wave(t + .5); small[2].at(1.6, -5.6, -.3).walk(t * 7)
