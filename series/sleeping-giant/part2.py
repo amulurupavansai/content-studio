@@ -40,7 +40,7 @@ def pose(t):
         u = t - 16.95; mood('day'); v = max(0, t - 17.82); j = max(0, 4.6 * v - 9 * v * v) if v < .52 else 0; s2 = max(0, 1.6 * (v - .52) - 6 * (v - .52) ** 2) if .52 < v < .8 else 0; up = j + s2
         fs = ('smug', 'joy', 'laugh', 'joy') if v <= 0 else ('shock', 'fear', 'shock', 'fear'); villagers(t, [(-2.1, -6.2, .2), (2.3, -6.0, -.2), (-3.3, -4.6, .3), (3.6, -4.8, -.3), (-.9, -4.4, 0), (1.2, -3.8, 0)], fs); dorn.at(.95, -7.2, -.2).f('laugh' if v <= 0 else 'shock').hips(); oren.at(-.75, -7.3, .15).f('meh')
         for i, c in enumerate(crowd[:6] + [dorn, oren]):
-            c.root.location.z += up * (.8 + .4 * math.sin(i * 3)); 
+            c.root.location.z += up * (.8 + .4 * math.sin(i * 3));
             if up > 0: c.arm('L', .4, 1.9, .3).arm('R', .4, 1.9, .3); c.lean(.0, .25 * math.sin(i * 2) * up); c.lL.rotation_euler[0] = -.5; c.lR.rotation_euler[0] = .4
         for o, (x, y, k, rt) in zip(HOUSEO, HP): o.location.z += up * .45; o.rotation_euler = (0, .06 * math.sin(x * 3) * up, rt)
         burst(DUST[:20], t, 17.86, (0, -5, .1), .8, 5, .6, life=1.2, ring=True); shot((0, -13.2, 1.2), (0, -4, 2.6), 26)

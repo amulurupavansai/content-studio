@@ -85,6 +85,7 @@ def reset(t):
     _reset(t); stand(0)
     for o in [JAR, BOOK, CAGE, KNIFE, MATCH] + STEAM + ROPE + [q[0] for q in LANS]: o.location = (0, 0, -900)
     for q in LANS:
+        q[0].scale = (1, 1, 1)
         if q[2]: q[2].data.energy = 0
     JARL.data.energy = 0; hoard.root.scale = (1, 1, 1); CCAPE.rotation_euler = (.10 + .05 * math.sin(t * 2.2), 0, 0); CLV.outputs[0].default_value = -9; CAGE.scale = (1, 1, 1); CAGE.rotation_euler = (0, 0, 0)
     for o, (x, y, k, rt) in zip(HOUSEO, HP): o.rotation_euler = (0, 0, rt); o.location = (x, y, ground(x, y) - .15)

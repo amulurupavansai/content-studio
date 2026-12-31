@@ -24,7 +24,7 @@ def pose(t):
         z = ground(x, y); BOOK.location = (x - .02, y - .28, z + 1.32); BOOK.rotation_euler = (.5, 0, .1); embers(t, (x, y - .3, z + 1.3), .35, .014, 26, .7); [setattr(o.data.materials[0].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'], 'default_value', 5) for o in SPARK[:1]]
         rim((x, y, 1.7), 330, VIO, (1.5, 2.6, 1.8)); key((x, y, 1.4), 60 + 90 * math.exp(-((v - .5) / .12) ** 2), VIO, (0, -2.4, .3)); shot((x + .1 - u * .1, y - 4.1, 1.45), (x, y, 1.62), 34)
     elif t < 10.5:                                                       # their giants walked away
-        u = t - 7.95; mood('storm'); 
+        u = t - 7.95; mood('storm');
         for g, x, y0, ph in ((moss_, -4.6, 3.0, 0), (hay, 3.4, 5.5, 1), (pot, .2, 9.5, 2), (small[1], 1.2, -2.5, .5), (small[0], -1.6, -1.2, 1.5)): g.at(x, y0 - u * 2.3, .0).walk(u * 4.2 + ph); g.head.rotation_euler[0] = .35; g.eyeN.inputs['Emission Color'].default_value = (.7, .2, 1, 1); g.eyeN.inputs['Base Color'].default_value = (.6, .2, .9, 1)
         crowd[2].at(-3.2, -9.2, pi - .5).f('cry').arm('R', 1.7, .1, .2); crowd[6].at(2.6, -9.8, pi + .3).f('cry').arm('L', 1.9, .2, .2); rim((0, 0, 8), 3500, VIO, (4, 6, 4)); key((0, -3, 4), 900, (1, .7, .7), (4, -8, 0)); shot((.2, -14.4 - u * .4, 1.0), (0, 0, 5.0), 21); shake(t, .05 * max(0, math.sin(u * 4.2)) ** 6 + .01)
     elif t < 11.95:                                                      # and climbed into his
