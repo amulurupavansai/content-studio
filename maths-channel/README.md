@@ -75,3 +75,5 @@ python -m pytest maths-channel/tools/tests -q
 - `speak`, `from` and `touch` may be given per language, like the other timings.
 - `only: "short"` on a scene keeps it out of the main video; it must be in the lesson's `short` list.
 - The Short: render with `--portrait` (only the `short` scenes, 1080x1920, into its own frames folder) and join with `assemble.py --short`.
+- `voice_at` on a scene: seconds into the scene at which its voice file starts (default 0). The voice must still end inside the scene.
+- A touch may be `[item, seconds, number, "stay"]`: the number changes but the finger does not tap again. `clear` (seconds) on `items` wipes the numbers shown so far, for a recount.

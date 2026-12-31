@@ -93,3 +93,22 @@ def test_short_of_a_lesson_with_no_short_list_stops(tmp_path):
     lp, frames, audio, out = make(tmp_path)
     with pytest.raises(ValueError, match="lesson lists no scenes for a short"):
         assemble(lp, frames, audio, out, short=True)
+
+
+def test_voice_can_start_later_than_its_scene(tmp_path):
+    lp, frames, audio, out = make(tmp_path, audio_seconds=(0.5, 0.5))
+    lesson = json.loads(open(lp).read()); lesson["scenes"][0]["voice_at"] = 0.4
+    open(lp, "w").write(json.dumps(lesson))
+    assemble(lp, frames, audio, out)
+    found = subprocess.run(["ffmpeg", "-v", "info", "-i", out, "-vn", "-af", "silencedetect=noise=-50dB:d=0.05", "-f", "null", "-"],
+                           capture_output=True, text=True).stderr
+    first_sound = float(found.split("silence_end: ")[1].split()[0])
+    assert abs(first_sound - 0.4) < 0.06
+
+
+def test_late_voice_that_runs_past_the_scene_stops(tmp_path):
+    lp, frames, audio, out = make(tmp_path, audio_seconds=(0.8, 0.5))
+    lesson = json.loads(open(lp).read()); lesson["scenes"][0]["voice_at"] = 0.4
+    open(lp, "w").write(json.dumps(lesson))
+    with pytest.raises(ValueError, match=r"s1 narration is 0\.8\d* seconds and starts at 0\.4 but the scene is 1\.0"):
+        assemble(lp, frames, audio, out)

@@ -48,22 +48,26 @@ def assemble(lesson_path: str, frames_dir: str, audio_dir: str, out_path: str,
         has_words = any((v or "").strip() for v in (scene.get("narration") or {}).values())
         if has_words and not os.path.exists(audio) and not allow_silent:
             raise ValueError("%s has narration but there is no %s.mp3 in %s" % (sid, sid, audio_dir))
+        at = scene.get("voice_at", 0)
+        at = float(at[lang] if isinstance(at, dict) else at)
         if os.path.exists(audio):
             length = _duration(audio)
+            if at and length + at > seconds:
+                raise ValueError("%s narration is %.2f seconds and starts at %.1f but the scene is %.1f" % (sid, length, at, seconds))
             if length > seconds:
                 raise ValueError("%s narration is %.2f seconds but the scene is %.1f" % (sid, length, seconds))
         else:
             audio = None
-        plan.append((sid, seconds, audio))
+        plan.append((sid, seconds, audio, at))
 
     with tempfile.TemporaryDirectory() as tmp:
         parts = []
-        for sid, seconds, audio in plan:
+        for sid, seconds, audio, at in plan:
             part = os.path.join(tmp, sid + ".mp4")
             sound = ["-i", audio] if audio else ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo"]
             subprocess.run(
                 ["ffmpeg", "-v", "error", "-y", "-framerate", str(fps), "-i", os.path.join(frames_dir, sid, "%05d.png"),
-                 *sound, "-af", "apad", "-t", "%.3f" % seconds,
+                 *sound, "-af", ("adelay=%d:all=1," % round(at * 1000) if at else "") + "apad", "-t", "%.3f" % seconds,
                  "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "17", "-r", str(fps),
                  "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2", part], check=True)
             parts.append(part)

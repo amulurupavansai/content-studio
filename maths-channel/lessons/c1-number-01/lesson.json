@@ -15,7 +15,7 @@
  "scenes": [
   {
    "id": "s01",
-   "seconds": 12.8,
+   "seconds": 12.0,
    "set": "courtyard",
    "voice": "narrator",
    "camera": "wide",
@@ -38,13 +38,14 @@
     {
      "id": "t1",
      "at": "board",
-     "from": 2.0,
-     "to": 12.8,
+     "from": 4.7,
+     "to": 12.0,
      "content": {
       "en": "Just 7?"
      }
     }
-   ]
+   ],
+   "voice_at": 0.3
   },
   {
    "id": "s02",
@@ -66,18 +67,19 @@
     {
      "id": "t1",
      "at": "caption",
-     "from": 6.0,
+     "from": 7.6,
      "to": 15.8,
      "content": {
       "en": "7 banana leaves"
      },
      "color": "#b23a1e"
     }
-   ]
+   ],
+   "voice_at": 0.3
   },
   {
    "id": "s03",
-   "seconds": 6.7,
+   "seconds": 6.6,
    "set": "courtyard",
    "voice": "kabir",
    "camera": "right",
@@ -98,13 +100,14 @@
    },
    "texts": [],
    "speak": [
-    0.3,
-    6.1
-   ]
+    0.35,
+    5.9
+   ],
+   "voice_at": 0.3
   },
   {
    "id": "s04",
-   "seconds": 5.0,
+   "seconds": 4.3,
    "set": "courtyard",
    "voice": "kabir",
    "camera": "bench",
@@ -125,60 +128,61 @@
    },
    "texts": [],
    "speak": [
-    0.3,
-    4.4
+    0.95,
+    2.89
    ],
    "props": {
     "items": {
      "kind": "leaf",
      "count": 9,
      "layout": "row",
-     "from": 0.2,
+     "from": 0.0,
      "touch": [
       [
        1,
-       1.0,
+       0.9,
        1
       ],
       [
        2,
-       1.43,
+       1.08,
        2
       ],
       [
        2,
-       1.86,
+       1.2,
        3,
        "stay"
       ],
       [
        3,
-       2.29,
+       1.36,
        4
       ],
       [
        4,
-       2.71,
+       1.48,
        5
       ],
       [
        4,
-       3.14,
+       1.66,
        6,
        "stay"
       ],
       [
        5,
-       3.57,
+       1.78,
        7
       ]
      ]
     }
-   }
+   },
+   "voice_at": 0.9
   },
   {
    "id": "s05",
-   "seconds": 16.7,
+   "seconds": 18.4,
    "set": "courtyard",
    "voice": "narrator",
    "camera": "bench",
@@ -196,8 +200,8 @@
     {
      "id": "t1",
      "at": "caption",
-     "from": 9.0,
-     "to": 16.7,
+     "from": 11.16,
+     "to": 18.4,
      "content": {
       "en": "Only 5!"
      },
@@ -209,40 +213,41 @@
      "kind": "leaf",
      "count": 5,
      "layout": "row",
-     "from": 0.2,
+     "from": 0.0,
      "touch": [
       [
        1,
-       1.0,
+       6.74,
        1
       ],
       [
        2,
-       3.94,
+       7.46,
        2
       ],
       [
        3,
-       6.88,
+       8.8,
        3
       ],
       [
        4,
-       9.82,
+       9.34,
        4
       ],
       [
        5,
-       12.76,
+       10.3,
        5
       ]
      ]
     }
-   }
+   },
+   "voice_at": 0.3
   },
   {
    "id": "s06",
-   "seconds": 11.5,
+   "seconds": 9.7,
    "set": "courtyard",
    "voice": "meera",
    "camera": "wide",
@@ -263,13 +268,14 @@
    },
    "texts": [],
    "speak": [
-    0.3,
-    10.9
-   ]
+    0.35,
+    8.93
+   ],
+   "voice_at": 0.3
   },
   {
    "id": "s07",
-   "seconds": 5.8,
+   "seconds": 5.4,
    "set": "courtyard",
    "voice": "kabir",
    "camera": "right",
@@ -290,13 +296,14 @@
    },
    "texts": [],
    "speak": [
-    0.3,
-    5.2
-   ]
+    0.35,
+    4.62
+   ],
+   "voice_at": 0.3
   },
   {
    "id": "s08",
-   "seconds": 22.8,
+   "seconds": 23.5,
    "set": "courtyard",
    "voice": "narrator",
    "camera": "bench",
@@ -316,31 +323,32 @@
      "kind": "leaf",
      "count": 9,
      "layout": "row",
-     "from": 0.2,
+     "from": 0.0,
      "touch": [
       [
        1,
-       1.0,
+       8.0,
        1
       ],
       [
        2,
-       7.93,
+       13.98,
        2
       ],
       [
        2,
-       14.87,
+       15.42,
        3,
        "stay"
       ]
      ]
     }
-   }
+   },
+   "voice_at": 0.3
   },
   {
    "id": "s09",
-   "seconds": 11.5,
+   "seconds": 10.7,
    "set": "courtyard",
    "voice": "shunya",
    "camera": "wide",
@@ -358,21 +366,22 @@
     {
      "id": "t1",
      "at": "board",
-     "from": 5.0,
-     "to": 11.5,
+     "from": 8.2,
+     "to": 10.7,
      "content": {
       "en": "One touch,\none number"
      }
     }
    ],
    "speak": [
-    0.3,
-    10.9
-   ]
+    0.35,
+    9.97
+   ],
+   "voice_at": 0.3
   },
   {
    "id": "s10",
-   "seconds": 9.3,
+   "seconds": 13.4,
    "set": "courtyard",
    "voice": "anu",
    "camera": "bench",
@@ -393,58 +402,59 @@
    },
    "texts": [],
    "speak": [
-    0.3,
-    8.7
+    0.35,
+    12.69
    ],
    "props": {
     "items": {
      "kind": "leaf",
      "count": 9,
      "layout": "row",
-     "from": 0.2,
+     "from": 0.0,
      "touch": [
       [
        1,
-       1.0,
+       1.96,
        1
       ],
       [
        2,
-       2.04,
+       3.26,
        2
       ],
       [
        3,
-       3.09,
+       4.68,
        3
       ],
       [
        4,
-       4.13,
+       5.62,
        4
       ],
       [
        5,
-       5.17,
+       6.56,
        5
       ],
       [
        6,
-       6.21,
+       7.76,
        6
       ],
       [
        7,
-       7.26,
+       8.72,
        7
       ]
      ]
     }
-   }
+   },
+   "voice_at": 0.3
   },
   {
    "id": "s11",
-   "seconds": 14.1,
+   "seconds": 13.1,
    "set": "courtyard",
    "voice": "narrator",
    "camera": "wide",
@@ -467,8 +477,8 @@
     {
      "id": "t1",
      "at": "board",
-     "from": 1.0,
-     "to": 14.1,
+     "from": 0.5,
+     "to": 13.1,
      "content": {
       "en": "The last number\ntells how many"
      }
@@ -476,18 +486,19 @@
     {
      "id": "t2",
      "at": "caption",
-     "from": 6.0,
-     "to": 14.1,
+     "from": 8.5,
+     "to": 13.1,
      "content": {
       "en": "7 leaves"
      },
      "color": "#b23a1e"
     }
-   ]
+   ],
+   "voice_at": 0.3
   },
   {
    "id": "s12",
-   "seconds": 18.0,
+   "seconds": 20.0,
    "set": "courtyard",
    "voice": "narrator",
    "camera": "bench",
@@ -507,51 +518,52 @@
      "kind": "leaf",
      "count": 4,
      "layout": "row",
-     "from": 0.2,
+     "from": 0.0,
      "touch": [
       [
        1,
-       1.0,
+       3.26,
        1
       ],
       [
        3,
-       3.29,
+       3.76,
        2
       ],
       [
        4,
-       5.57,
+       4.98,
        3
       ],
       [
        1,
-       7.86,
+       11.68,
        1
       ],
       [
        2,
-       10.14,
+       12.28,
        2
       ],
       [
        3,
-       12.43,
+       13.36,
        3
       ],
       [
        4,
-       14.71,
+       14.12,
        4
       ]
      ],
-     "clear": 7.46
+     "clear": 10.0
     }
-   }
+   },
+   "voice_at": 0.3
   },
   {
    "id": "s13",
-   "seconds": 15.8,
+   "seconds": 15.7,
    "set": "courtyard",
    "voice": "narrator",
    "camera": "wide",
@@ -569,17 +581,18 @@
     {
      "id": "t1",
      "at": "board",
-     "from": 5.0,
-     "to": 15.8,
+     "from": 8.4,
+     "to": 15.7,
      "content": {
       "en": "Start at one end\nTouch each one once\nStop when none is left"
      }
     }
-   ]
+   ],
+   "voice_at": 0.3
   },
   {
    "id": "s14",
-   "seconds": 6.3,
+   "seconds": 10.8,
    "set": "courtyard",
    "voice": "kabir",
    "camera": "bench",
@@ -602,8 +615,8 @@
     {
      "id": "t1",
      "at": "caption",
-     "from": 5.3,
-     "to": 6.3,
+     "from": 8.7,
+     "to": 10.8,
      "content": {
       "en": "6 plates"
      },
@@ -611,53 +624,54 @@
     }
    ],
    "speak": [
-    0.3,
-    5.7
+    0.35,
+    10.05
    ],
    "props": {
     "items": {
      "kind": "plate",
      "count": 6,
      "layout": "row",
-     "from": 0.2,
+     "from": 0.0,
      "touch": [
       [
        1,
-       1.0,
+       2.7,
        1
       ],
       [
        2,
-       1.72,
+       3.68,
        2
       ],
       [
        3,
-       2.43,
+       4.84,
        3
       ],
       [
        4,
-       3.15,
+       5.84,
        4
       ],
       [
        5,
-       3.87,
+       6.82,
        5
       ],
       [
        6,
-       4.58,
+       7.82,
        6
       ]
      ]
     }
-   }
+   },
+   "voice_at": 0.3
   },
   {
    "id": "s15",
-   "seconds": 5.0,
+   "seconds": 3.0,
    "set": "courtyard",
    "voice": "meera",
    "camera": "wide",
@@ -678,13 +692,14 @@
    },
    "texts": [],
    "speak": [
-    0.3,
-    4.4
-   ]
+    0.35,
+    2.22
+   ],
+   "voice_at": 0.3
   },
   {
    "id": "s16",
-   "seconds": 10.2,
+   "seconds": 9.3,
    "set": "courtyard",
    "voice": "kabir",
    "camera": "right",
@@ -705,13 +720,14 @@
    },
    "texts": [],
    "speak": [
-    0.3,
-    9.6
-   ]
+    0.35,
+    8.54
+   ],
+   "voice_at": 0.3
   },
   {
    "id": "s17",
-   "seconds": 13.2,
+   "seconds": 14.5,
    "set": "courtyard",
    "voice": "narrator",
    "camera": "wide",
@@ -734,17 +750,18 @@
     {
      "id": "t1",
      "at": "board",
-     "from": 2.0,
-     "to": 13.2,
+     "from": 2.4,
+     "to": 14.5,
      "content": {
       "en": "One touch, one number\nSkip none, repeat none\nLast number: how many"
      }
     }
-   ]
+   ],
+   "voice_at": 0.3
   },
   {
    "id": "s18",
-   "seconds": 14.5,
+   "seconds": 12.2,
    "set": "courtyard",
    "voice": "shunya",
    "camera": "wide",
@@ -762,8 +779,8 @@
     {
      "id": "t1",
      "at": "caption",
-     "from": 3.0,
-     "to": 14.5,
+     "from": 3.2,
+     "to": 12.2,
      "content": {
       "en": "Count the spoons!"
      },
@@ -771,13 +788,14 @@
     }
    ],
    "speak": [
-    0.3,
-    13.9
-   ]
+    0.35,
+    10.71
+   ],
+   "voice_at": 0.3
   },
   {
    "id": "s19",
-   "seconds": 6.7,
+   "seconds": 6.5,
    "set": "courtyard",
    "voice": "narrator",
    "camera": "wide",
@@ -795,18 +813,19 @@
     {
      "id": "t1",
      "at": "board",
-     "from": 1.0,
-     "to": 6.7,
+     "from": 2.7,
+     "to": 6.5,
      "content": {
       "en": "7?  Only 5!"
      }
     }
    ],
-   "only": "short"
+   "only": "short",
+   "voice_at": 0.3
   },
   {
    "id": "s20",
-   "seconds": 4.5,
+   "seconds": 4.8,
    "set": "courtyard",
    "voice": "narrator",
    "camera": "wide",
@@ -829,14 +848,15 @@
     {
      "id": "t1",
      "at": "board",
-     "from": 0.5,
-     "to": 4.5,
+     "from": 0.6,
+     "to": 4.8,
      "content": {
       "en": "Watch the full lesson"
      }
     }
    ],
-   "only": "short"
+   "only": "short",
+   "voice_at": 0.3
   }
  ]
 }
