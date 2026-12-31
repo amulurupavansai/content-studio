@@ -25,23 +25,27 @@ SIZE = {"anu": 1.25, "shunya": 1.3, "kabir": 1.22, "meera": 1.5}
 NUMBER = {"max_w": 0.24, "max_h": 0.30}
 # name -> (x, y, z, lens, tilt in degrees; 90 looks level, less looks down)
 CAMERAS = {
-    "wide": (0.0, -7.2, 1.8, 35, 90),
-    "left": (-1.7, -4.4, 1.55, 38, 90),
-    "right": (1.7, -4.4, 1.55, 38, 90),
+    "wide": (0.0, -6.4, 1.65, 35, 90),
+    "left": (-1.4, -4.6, 1.35, 40, 90),
+    "right": (1.4, -4.6, 1.35, 40, 90),
     "board": (0.0, -4.8, 2.05, 42, 90),
     "bench": (0.0, -5.4, 1.95, 36, 80),
 }
 # the same views for a 1080x1920 frame, which is much narrower
 PORTRAIT = {
-    "wide": (0.0, -6.2, 2.4, 32, 90),
-    "left": (-1.24, -3.4, 1.75, 34, 90),
-    "right": (1.24, -3.4, 1.75, 34, 90),
-    "board": (0.0, -5.2, 2.4, 34, 90),
-    "bench": (0.0, -4.4, 2.1, 34, 80),
+    "wide": (0.0, -5.2, 2.1, 32, 90),
+    "left": (-0.76, -3.4, 1.6, 34, 90),
+    "right": (0.76, -3.4, 1.6, 34, 90),
+    "board": (0.0, -4.4, 2.7, 34, 90),
+    "bench": (0.0, -4.7, 1.75, 34, 88),
 }
-PORTRAIT_SQUEEZE, PORTRAIT_BACK = 0.62, 1.0   # the cast stands closer in, behind the bench, in the narrow frame
+PORTRAIT_SQUEEZE, PORTRAIT_BACK = 0.38, 1.0   # the cast stands closer in, behind the bench, in the narrow frame
 BOARD = {"loc": (0.0, 2.33, 2.05), "max_w": 3.3, "max_h": 1.15}
 CAPTION = {"loc": (0.0, 2.40, 3.2), "max_w": 3.6, "max_h": 0.55}
+# the narrow frame: the board hangs higher so the cast can stand under it, behind the bench
+BOARD_UP = 0.95
+P_BOARD = {"loc": (0.0, 2.33, 2.05 + BOARD_UP), "max_w": 2.7, "max_h": 1.15}
+P_CAPTION = {"loc": (0.0, 2.40, 4.2), "max_w": 2.7, "max_h": 0.5}
 BENCH_Z = 0.62
 MANGO = (1.0, 0.62, 0.08)
 
@@ -59,12 +63,12 @@ def box(loc, size, color, rough=0.8):
     return ob
 
 
-def build_courtyard():
+def build_courtyard(board_up=0.0):
     box((0, 0, -0.05), (30, 30, 0.1), (0.80, 0.52, 0.36))            # ground
     box((0, 2.6, 6.0), (30, 0.3, 12), (0.98, 0.90, 0.72))            # wall
     box((0, 2.44, 0.35), (30, 0.06, 0.7), (0.86, 0.45, 0.30))        # wall skirting
-    box((0, 2.44, 2.05), (3.9, 0.08, 1.75), (0.45, 0.28, 0.14))      # board frame
-    box((0, 2.41, 2.05), (3.6, 0.08, 1.45), (0.07, 0.25, 0.19))      # board
+    box((0, 2.44, 2.05 + board_up), (3.9, 0.08, 1.75), (0.45, 0.28, 0.14))      # board frame
+    box((0, 2.41, 2.05 + board_up), (3.6, 0.08, 1.45), (0.07, 0.25, 0.19))      # board
     box((0, 0.1, BENCH_Z - 0.06), (2.6, 0.55, 0.10), (0.55, 0.35, 0.18))   # bench top
     for x in (-1.15, 1.15):
         box((x, 0.1, (BENCH_Z - 0.1) / 2), (0.12, 0.45, BENCH_Z - 0.1), (0.45, 0.28, 0.14))
@@ -123,17 +127,17 @@ def mango_spots(left, right):
     return apart, joined
 
 
-def build(scene_spec, lang, text_dir):
+def build(scene_spec, lang, text_dir, portrait=False):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     ch._mats.clear()
-    SETS[scene_spec["set"]]()
+    SETS[scene_spec["set"]](BOARD_UP if portrait else 0.0)
     state = {"cast": [], "texts": [], "mangoes": []}
     for member in scene_spec.get("cast", []):
         c = ch.BUILDERS[member["who"]]()
         state["cast"].append((member, c))
     for t in scene_spec.get("texts", []):
         png = os.path.join(text_dir, scene_spec["id"], t["id"] + ".png")
-        ob, full = text_plane(png, CAPTION if t["at"] == "caption" else BOARD)
+        ob, full = text_plane(png, (P_CAPTION if portrait else CAPTION) if t["at"] == "caption" else (P_BOARD if portrait else BOARD))
         state["texts"].append((t, ob, full))
     items = (scene_spec.get("props") or {}).get("items")
     state["items"], state["numbers"], state["pointer"] = [], [], None
@@ -143,7 +147,10 @@ def build(scene_spec, lang, text_dir):
             if len(entry) > 2:
                 png = os.path.join(text_dir, "_digits", "%s.png" % entry[2])
                 ob, full = text_plane(png, {"loc": (0, 0, 0), **NUMBER})
-                state["numbers"].append((entry, ob, full))
+                badge = ch.cyl((0, 0, -0.02), 0.5, 0.01, (1.0, 0.97, 0.88), ob, rot=(0, 0, 0))   # a light disc behind the number
+                badge.scale = (0.3 / full[0], 0.3 / full[1], 1)
+                badge.data.materials[0] = ch.mat((1.0, 0.97, 0.88), emit=1.0)
+                state["numbers"].append((entry, ob, full, badge))
         if items.get("touch"):
             state["pointer"] = pr.build_pointer()
     props = (scene_spec.get("props") or {}).get("mangoes")
@@ -228,23 +235,27 @@ def pose(state, scene_spec, t):
         spots = pr.spots(items["count"], items.get("layout", "row"))
         touches = sorted(items.get("touch") or [], key=lambda e: e[1])
         start = float(items.get("from", 0))
+        clear = float(items["clear"]) if items.get("clear") is not None else None
         for i, ob in enumerate(state["items"]):
             x, dz = spots[i]
             z, s = BENCH_Z + dz, ease((t - start - 0.08 * i) / 0.35)
             for e in touches:
-                if e[0] == i + 1 and float(e[1]) <= t:
+                if e[0] == i + 1 and float(e[1]) <= t and len(e) < 4:   # a "stay" touch does not tap again
                     dt = t - float(e[1])
                     z += 0.14 * math.exp(-5 * dt)
                     s *= 1.0 + 0.35 * math.exp(-6 * dt) * abs(math.cos(9 * dt))
             ob.location = (x, 0.1 - 0.02 * i, z if t >= start else -5.0)
             ob.scale = (s, s, s)
-        for e, ob, full in state["numbers"]:
+        for e, ob, full, badge in state["numbers"]:
             later = [o for o in touches if o[0] == e[0] and float(o[1]) > float(e[1])]
             on = float(e[1]) <= t and not (later and float(later[0][1]) <= t)
-            ob.hide_render = not on
+            if clear is not None and float(e[1]) < clear <= t:
+                on = False
+            ob.hide_render = badge.hide_render = not on
             x, dz = spots[e[0] - 1]
             k = ease((t - float(e[1])) / 0.2)
-            ob.location = (x, -0.25, BENCH_Z + dz + 0.62)
+            # in the narrow frame the cast stands behind the bench, so the numbers go below the bench top
+            ob.location = (x, -0.3, BENCH_Z - 0.27) if state.get("portrait") else (x, -0.25, BENCH_Z + dz + 0.82)
             ob.scale = (full[0] * (0.5 + 0.5 * k), full[1] * (0.5 + 0.5 * k), 1)
         ptr = state["pointer"]
         if ptr:
@@ -257,7 +268,7 @@ def pose(state, scene_spec, t):
                 prev = done[-2] if len(done) > 1 else cur
                 k = ease((t - (float(cur[1]) - 0.25)) / 0.25)
                 x0, x1 = spots[prev[0] - 1][0], spots[cur[0] - 1][0]
-                hop = 0.12 * math.sin(math.pi * k) if prev is not cur else 0.0
+                hop = 0.12 * math.sin(math.pi * k) if prev[0] != cur[0] else 0.0
                 ptr.location = (x0 + (x1 - x0) * k, -0.2, BENCH_Z + spots[cur[0] - 1][1] + 0.42 + hop)
     cam = state["cam"]
     k = t / dur
@@ -362,7 +373,7 @@ def main():
         print("scene %s: %d of %d frames to render" % (spec["id"], len(todo), len(list(frames))))
         if not todo:
             continue
-        state = build(spec, args.lang, args.texts)
+        state = build(spec, args.lang, args.texts, args.portrait)
         state["portrait"] = args.portrait
         configure(args)
         for f, path in todo:

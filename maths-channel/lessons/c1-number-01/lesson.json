@@ -7,9 +7,10 @@
  "fps": 24,
  "short": [
   "s04",
+  "s19",
   "s09",
   "s10",
-  "s19"
+  "s20"
  ],
  "scenes": [
   {
@@ -31,7 +32,7 @@
     }
    ],
    "narration": {
-    "en": "Quick question. If someone asks you for seven things, can you bring exactly seven? Not six. Not eight. Let us find out with Anu and Kabir."
+    "en": "Quick question. If someone asks you for seven things, can you bring just seven? Not six. Not eight. Let us find out with Anu and Kabir."
    },
    "texts": [
     {
@@ -40,14 +41,14 @@
      "from": 2.0,
      "to": 12.8,
      "content": {
-      "en": "Exactly 7?"
+      "en": "Just 7?"
      }
     }
    ]
   },
   {
    "id": "s02",
-   "seconds": 15.0,
+   "seconds": 15.8,
    "set": "courtyard",
    "voice": "narrator",
    "camera": "wide",
@@ -59,14 +60,14 @@
     }
    ],
    "narration": {
-    "en": "It is Sunday, and guests are coming for lunch at Anu's house. Amma calls out: Anu, please bring seven banana leaves from the backyard. Exactly seven. One leaf for each guest."
+    "en": "It is Sunday, and guests are coming for lunch at Anu's house. Amma calls out: Anu, please bring seven banana leaves. Just seven. One leaf for each guest. But Kabir jumps up first."
    },
    "texts": [
     {
      "id": "t1",
      "at": "caption",
      "from": 6.0,
-     "to": 15.0,
+     "to": 15.8,
      "content": {
       "en": "7 banana leaves"
      },
@@ -76,7 +77,7 @@
   },
   {
    "id": "s03",
-   "seconds": 7.2,
+   "seconds": 6.7,
    "set": "courtyard",
    "voice": "kabir",
    "camera": "right",
@@ -93,12 +94,12 @@
     }
    ],
    "narration": {
-    "en": "Seven? Easy! I am the fastest counter in the whole street. Watch me!"
+    "en": "Seven? Easy! I count the fastest in the whole street. Watch me!"
    },
    "texts": [],
    "speak": [
     0.3,
-    6.6
+    6.1
    ]
   },
   {
@@ -147,7 +148,8 @@
       [
        2,
        1.86,
-       3
+       3,
+       "stay"
       ],
       [
        3,
@@ -162,7 +164,8 @@
       [
        4,
        3.14,
-       6
+       6,
+       "stay"
       ],
       [
        5,
@@ -175,7 +178,7 @@
   },
   {
    "id": "s05",
-   "seconds": 13.2,
+   "seconds": 16.7,
    "set": "courtyard",
    "voice": "narrator",
    "camera": "bench",
@@ -187,14 +190,14 @@
     }
    ],
    "narration": {
-    "en": "Kabir runs back with his leaves. Amma counts them slowly. One, two, three, four, five. Only five leaves! Some guests would have no leaf to eat on."
+    "en": "Kabir picks up the leaves he touched and runs to Amma. Amma counts them slowly. One, two, three, four, five. Only five leaves! Not every guest will get a leaf. Meera didi has a question."
    },
    "texts": [
     {
      "id": "t1",
      "at": "caption",
-     "from": 7.5,
-     "to": 13.2,
+     "from": 9.0,
+     "to": 16.7,
      "content": {
       "en": "Only 5!"
      },
@@ -215,22 +218,22 @@
       ],
       [
        2,
-       3.24,
+       3.94,
        2
       ],
       [
        3,
-       5.48,
+       6.88,
        3
       ],
       [
        4,
-       7.72,
+       9.82,
        4
       ],
       [
        5,
-       9.96,
+       12.76,
        5
       ]
      ]
@@ -256,7 +259,7 @@
     }
    ],
    "narration": {
-    "en": "Kabir, your mouth said seven. But did your finger touch seven leaves? What was your mouth doing, and what was your finger doing?"
+    "en": "Kabir, your mouth said seven. But did your finger touch seven leaves? What was your mouth doing? And what was your finger doing?"
    },
    "texts": [],
    "speak": [
@@ -293,7 +296,7 @@
   },
   {
    "id": "s08",
-   "seconds": 18.5,
+   "seconds": 22.8,
    "set": "courtyard",
    "voice": "narrator",
    "camera": "bench",
@@ -305,7 +308,7 @@
     }
    ],
    "narration": {
-    "en": "Let us watch it again, slowly. His finger touches a leaf, and he says one. Good. Then his finger is on the next leaf, but his mouth says two, three. Two numbers for one leaf! That is the mistake."
+    "en": "Kabir puts the leaves back. Let us watch it again, slowly. His finger touches a leaf, and he says one. Good. His finger goes to the next leaf. But his mouth says two, three! Two numbers for one leaf. That is the mistake. Shunya the robot knows a trick."
    },
    "texts": [],
    "props": {
@@ -322,13 +325,14 @@
       ],
       [
        2,
-       6.5,
+       7.93,
        2
       ],
       [
        2,
-       12.0,
-       3
+       14.87,
+       3,
+       "stay"
       ]
      ]
     }
@@ -357,7 +361,7 @@
      "from": 5.0,
      "to": 11.5,
      "content": {
-      "en": "One touch, one number"
+      "en": "One touch,\none number"
      }
     }
    ],
@@ -368,7 +372,7 @@
   },
   {
    "id": "s10",
-   "seconds": 7.6,
+   "seconds": 9.3,
    "set": "courtyard",
    "voice": "anu",
    "camera": "bench",
@@ -385,12 +389,12 @@
     }
    ],
    "narration": {
-    "en": "Let me try. One. Two. Three. Four. Five. Six. Seven. I stop at seven!"
+    "en": "Let me try. One. Two. Three. Four. Five. Six. Seven. Amma wants seven, so I stop at seven!"
    },
    "texts": [],
    "speak": [
     0.3,
-    7.0
+    8.7
    ],
    "props": {
     "items": {
@@ -406,32 +410,32 @@
       ],
       [
        2,
-       1.8,
+       2.04,
        2
       ],
       [
        3,
-       2.6,
+       3.09,
        3
       ],
       [
        4,
-       3.4,
+       4.13,
        4
       ],
       [
        5,
-       4.2,
+       5.17,
        5
       ],
       [
        6,
-       5.0,
+       6.21,
        6
       ],
       [
        7,
-       5.8,
+       7.26,
        7
       ]
      ]
@@ -440,7 +444,7 @@
   },
   {
    "id": "s11",
-   "seconds": 12.8,
+   "seconds": 14.1,
    "set": "courtyard",
    "voice": "narrator",
    "camera": "wide",
@@ -457,23 +461,23 @@
     }
    ],
    "narration": {
-    "en": "The last number you say tells you how many there are. Anu said seven last, so she has seven leaves. Now every guest gets a leaf."
+    "en": "The last number you say tells you how many you counted. The last number Anu said was seven. So she has seven leaves. Now every guest gets a leaf."
    },
    "texts": [
     {
      "id": "t1",
      "at": "board",
      "from": 1.0,
-     "to": 12.8,
+     "to": 14.1,
      "content": {
-      "en": "The last number tells how many"
+      "en": "The last number\ntells how many"
      }
     },
     {
      "id": "t2",
      "at": "caption",
-     "from": 5.0,
-     "to": 12.8,
+     "from": 6.0,
+     "to": 14.1,
      "content": {
       "en": "7 leaves"
      },
@@ -483,7 +487,7 @@
   },
   {
    "id": "s12",
-   "seconds": 14.1,
+   "seconds": 18.0,
    "set": "courtyard",
    "voice": "narrator",
    "camera": "bench",
@@ -495,7 +499,7 @@
     }
    ],
    "narration": {
-    "en": "There is one more mistake to watch for. One, two, three. But look! One leaf was never touched. If you skip a thing, your count comes out too small."
+    "en": "There is one more mistake to watch for. One, two, three. Three? But look! One leaf was never touched. Let us count again. One, two, three, four. Four leaves! If you skip one, your number is too small."
    },
    "texts": [],
    "props": {
@@ -512,21 +516,42 @@
       ],
       [
        3,
-       5.03,
+       3.29,
        2
       ],
       [
        4,
-       9.07,
+       5.57,
        3
+      ],
+      [
+       1,
+       7.86,
+       1
+      ],
+      [
+       2,
+       10.14,
+       2
+      ],
+      [
+       3,
+       12.43,
+       3
+      ],
+      [
+       4,
+       14.71,
+       4
       ]
-     ]
+     ],
+     "clear": 7.46
     }
    }
   },
   {
    "id": "s13",
-   "seconds": 15.4,
+   "seconds": 15.8,
    "set": "courtyard",
    "voice": "narrator",
    "camera": "wide",
@@ -538,16 +563,16 @@
     }
    ],
    "narration": {
-    "en": "Now Amma needs steel plates. Let us count them together. Start at one end, so we do not skip any. Touch each plate only once. And stop when no plate is left."
+    "en": "Now Amma needs steel plates. How many are there? We do not know, so we count every plate. Start at one end. Touch each plate only once. Stop when no plate is left."
    },
    "texts": [
     {
      "id": "t1",
      "at": "board",
-     "from": 4.0,
-     "to": 15.4,
+     "from": 5.0,
+     "to": 15.8,
      "content": {
-      "en": "Start at one end\nTouch each one only once\nStop when none is left"
+      "en": "Start at one end\nTouch each one once\nStop when none is left"
      }
     }
    ]
@@ -659,7 +684,7 @@
   },
   {
    "id": "s16",
-   "seconds": 8.0,
+   "seconds": 10.2,
    "set": "courtyard",
    "voice": "kabir",
    "camera": "right",
@@ -676,17 +701,17 @@
     }
    ],
    "narration": {
-    "en": "Because six was the last number I said. And I touched every plate only once!"
+    "en": "Because six was the last number I said. And I touched every plate only once! Oh! So that is why."
    },
    "texts": [],
    "speak": [
     0.3,
-    7.4
+    9.6
    ]
   },
   {
    "id": "s17",
-   "seconds": 13.7,
+   "seconds": 13.2,
    "set": "courtyard",
    "voice": "narrator",
    "camera": "wide",
@@ -703,23 +728,23 @@
     }
    ],
    "narration": {
-    "en": "Let us remember three things. One: one touch, one number. Two: do not skip any, and do not count any twice. Three: the last number tells how many."
+    "en": "Let us remember. First: one touch, one number. Then: do not skip any, and do not count any twice. And last: the last number tells how many."
    },
    "texts": [
     {
      "id": "t1",
      "at": "board",
-     "from": 2.5,
-     "to": 13.7,
+     "from": 2.0,
+     "to": 13.2,
      "content": {
-      "en": "1. One touch, one number\n2. No skipping, no counting twice\n3. The last number tells how many"
+      "en": "One touch, one number\nSkip none, repeat none\nLast number: how many"
      }
     }
    ]
   },
   {
    "id": "s18",
-   "seconds": 14.1,
+   "seconds": 14.5,
    "set": "courtyard",
    "voice": "shunya",
    "camera": "wide",
@@ -727,56 +752,85 @@
     {
      "who": "shunya",
      "pose": "cheer",
-     "at": "centre"
+     "at": "right"
     }
    ],
    "narration": {
-    "en": "Your turn! Count the spoons in your kitchen. Touch and say. Then tell someone at home how many you found. Beep beep! See you in the next Ganit Katha."
+    "en": "Your turn! Ask someone at home to put a few spoons on the table. Touch and say. How many are there? Beep beep! See you in the next Ganit Katha."
    },
    "texts": [
     {
      "id": "t1",
      "at": "caption",
      "from": 3.0,
-     "to": 14.1,
+     "to": 14.5,
      "content": {
-      "en": "Count the spoons at home"
+      "en": "Count the spoons!"
      },
      "color": "#b23a1e"
     }
    ],
    "speak": [
     0.3,
-    13.5
+    13.9
    ]
   },
   {
    "id": "s19",
-   "seconds": 7.2,
+   "seconds": 6.7,
    "set": "courtyard",
    "voice": "narrator",
    "camera": "wide",
    "cast": [
     {
      "who": "kabir",
-     "pose": "think",
-     "at": "left"
-    },
-    {
-     "who": "shunya",
-     "pose": "point",
+     "pose": "oops",
      "at": "right"
     }
    ],
    "narration": {
-    "en": "Why did Kabir get it wrong? Watch the full lesson on Ganit Katha."
+    "en": "Kabir said seven. But he brought only five leaves! What went wrong?"
    },
    "texts": [
     {
      "id": "t1",
      "at": "board",
      "from": 1.0,
-     "to": 7.2,
+     "to": 6.7,
+     "content": {
+      "en": "7?  Only 5!"
+     }
+    }
+   ],
+   "only": "short"
+  },
+  {
+   "id": "s20",
+   "seconds": 4.5,
+   "set": "courtyard",
+   "voice": "narrator",
+   "camera": "wide",
+   "cast": [
+    {
+     "who": "kabir",
+     "pose": "cheer",
+     "at": "left"
+    },
+    {
+     "who": "shunya",
+     "pose": "cheer",
+     "at": "right"
+    }
+   ],
+   "narration": {
+    "en": "Watch the full lesson on Ganit Katha."
+   },
+   "texts": [
+    {
+     "id": "t1",
+     "at": "board",
+     "from": 0.5,
+     "to": 4.5,
      "content": {
       "en": "Watch the full lesson"
      }

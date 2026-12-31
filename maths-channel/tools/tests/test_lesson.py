@@ -300,3 +300,16 @@ def test_unknown_only_value_is_reported():
 def test_scene_only_for_the_short_passes_when_listed():
     l = good(); l["scenes"][0]["only"] = "short"; l["short"] = ["s1"]
     assert check_lesson(l) == []
+
+
+def test_a_touch_may_be_marked_stay_and_nothing_else():
+    assert check_lesson(with_items(touch=[[1, 1.0, 1], [1, 1.5, 2, "stay"]])) == []
+    assert "s1 items has a touch marked hop, only 'stay' is known" in check_lesson(with_items(touch=[[1, 1.0, 1, "hop"]]))
+
+
+def test_clear_time_must_be_inside_the_scene_and_is_resolved_per_language():
+    from lesson import scene_for
+    assert "s1 items clears at 9.0 but the scene is 5.0 seconds" in check_lesson(with_items(clear=9.0))
+    l = with_items(clear={"en": 2.5, "hi": 3.0, "te": 3.5})
+    assert check_lesson(l) == []
+    assert scene_for(l["scenes"][0], "te")["props"]["items"]["clear"] == 3.5

@@ -98,7 +98,7 @@ def scene_for(scene: dict, lang: str) -> dict:
     if "speak" in out:
         out["speak"] = _pick(out["speak"], lang)
     for prop in (out.get("props") or {}).values():
-        for f in ("at", "beats", "from", "touch"):
+        for f in ("at", "beats", "from", "touch", "clear"):
             if f in prop:
                 prop[f] = _pick(prop[f], lang)
     return out
@@ -125,8 +125,14 @@ def _check_items(sid: str, it: dict, langs: list[str], seconds: float, narration
                 errs.append(f"{sid} items touches item {item} but there are only {count}")
             if t > seconds:
                 errs.append(f"{sid} items has a touch at {t} but the scene is {seconds} seconds")
+            if len(entry) > 3 and entry[3] != "stay":
+                errs.append(f"{sid} items has a touch marked {entry[3]}, only 'stay' is known")
             if len(entry) > 2 and str(entry[2]) not in said:
                 errs.append(f"{sid} items shows {entry[2]} but the {lang} narration does not say it")
+    clear = it.get("clear")
+    for t in (clear.values() if isinstance(clear, dict) else [clear] if clear is not None else []):
+        if float(t) > seconds:
+            errs.append(f"{sid} items clears at {float(t)} but the scene is {seconds} seconds")
     return list(dict.fromkeys(errs))
 
 
