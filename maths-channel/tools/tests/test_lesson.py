@@ -1,4 +1,4 @@
-import copy, os, sys
+import copy, json, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from lesson import check_lesson
 
@@ -313,3 +313,105 @@ def test_clear_time_must_be_inside_the_scene_and_is_resolved_per_language():
     l = with_items(clear={"en": 2.5, "hi": 3.0, "te": 3.5})
     assert check_lesson(l) == []
     assert scene_for(l["scenes"][0], "te")["props"]["items"]["clear"] == 3.5
+
+
+# ---- final review fixes ----
+
+def test_caption_under_a_camera_that_cannot_see_it_is_refused():
+    assert "s1/t1 is a caption, which the bench camera does not show" in errs_after(
+        lambda s: (s.update(camera="bench"), s["texts"][0].update(at="caption")))
+
+
+def test_board_text_under_a_close_up_camera_is_refused():
+    assert "s1/t1 is on the board, which the left camera cuts off" in errs_after(
+        lambda s: (s.update(camera="left"), s["texts"][0].update(at="board")))
+
+
+def test_character_voice_needs_a_speaking_time():
+    assert "s1 is voiced by anu but has no 'speak' time" in errs_after(lambda s: s.update(voice="anu"))
+
+
+def test_speaking_time_must_run_forward_inside_the_scene():
+    for bad in ([4, 1], [-1, 2], [1], 3):
+        assert "s1 'speak' must be [start, end] with 0 <= start < end" in errs_after(lambda s: s.update(voice="anu", speak=bad))
+
+
+def test_voice_at_must_be_a_time_inside_the_scene():
+    for bad in (-0.5, 99, "soon"):
+        assert "s1 'voice_at' must be a time from 0 to 5.0 seconds" in errs_after(lambda s: s.update(voice_at=bad))
+
+
+def test_per_language_times_must_cover_every_language():
+    assert "s1 has no 'voice_at' time for te" in errs_after(lambda s: s.update(voice_at={"en": 0.2, "hi": 0.2}))
+    assert "s1 has no 'speak' time for te" in errs_after(lambda s: s.update(voice="anu", speak={"en": [0, 1], "hi": [0, 1]}))
+    assert "s1 items has no 'from' time for te" in check_lesson(with_items(**{"from": {"en": 0, "hi": 0}}))
+    assert "s1 items has no 'clear' time for te" in check_lesson(with_items(clear={"en": 1, "hi": 1}))
+
+
+def test_unknown_layout_is_reported():
+    assert "s1 items has unknown layout ring" in check_lesson(with_items(layout="ring"))
+
+
+def test_touch_must_be_a_whole_item_at_a_time_after_the_items_appear():
+    assert "s1 items has a touch that is not [item, seconds, number]" in check_lesson(with_items(touch=[[1]]))
+    assert "s1 items has a touch that is not [item, seconds, number]" in check_lesson(with_items(touch=["one"]))
+    assert "s1 items has a touch that is not [item, seconds, number]" in check_lesson(with_items(touch=[[1.5, 1.0, 1]]))
+    assert "s1 items has a touch at 0.2 before the items appear at 0.5" in check_lesson(with_items(touch=[[1, 0.2, 1]]))
+
+
+def test_malformed_lessons_give_messages_not_python_errors():
+    cases = [lambda s: s.update(speak=3, voice="anu"), lambda s: s.update(props={"items": []}), lambda s: s.update(camera=["wide"]),
+             lambda s: s["cast"][0].pop("who"), lambda s: s["cast"][0].pop("pose"), lambda s: s.pop("seconds"),
+             lambda s: s["texts"][0].update({"from": "now"})]
+    for change in cases:
+        assert errs_after(change), change
+    l = good(); l["short"] = 3
+    assert check_lesson(l)
+
+
+def test_stamp_ignores_what_does_not_change_the_picture(tmp_path):
+    from lesson import scene_stamp
+    s = good()["scenes"][0]
+    base = scene_stamp(s, str(tmp_path), "en", 100, "eevee", 16)
+    later = json.loads(json.dumps(s)); later["voice_at"] = 0.7; later["narration"]["hi"] = "कुछ और"
+    assert scene_stamp(later, str(tmp_path), "en", 100, "eevee", 16) == base
+
+
+def test_stamp_changes_with_the_number_pictures_and_the_drawing_code(tmp_path, monkeypatch):
+    import lesson as L
+    s = with_items()["scenes"][0]
+    base = L.scene_stamp(s, str(tmp_path), "en", 100, "eevee", 16)
+    (tmp_path / "_digits").mkdir(); (tmp_path / "_digits" / "1.png").write_bytes(b"new picture")
+    with_digit = L.scene_stamp(s, str(tmp_path), "en", 100, "eevee", 16)
+    assert with_digit != base
+    code = tmp_path / "code.py"; code.write_text("a = 1")
+    monkeypatch.setattr(L, "CODE_FILES", [str(code)])
+    one = L.scene_stamp(s, str(tmp_path), "en", 100, "eevee", 16)
+    code.write_text("a = 2")
+    assert L.scene_stamp(s, str(tmp_path), "en", 100, "eevee", 16) != one
+
+
+def test_speaking_mouth_moves_even_in_an_open_mouthed_pose():
+    sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "blender"))
+    from motion import mouth_open
+    assert mouth_open(True, 1.0, None) == 1.0        # silent cheer: wide open
+    assert mouth_open(False, 1.0, None) == 0.0
+    assert mouth_open(True, 1.0, 0.3) == 0.3         # speaking: follows the talk, whatever the pose
+    assert mouth_open(False, 1.0, 0.8) == 0.8
+
+
+def test_first_number_fits_in_the_vertical_bench_shot():
+    import ast
+    src = open(os.path.join(os.path.dirname(__file__), "..", "..", "blender", "build_scene.py"), encoding="utf-8").read()
+    vals = {n.targets[0].id: ast.literal_eval(n.value) for n in ast.parse(src).body
+            if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") in ("PORTRAIT", "PORTRAIT_DRIFT")}
+    x, y, z, lens, tilt = vals["PORTRAIT"]["bench"]
+    half_width = (abs(y) - 0.3) * 18 / lens * 9 / 16
+    assert half_width - vals["PORTRAIT_DRIFT"] >= 4 * 0.27 + 0.2     # nine items and half a number badge
+
+
+def test_numbers_beyond_nine_get_a_picture():
+    sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+    from render_text import digits_needed
+    l = with_items(touch=[[1, 1.0, 10]])
+    assert "10" in digits_needed(l, "en") and "3" in digits_needed(l, "en")

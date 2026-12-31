@@ -18,6 +18,17 @@ def uncovered(text: str) -> list[str]:
     return [c for c in dict.fromkeys(text) if not c.isspace() and not any(a <= ord(c) <= b for a, b in ranges)]
 
 
+def digits_needed(lesson: dict, lang: str) -> set[str]:
+    """Every number a counted item can show: 0 to 9, and any larger one the lesson uses."""
+    need = {str(n) for n in range(10)}
+    for scene in lesson.get("scenes", []):
+        touch = ((scene.get("props") or {}).get("items") or {}).get("touch") or []
+        for entry in (touch.get(lang, []) if isinstance(touch, dict) else touch):
+            if len(entry) > 2:
+                need.add(str(entry[2]))
+    return need
+
+
 def render_texts(lesson: dict, lang: str, out_dir: str, size: int = 120) -> dict[str, str]:
     sys.path.insert(0, HERE)
     from lesson import check_lesson
@@ -37,8 +48,8 @@ def render_texts(lesson: dict, lang: str, out_dir: str, size: int = 120) -> dict
             out[key] = path
             items.append({"text": text["content"][lang], "color": text.get("color", "#ffffff"), "out": path})
     # the numbers shown above counted things
-    items.extend({"text": str(n), "color": "#b23a1e", "out": os.path.join(os.path.abspath(out_dir), "_digits", "%d.png" % n)}
-                 for n in range(10))
+    items.extend({"text": n, "color": "#b23a1e", "out": os.path.join(os.path.abspath(out_dir), "_digits", "%s.png" % n)}
+                 for n in sorted(digits_needed(lesson, lang), key=int))
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as f:
         json.dump({"size": size, "items": items}, f, ensure_ascii=False)
     try:

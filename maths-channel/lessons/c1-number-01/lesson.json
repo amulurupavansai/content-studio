@@ -199,13 +199,13 @@
    "texts": [
     {
      "id": "t1",
-     "at": "caption",
+     "at": "board",
      "from": 11.16,
      "to": 18.4,
      "content": {
       "en": "Only 5!"
      },
-     "color": "#b23a1e"
+     "color": "#ffd23f"
     }
    ],
    "props": {
@@ -614,13 +614,13 @@
    "texts": [
     {
      "id": "t1",
-     "at": "caption",
+     "at": "board",
      "from": 8.7,
      "to": 10.8,
      "content": {
       "en": "6 plates"
      },
-     "color": "#b23a1e"
+     "color": "#ffd23f"
     }
    ],
    "speak": [

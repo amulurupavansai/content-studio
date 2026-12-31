@@ -112,3 +112,11 @@ def test_late_voice_that_runs_past_the_scene_stops(tmp_path):
     open(lp, "w").write(json.dumps(lesson))
     with pytest.raises(ValueError, match=r"s1 narration is 0\.8\d* seconds and starts at 0\.4 but the scene is 1\.0"):
         assemble(lp, frames, audio, out)
+
+
+def test_per_language_voice_start_needs_the_language(tmp_path):
+    lp, frames, audio, out = make(tmp_path)
+    lesson = json.loads(open(lp).read()); lesson["scenes"][0]["voice_at"] = {"en": 0.1}
+    open(lp, "w").write(json.dumps(lesson))
+    with pytest.raises(ValueError, match="s1 voice_at is given per language, pass --lang"):
+        assemble(lp, frames, audio, out)

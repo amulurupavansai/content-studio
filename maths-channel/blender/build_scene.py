@@ -37,9 +37,11 @@ PORTRAIT = {
     "left": (-0.76, -3.4, 1.6, 34, 90),
     "right": (0.76, -3.4, 1.6, 34, 90),
     "board": (0.0, -4.4, 2.7, 34, 90),
-    "bench": (0.0, -4.7, 1.75, 34, 88),
+    "bench": (0.0, -4.9, 1.75, 34, 88),
 }
 PORTRAIT_SQUEEZE, PORTRAIT_BACK = 0.38, 1.0   # the cast stands closer in, behind the bench, in the narrow frame
+DRIFT = 0.12            # the camera's slow sideways move, in metres
+PORTRAIT_DRIFT = 0.03   # the vertical frame is narrow: nine items leave no room to drift
 BOARD = {"loc": (0.0, 2.33, 2.05), "max_w": 3.3, "max_h": 1.15}
 CAPTION = {"loc": (0.0, 2.40, 3.2), "max_w": 3.6, "max_h": 0.55}
 # the narrow frame: the board hangs higher so the cast can stand under it, behind the bench
@@ -194,7 +196,7 @@ def pose(state, scene_spec, t):
         p = member["pose"]
         if member.get("enters") and enter >= 1.0 and member.get("then"):
             p = member["then"]
-        talk = 0.0
+        talk = None
         speak = scene_spec.get("speak")
         if scene_spec.get("voice") == who and speak and float(speak[0]) <= t <= float(speak[1]):
             talk = 0.25 + 0.75 * abs(math.sin(t * 19.0)) * (0.6 + 0.4 * math.sin(t * 5.3) ** 2)
@@ -275,7 +277,8 @@ def pose(state, scene_spec, t):
     table = PORTRAIT if state.get("portrait") else CAMERAS
     cx, cy, cz, lens, tilt = table[scene_spec.get("camera", "wide")]
     cam.data.lens = lens
-    cam.location = (cx + 0.12 * math.sin(k * math.pi), cy + 0.3 * k, cz)
+    drift = PORTRAIT_DRIFT if state.get("portrait") else DRIFT
+    cam.location = (cx + drift * math.sin(k * math.pi), cy + 0.3 * k, cz)
     cam.rotation_euler = (math.radians(tilt), 0, 0)
 
 

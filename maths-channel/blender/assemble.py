@@ -49,7 +49,13 @@ def assemble(lesson_path: str, frames_dir: str, audio_dir: str, out_path: str,
         if has_words and not os.path.exists(audio) and not allow_silent:
             raise ValueError("%s has narration but there is no %s.mp3 in %s" % (sid, sid, audio_dir))
         at = scene.get("voice_at", 0)
-        at = float(at[lang] if isinstance(at, dict) else at)
+        if isinstance(at, dict):
+            if lang is None:
+                raise ValueError("%s voice_at is given per language, pass --lang" % sid)
+            if lang not in at:
+                raise ValueError("%s has no voice_at time for %s" % (sid, lang))
+            at = at[lang]
+        at = float(at)
         if os.path.exists(audio):
             length = _duration(audio)
             if at and length + at > seconds:

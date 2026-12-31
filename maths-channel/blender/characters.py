@@ -4,8 +4,13 @@ Each build_* returns a dict: {"root": object, "joints": {name: object}, "rest": 
 Characters face the camera (-Y). Units are metres; feet are at z = 0.
 """
 import math
+import os
+import sys
 
 import bpy
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from motion import mouth_open  # noqa: E402
 
 SKIN = (0.82, 0.58, 0.40)
 HAIR = (0.03, 0.025, 0.025)
@@ -260,16 +265,15 @@ POSES = {
 }
 
 
-def apply_pose(char, who, pose, blend=1.0, talk=0.0):
+def apply_pose(char, who, pose, blend=1.0, talk=None):
     """Set joint rotations to rest blended toward the named pose (blend 0..1).
-    talk (0..1) opens the mouth for speech."""
+    talk (0..1) is the mouth while speaking; None when silent."""
     rest = POSES[who]["rest"]
     target = POSES[who][pose]
     for name, ob in char["joints"].items():
         if name == "mouth":
             sx, sy, sz = char["mouth_rest"]
-            k = blend if target.get("mouth") == "open" else 0.0
-            k = max(k, talk)
+            k = mouth_open(target.get("mouth") == "open", blend, talk)
             ob.scale = (sx, sy, sz * (1 + 1.3 * k))
             continue
         a = rest.get(name, (0, 0, 0))
