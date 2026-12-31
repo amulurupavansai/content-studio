@@ -36,8 +36,9 @@ def render_texts(lesson: dict, lang: str, out_dir: str, size: int = 120) -> dict
             path = os.path.join(os.path.abspath(out_dir), scene["id"], text["id"] + ".png")
             out[key] = path
             items.append({"text": text["content"][lang], "color": text.get("color", "#ffffff"), "out": path})
-    if not items:
-        return out
+    # the numbers shown above counted things
+    items.extend({"text": str(n), "color": "#b23a1e", "out": os.path.join(os.path.abspath(out_dir), "_digits", "%d.png" % n)}
+                 for n in range(10))
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as f:
         json.dump({"size": size, "items": items}, f, ensure_ascii=False)
     try:

@@ -152,7 +152,80 @@ def build_shunya():
     return {"root": root, "joints": joints, "mouth_rest": tuple(mouth.scale)}
 
 
-BUILDERS = {"anu": build_anu, "shunya": build_shunya}
+PURPLE = (0.48, 0.31, 0.65)
+DENIM = (0.24, 0.44, 0.64)
+KRED = (0.84, 0.27, 0.25)
+KNAVY = (0.14, 0.22, 0.36)
+
+
+def _face(head, brow=0.032, glasses=False):
+    """Eyes, brows, cheeks, nose and mouth on a head of radius about 0.27. Returns the mouth."""
+    for s in (-1, 1):
+        sphere((s * 0.265, 0.0, -0.02), 0.045, SKIN, head)
+        sphere((s * 0.10, -0.225, 0.02), 0.062, WHITE, head, scale=(1, 0.45, 1.1))
+        sphere((s * 0.10, -0.25, 0.02), 0.04, (0.16, 0.08, 0.04), head, scale=(1, 0.4, 1.1))
+        sphere((s * 0.10, -0.262, 0.02), 0.022, DARK, head, scale=(1, 0.4, 1))
+        sphere((s * 0.088, -0.27, 0.036), 0.009, WHITE, head, emit=1.0)
+        sphere((s * 0.10, -0.228, 0.135), brow, HAIR, head, scale=(1.5, 0.4, 0.22)).rotation_euler = (0, s * 0.25, 0)
+        sphere((s * 0.165, -0.195, -0.07), 0.04, (0.88, 0.55, 0.42), head, scale=(1, 0.3, 0.7))
+        if glasses:
+            torus((s * 0.10, -0.275, 0.02), 0.075, 0.009, DARK, head, rot=(math.pi / 2, 0, 0))
+    if glasses:
+        cyl((0, -0.275, 0.03), 0.008, 0.05, DARK, head, rot=(0, math.pi / 2, 0))
+    sphere((0, -0.265, -0.04), 0.022, (0.74, 0.50, 0.33), head)
+    return sphere((0, -0.245, -0.115), 0.042, (0.45, 0.10, 0.10), head, scale=(1.3, 0.35, 0.32))
+
+
+def build_kabir():
+    root = empty((0, 0, 0), None, "kabir")
+    for s in (-1, 1):
+        cyl((s * 0.085, 0, 0.17), 0.055, 0.26, SKIN, root)                     # legs
+        cyl((s * 0.085, 0, 0.37), 0.085, 0.20, KNAVY, root)                    # shorts
+        sphere((s * 0.085, -0.04, 0.04), 0.08, WHITE, root, scale=(1, 1.5, 0.55))  # sneakers
+    cyl((0, 0, 0.62), 0.19, 0.36, KRED, root, r2=0.16)                         # T-shirt
+    cyl((0, 0, 0.66), 0.186, 0.05, WHITE, root, r2=0.178)                      # chest stripe
+    sphere((0, 0, 0.80), 0.15, KRED, root, scale=(1, 0.9, 0.6))
+    cyl((0, 0, 0.86), 0.05, 0.08, SKIN, root)
+    head = empty((0, 0, 1.10), root, "head")
+    sphere((0, 0, 0), 0.27, SKIN, head, scale=(1, 0.95, 0.95))
+    sphere((0, 0.05, 0.05), 0.275, HAIR, head, scale=(1.0, 0.93, 0.93))        # hair cap
+    for i in range(7):                                                         # spikes
+        a = (i - 3) * 0.33
+        spike = cyl((0.20 * math.sin(a), -0.05, 0.27 + 0.05 * math.cos(a)), 0.07, 0.17, HAIR, head, r2=0.0)
+        spike.rotation_euler = (-0.35, a * 0.9, 0)
+    mouth = _face(head, brow=0.045)
+    ls, le = _arm(root, -1, KRED, SKIN)
+    rs, re = _arm(root, 1, KRED, SKIN)
+    return {"root": root, "joints": {"head": head, "mouth": mouth, "ls": ls, "le": le, "rs": rs, "re": re},
+            "mouth_rest": tuple(mouth.scale)}
+
+
+def build_meera():
+    root = empty((0, 0, 0), None, "meera")
+    for s in (-1, 1):
+        cyl((s * 0.075, 0, 0.26), 0.055, 0.46, DENIM, root)                    # jeans
+        sphere((s * 0.075, -0.04, 0.04), 0.07, (0.85, 0.82, 0.78), root, scale=(1, 1.5, 0.5))
+    cyl((0, 0, 0.62), 0.20, 0.44, PURPLE, root, r2=0.13)                       # kurta
+    sphere((0, 0, 0.82), 0.135, PURPLE, root, scale=(1, 0.9, 0.6))
+    cyl((0, 0, 0.88), 0.045, 0.08, SKIN, root)
+    head = empty((0, 0, 1.12), root, "head")
+    head.scale = (0.9, 0.9, 0.9)
+    sphere((0, 0, 0), 0.27, SKIN, head, scale=(1, 0.95, 0.98))
+    sphere((0, 0.05, 0.04), 0.285, HAIR, head, scale=(1.02, 0.95, 0.97))       # hair
+    for s in (-1, 1):                                                          # hair falling beside the face
+        sphere((s * 0.245, 0.03, -0.10), 0.075, HAIR, head, scale=(0.6, 1, 2.0))
+        sphere((s * 0.13, -0.17, 0.215), 0.11, HAIR, head, scale=(1.2, 0.6, 0.45)).rotation_euler = (0, s * 0.5, 0)
+    sphere((0, 0.24, 0.12), 0.06, YELLOW, head)                                # hair tie
+    for i in range(6):                                                         # ponytail, swung to one side so it shows
+        sphere((0.20 + 0.035 * i, 0.20, 0.05 - 0.085 * i), 0.08 - 0.008 * i, HAIR, head)
+    mouth = _face(head, glasses=True)
+    ls, le = _arm(root, -1, PURPLE, SKIN)
+    rs, re = _arm(root, 1, PURPLE, SKIN)
+    return {"root": root, "joints": {"head": head, "mouth": mouth, "ls": ls, "le": le, "rs": rs, "re": re},
+            "mouth_rest": tuple(mouth.scale)}
+
+
+BUILDERS = {"anu": build_anu, "shunya": build_shunya, "kabir": build_kabir, "meera": build_meera}
 
 D = math.radians
 # pose -> joint -> Euler XYZ in degrees. Missing joints stay at rest.
@@ -164,6 +237,20 @@ POSES = {
         "count": {"head": (6, 0, -8), "rs": (-50, -15, 0), "re": (-100, 0, 0), "ls": (-45, 20, 0), "le": (-70, 0, 0)},
         "cheer": {"head": (-8, 0, 0), "ls": (0, 150, 0), "rs": (0, -150, 0), "mouth": "open"},
     },
+    "kabir": {
+        "rest": {"ls": (0, 8, 0), "rs": (0, -8, 0)},
+        "boast": {"head": (-14, 0, 0), "ls": (0, 45, 0), "le": (0, -110, 0), "rs": (0, -45, 0), "re": (0, 110, 0)},
+        "oops": {"head": (10, 0, 12), "rs": (0, -165, 0), "re": (0, -120, 0), "ls": (0, 12, 0), "mouth": "open"},
+        "think": {"head": (4, 0, -10), "ls": (-50, -30, 0), "le": (-95, 0, 0), "rs": (-50, 30, 0), "re": (-95, 0, 0)},
+        "count": {"head": (10, 0, -6), "rs": (-70, -10, 0), "re": (-40, 0, 0), "ls": (0, 10, 0)},
+        "cheer": {"head": (-8, 0, 0), "ls": (0, 150, 0), "rs": (0, -150, 0), "mouth": "open"},
+    },
+    "meera": {
+        "rest": {"ls": (0, 8, 0), "rs": (0, -8, 0)},
+        "explain": {"head": (0, 0, -6), "rs": (-60, -25, 0), "re": (-50, 0, 0), "ls": (0, 10, 0)},
+        "hint": {"head": (-4, 0, 8), "rs": (-30, -20, 0), "re": (-140, 0, 0), "ls": (0, 10, 0)},
+        "proud": {"head": (-6, 0, 0), "rs": (-80, -15, 0), "re": (-60, 0, 0), "ls": (0, 10, 0), "mouth": "open"},
+    },
     "shunya": {
         "rest": {"ls": (0, 25, 0), "rs": (0, -25, 0)},
         "roll": {"body": (0, -14, 0), "ls": (40, 30, 0), "rs": (40, -30, 0)},
@@ -173,14 +260,16 @@ POSES = {
 }
 
 
-def apply_pose(char, who, pose, blend=1.0):
-    """Set joint rotations to rest blended toward the named pose (blend 0..1)."""
+def apply_pose(char, who, pose, blend=1.0, talk=0.0):
+    """Set joint rotations to rest blended toward the named pose (blend 0..1).
+    talk (0..1) opens the mouth for speech."""
     rest = POSES[who]["rest"]
     target = POSES[who][pose]
     for name, ob in char["joints"].items():
         if name == "mouth":
             sx, sy, sz = char["mouth_rest"]
             k = blend if target.get("mouth") == "open" else 0.0
+            k = max(k, talk)
             ob.scale = (sx, sy, sz * (1 + 1.3 * k))
             continue
         a = rest.get(name, (0, 0, 0))

@@ -7,8 +7,9 @@ import re
 
 KNOWN_CAST = {"anu", "kabir", "meera", "shunya"}
 # What the Blender code can draw today. A test keeps these in step with blender/*.py.
-POSES = {"anu": {"rest", "wonder", "count", "cheer"}, "shunya": {"rest", "roll", "point", "cheer"}}
-CAST_PLACES = {"left", "right", "centre"}
+POSES = {"anu": {"rest", "wonder", "count", "cheer"}, "shunya": {"rest", "roll", "point", "cheer"},
+         "kabir": {"rest", "boast", "oops", "think", "count", "cheer"}, "meera": {"rest", "explain", "hint", "proud"}}
+CAST_PLACES = {"left", "right", "centre", "farleft", "farright"}
 TEXT_PLACES = {"board", "caption"}
 SETS = {"courtyard"}
 BENCH_HOLDS = 8

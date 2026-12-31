@@ -149,7 +149,12 @@ def test_lesson_without_languages_is_reported():
 
 
 def test_character_without_a_model_is_reported():
-    assert "s1 uses kabir, who has no 3D model yet" in errs_after(lambda s: s["cast"][0].update(who="kabir", pose="rest"))
+    import lesson as L
+    saved = L.POSES.pop("kabir")
+    try:
+        assert "s1 uses kabir, who has no 3D model yet" in errs_after(lambda s: s["cast"][0].update(who="kabir", pose="rest"))
+    finally:
+        L.POSES["kabir"] = saved
 
 
 def test_unknown_pose_is_reported():
@@ -220,6 +225,10 @@ def test_lists_of_models_poses_places_and_sets_match_the_blender_code():
     assert {k.value for k in names("characters.py", "BUILDERS").keys} == set(L.POSES)
     assert {k.value for k in names("build_scene.py", "SLOT_X").keys} == L.CAST_PLACES
     assert {k.value for k in names("build_scene.py", "SETS").keys} == L.SETS
+    assert {k.value for k in names("build_scene.py", "CAMERAS").keys} == L.CAMERAS
+    assert {k.value for k in names("build_scene.py", "PORTRAIT").keys} == L.CAMERAS
+    props = open(os.path.join(blender, "props.py"), encoding="utf-8").read()
+    assert all(('"%s"' % k) in props or k == "token" for k in L.ITEM_KINDS)
 
 
 def with_items(**more):

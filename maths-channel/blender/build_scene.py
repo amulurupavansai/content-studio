@@ -16,11 +16,30 @@ import bpy
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import characters as ch  # noqa: E402
+import props as pr  # noqa: E402
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
 from lesson import check_lesson, scene_for, scene_stamp  # noqa: E402
 
-SLOT_X = {"left": -2.35, "right": 2.35, "centre": 0.0}
-SIZE = {"anu": 1.25, "shunya": 1.3}
+SLOT_X = {"left": -2.0, "right": 2.0, "centre": 0.0, "farleft": -3.0, "farright": 3.0}
+SIZE = {"anu": 1.25, "shunya": 1.3, "kabir": 1.22, "meera": 1.5}
+NUMBER = {"max_w": 0.24, "max_h": 0.30}
+# name -> (x, y, z, lens, tilt in degrees; 90 looks level, less looks down)
+CAMERAS = {
+    "wide": (0.0, -7.2, 1.8, 35, 90),
+    "left": (-1.7, -4.4, 1.55, 38, 90),
+    "right": (1.7, -4.4, 1.55, 38, 90),
+    "board": (0.0, -4.8, 2.05, 42, 90),
+    "bench": (0.0, -5.4, 1.95, 36, 80),
+}
+# the same views for a 1080x1920 frame, which is much narrower
+PORTRAIT = {
+    "wide": (0.0, -6.2, 2.4, 32, 90),
+    "left": (-1.24, -3.4, 1.75, 34, 90),
+    "right": (1.24, -3.4, 1.75, 34, 90),
+    "board": (0.0, -5.2, 2.4, 34, 90),
+    "bench": (0.0, -4.4, 2.1, 34, 80),
+}
+PORTRAIT_SQUEEZE, PORTRAIT_BACK = 0.62, 1.0   # the cast stands closer in, behind the bench, in the narrow frame
 BOARD = {"loc": (0.0, 2.33, 2.05), "max_w": 3.3, "max_h": 1.15}
 CAPTION = {"loc": (0.0, 2.40, 3.2), "max_w": 3.6, "max_h": 0.55}
 BENCH_Z = 0.62
@@ -42,7 +61,7 @@ def box(loc, size, color, rough=0.8):
 
 def build_courtyard():
     box((0, 0, -0.05), (30, 30, 0.1), (0.80, 0.52, 0.36))            # ground
-    box((0, 2.6, 2.5), (30, 0.3, 5), (0.98, 0.90, 0.72))             # wall
+    box((0, 2.6, 6.0), (30, 0.3, 12), (0.98, 0.90, 0.72))            # wall
     box((0, 2.44, 0.35), (30, 0.06, 0.7), (0.86, 0.45, 0.30))        # wall skirting
     box((0, 2.44, 2.05), (3.9, 0.08, 1.75), (0.45, 0.28, 0.14))      # board frame
     box((0, 2.41, 2.05), (3.6, 0.08, 1.45), (0.07, 0.25, 0.19))      # board
@@ -116,6 +135,17 @@ def build(scene_spec, lang, text_dir):
         png = os.path.join(text_dir, scene_spec["id"], t["id"] + ".png")
         ob, full = text_plane(png, CAPTION if t["at"] == "caption" else BOARD)
         state["texts"].append((t, ob, full))
+    items = (scene_spec.get("props") or {}).get("items")
+    state["items"], state["numbers"], state["pointer"] = [], [], None
+    if items:
+        state["items"] = [pr.build_item(items["kind"], i) for i in range(items["count"])]
+        for entry in items.get("touch") or []:
+            if len(entry) > 2:
+                png = os.path.join(text_dir, "_digits", "%s.png" % entry[2])
+                ob, full = text_plane(png, {"loc": (0, 0, 0), **NUMBER})
+                state["numbers"].append((entry, ob, full))
+        if items.get("touch"):
+            state["pointer"] = pr.build_pointer()
     props = (scene_spec.get("props") or {}).get("mangoes")
     if props:
         for i in range(props["left"] + props["right"]):
@@ -137,6 +167,9 @@ def pose(state, scene_spec, t):
     arrive_t = float(props.get("at", 0)) if props else 0.0
     for member, c in state["cast"]:
         who, x = member["who"], SLOT_X[member["at"]]
+        y = 0.0
+        if state.get("portrait"):
+            x, y = x * PORTRAIT_SQUEEZE, PORTRAIT_BACK
         root = c["root"]
         enter = 1.0
         if member.get("enters"):
@@ -144,17 +177,21 @@ def pose(state, scene_spec, t):
             x = x + (1 - enter) * (7.0 if x > 0 else -7.0)
         bob = 0.03 * math.sin(t * 2.6 + (1.3 if who == "shunya" else 0))
         if who == "shunya":
-            root.location = (x, 0.0, 0.05 + bob)
+            root.location = (x, y, 0.05 + bob)
         else:
-            root.location = (x, 0.0, 0.0)
+            root.location = (x, y, 0.0)
         k = SIZE[who]
         root.scale = (k, k, k * (1 + (0.012 * math.sin(t * 2.2) if who != "shunya" else 0)))
-        root.rotation_euler = (0, 0, math.radians(18 if x < 0 else -18))
+        root.rotation_euler = (0, 0, math.radians(0 if member["at"] == "centre" else 18 if x < 0 else -18))
         blend = ease(t / 0.6) if not member.get("enters") else 1.0 - 0.0 * enter
         p = member["pose"]
         if member.get("enters") and enter >= 1.0 and member.get("then"):
             p = member["then"]
-        ch.apply_pose(c, who, p, blend)
+        talk = 0.0
+        speak = scene_spec.get("speak")
+        if scene_spec.get("voice") == who and speak and float(speak[0]) <= t <= float(speak[1]):
+            talk = 0.25 + 0.75 * abs(math.sin(t * 19.0)) * (0.6 + 0.4 * math.sin(t * 5.3) ** 2)
+        ch.apply_pose(c, who, p, blend, talk)
         if p == "cheer":
             root.location.z += 0.10 * abs(math.sin(t * 5.0)) * ease(t / 0.5)
     for spec, ob, full in state["texts"]:
@@ -186,15 +223,54 @@ def pose(state, scene_spec, t):
                 x = apart[i] + (joined[i] - apart[i]) * k
             ob.location = (x, 0.1, z)
             ob.scale = (s, 0.85 * s, 1.15 * s)
+    items = (scene_spec.get("props") or {}).get("items")
+    if items:
+        spots = pr.spots(items["count"], items.get("layout", "row"))
+        touches = sorted(items.get("touch") or [], key=lambda e: e[1])
+        start = float(items.get("from", 0))
+        for i, ob in enumerate(state["items"]):
+            x, dz = spots[i]
+            z, s = BENCH_Z + dz, ease((t - start - 0.08 * i) / 0.35)
+            for e in touches:
+                if e[0] == i + 1 and float(e[1]) <= t:
+                    dt = t - float(e[1])
+                    z += 0.14 * math.exp(-5 * dt)
+                    s *= 1.0 + 0.35 * math.exp(-6 * dt) * abs(math.cos(9 * dt))
+            ob.location = (x, 0.1 - 0.02 * i, z if t >= start else -5.0)
+            ob.scale = (s, s, s)
+        for e, ob, full in state["numbers"]:
+            later = [o for o in touches if o[0] == e[0] and float(o[1]) > float(e[1])]
+            on = float(e[1]) <= t and not (later and float(later[0][1]) <= t)
+            ob.hide_render = not on
+            x, dz = spots[e[0] - 1]
+            k = ease((t - float(e[1])) / 0.2)
+            ob.location = (x, -0.25, BENCH_Z + dz + 0.62)
+            ob.scale = (full[0] * (0.5 + 0.5 * k), full[1] * (0.5 + 0.5 * k), 1)
+        ptr = state["pointer"]
+        if ptr:
+            done = [e for e in touches if float(e[1]) - 0.25 <= t]
+            ptr.hide_render = not done
+            for child in ptr.children:
+                child.hide_render = not done
+            if done:
+                cur = done[-1]
+                prev = done[-2] if len(done) > 1 else cur
+                k = ease((t - (float(cur[1]) - 0.25)) / 0.25)
+                x0, x1 = spots[prev[0] - 1][0], spots[cur[0] - 1][0]
+                hop = 0.12 * math.sin(math.pi * k) if prev is not cur else 0.0
+                ptr.location = (x0 + (x1 - x0) * k, -0.2, BENCH_Z + spots[cur[0] - 1][1] + 0.42 + hop)
     cam = state["cam"]
     k = t / dur
-    cam.location = (0.2 * math.sin(k * math.pi), -7.2 + 0.5 * k, 1.8)
-    cam.rotation_euler = (math.radians(90.0), 0, 0)
+    table = PORTRAIT if state.get("portrait") else CAMERAS
+    cx, cy, cz, lens, tilt = table[scene_spec.get("camera", "wide")]
+    cam.data.lens = lens
+    cam.location = (cx + 0.12 * math.sin(k * math.pi), cy + 0.3 * k, cz)
+    cam.rotation_euler = (math.radians(tilt), 0, 0)
 
 
 def configure(args):
     sc = bpy.context.scene
-    sc.render.resolution_x, sc.render.resolution_y = 1920, 1080
+    sc.render.resolution_x, sc.render.resolution_y = (1080, 1920) if args.portrait else (1920, 1080)
     sc.render.resolution_percentage = args.scale
     sc.render.fps = 24
     sc.render.image_settings.file_format = "PNG"
@@ -241,6 +317,7 @@ def main():
     ap.add_argument("--engine", default="eevee", choices=["eevee", "cycles"])
     ap.add_argument("--samples", type=int, default=32)
     ap.add_argument("--scale", type=int, default=100)
+    ap.add_argument("--portrait", action="store_true", help="1080x1920, for the Short; renders only the lesson's short scenes")
     args = ap.parse_args(argv)
     # Blender resolves relative image paths against the .blend file, not the folder you ran from
     args.lesson, args.texts, args.out = (os.path.abspath(x) for x in (args.lesson, args.texts, args.out))
@@ -253,6 +330,8 @@ def main():
     for raw in lesson["scenes"]:
         if args.scene and raw["id"] != args.scene:
             continue
+        if args.portrait and raw["id"] not in (lesson.get("short") or []):
+            continue
         spec = scene_for(raw, args.lang)   # each language is timed to its own narration
         total = round(float(spec["seconds"]) * fps)
         folder = os.path.join(args.out, spec["id"])
@@ -263,7 +342,7 @@ def main():
             frames, todo = [args.still], [(args.still, os.path.join(folder, "still-%05d.png" % args.still))]
         else:
             frames = range(1, total + 1)
-            stamp = {"stamp": scene_stamp(raw, args.texts, args.lang, args.scale, args.engine, args.samples), "lang": args.lang}
+            stamp = {"stamp": scene_stamp(raw, args.texts, args.lang, args.scale, args.engine + ("-portrait" if args.portrait else ""), args.samples), "lang": args.lang}
             stamp_path = os.path.join(folder, "render.json")
             if os.path.exists(stamp_path):
                 with open(stamp_path, encoding="utf-8") as f:
@@ -282,6 +361,7 @@ def main():
         if not todo:
             continue
         state = build(spec, args.lang, args.texts)
+        state["portrait"] = args.portrait
         configure(args)
         for f, path in todo:
             pose(state, spec, (f - 1) / fps)
