@@ -40,8 +40,8 @@ def pose(t):
     elif t < 28.6:                                                       # the record hall
         smeared(1.6)
         if t < 16.0:                                                     # sneaking in
-            u = t - 13.3; kip.at(499.5, -6.5 + u * 1.5, math.pi).walk(u * 6, .35); vessa.at(500.6, -7.3 + u * 1.5, math.pi).walk(u * 6 + 1, .35)
-            lantern.location = (499.05, -6.3 + u * 1.5, 1.05); LAN.data.energy = 160
+            u = t - 13.3; kip.at(499.5, -6.5 + u * 1.5, math.pi).walk(u * 6, .35); vessa.at(500.3, -7.0 + u * 1.5, math.pi).walk(u * 6 + 1, .35)
+            lantern.location = (499.05, -6.3 + u * 1.5, 1.05); LAN.data.energy = 380
             shot((502.2, -.6 - u * .2, 1.35), (500, -5.6 + u * 1.5, 1.55), 30, 2)
         elif t < 18.5:                                                   # one wall
             kip.at(499.4, 2.1, math.pi); vessa.at(500.7, 2.3, math.pi); kip.head.rotation_euler[0] = vessa.head.rotation_euler[0] = -.35

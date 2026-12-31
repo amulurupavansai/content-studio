@@ -53,9 +53,9 @@ def pose(t):
         if t < tb:
             warden.num.location.x = .07 * j * math.sin(t * 90); warden.num.location.z = 2.30 + .05 * j * math.sin(t * 71); warden.num.scale = (1 + .2 * j,) * 3
         else:
-            u = t - tb; warden.rank(''); warden.plate.scale = (0, 0, 0); BOOM.data.energy = 900 * math.exp(-u * 7)
+            u = t - tb; warden.rank(''); warden.plate.scale = (0, 0, 0); BOOM.data.energy = 350 * math.exp(-u * 7)
             for i, o in enumerate(SHARD):
-                a = i * 2.4; o.location = (math.cos(a) * 2.6 * u, 7.6 - .6 * u * (i % 3), 3.05 + (math.sin(a) * 2.2 + 1.2) * u - 4.5 * u * u); o.rotation_euler = (u * 9 + i, u * 7, i); o.scale = (1.8,) * 3
+                a = i * 2.4; o.location = (math.cos(a) * 2.6 * u, 7.6 - .6 * u * (i % 3), 3.05 + (math.sin(a) * 2.2 + 1.2) * u - 4.5 * u * u); o.rotation_euler = (u * 9 + i, u * 7, i); o.scale = (.9,) * 3
         shot((.5, 4.6 + (t - 13.0) * .1, 2.6), (0, 8, 2.95), 50, 3); shake(t, .006 + .02 * j * (t < tb) + .05 * (tb <= t < tb + .3))
     elif t < 19.9:                                                       # every number goes dark
         k = ease(t, 16.9, 19.3); warden.at(0, 8, 0, -.5); warden.rank(''); warden.plate.scale = (0, 0, 0); warden.head.rotation_euler[0] = .5
