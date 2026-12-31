@@ -9,7 +9,7 @@ Read this first in a new session. It says what the channel makes, how one series
 - **Everything is original.** Stories borrow the *feel* of popular anime (hidden power, rival, ranking system, tournament, betrayal) but no plot, character, name or line from a real anime, and the characters are not copies of any game's avatars or look. Keep it that way.
 - **Language:** English.
 - **Owner's rules:** quality over speed (research, test, then render; no rushed low-quality videos); cost-efficient, free and open software first; the owner wants to spend very little time, so do the work and ask only when a decision is really theirs; show Part 1 of a new series and get a yes before making the rest.
-- **Open point:** the owner said they want "a few things" changed for the next story but has not said what. Ask once before starting series 2.
+- **What the owner asked to change (1 January 2027):** match the graphics of the breakout blocky-story Shorts (reference: youtube.com/shorts/lusudkbC_9U) while keeping the voice and caption style. Series 2 is built to that level; use it as the new baseline.
 
 ## First series: Rank Zero (finished, all 5 parts posted)
 
@@ -74,6 +74,33 @@ Bright saturated toy town, PBR materials with bump, instanced props, emissive nu
 - One part a day. Give the owner a title, description and caption per part.
 - Ask before spending 20 or more vidIQ credits in one call.
 
+## Second series: The Sleeping Giant (5 parts)
+
+In this valley, the bigger the promise you keep, the bigger your giant. Oren has none; it turns out the hill under the village is his. Files in `series/sleeping-giant/`:
+
+| File | What it is |
+|---|---|
+| `story.md`, `part1-script.md`, `posting.md` | 5-part plan, first script, titles and captions to paste |
+| `lib.py` | New shared library: drawn faces that change expression (`FACES`, `Toon.f('shock')`), jointed characters (`Toon`), boulder giants that can turn to stone (`Giant.petrify`), the hill with a face in its cliff, a full village, moods (`day gold sunset dusk night storm dead dawn`), haze, rim and key lights, dust and rubble (`burst`) |
+| `lib2.py` | Extra cast for Parts 2 to 5: the Collector, the Hoard, the cage, ropes, more lanterns, and `stand(d)`, which makes the hill stand up by lowering the valley |
+| `part1.py` … `part5.py` | Shots per part: `CUTS`, then `pose(t)` |
+| `mixN.json` | Word timings, music mood per stretch, sound effects, end card |
+| `post.py`, `join.py` | Finish one part; join all five into one video under 3 minutes |
+
+What made the difference to the look: faces that react, one huge thing in most shots, low cameras, a cut every 1 to 2 seconds, rim light on every character, deep blue skies, and knitted, stitched and cracked materials.
+
+Things that went wrong and the fix:
+- **Giants below the village rendered grey.** The stone effect climbs with world height, so anything standing at negative z counts as stone. `hoard` and `titan` override `petrify` for this.
+- **Lights showed up as white balls.** `light()` now sets `visible_camera = False`.
+- **The lantern post at (0, -17.6) blocks any camera south of it.** Stage talking scenes near y = -9.
+- **Looking towards -y, screen right is -x.**
+- **Anything whose scale or colour is changed in one shot stays changed** unless `reset` puts it back.
+- Test here with the `bpy` package from PyPI (same Blender version, processor only): one frame a shot at 25 % size takes about 5 minutes for a whole part with three processes.
+
+Speed on the laptop: about 7 seconds a frame at full size, 20 samples, so about 2 hours a part.
+
+Numbers behind the format: on the reference channel the biggest videos are complete 2.5 to 3 minute stories with an "In This Place, The X, The Y" title, and its one "Part 2" did far worse. So keep all five parts joined under 3 minutes and post the full story as well.
+
 ## Ideas for the next series (not agreed yet)
 
-Same recipe, new world rule in the first line. For example: a town where everyone is born with a timer, a school where your shadow shows your power, a game where the weakest tool is secretly the master key. Pick one, write the 5-part plan, make Part 1, show it, then make the rest. Reusing `lib.py` (characters, street, night street, hall) cuts the work for each new series roughly in half.
+Same recipe, new world rule in the first line. For example: a city where the quieter you speak, the harder it hits; an arena where every win costs you one memory; a town where everyone is born with a timer. Pick one, write the 5-part plan, make Part 1, show it, then make the rest. Reusing `lib.py` (characters, street, night street, hall) cuts the work for each new series roughly in half.
