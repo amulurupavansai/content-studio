@@ -1,10 +1,11 @@
 # Channel poster: design
 
 ## Status
-Instagram is on hold at the owner's request; the current tool keeps posting there. YouTube comes first, and schedules by itself, so for now:
-- posts are files in `poster/posts/` and the robot runs when one changes, with no timer and no separate branch;
-- videos wait on an unpublished (draft) release named `videos`, so the public cannot see them before they are posted.
-The timer, the `posting-queue` branch and the public link below are needed only once Instagram returns.
+**Changed by the owner on 2 January 2027:** the uploader runs on the owner's PC instead of GitHub, and a `post-video` skill drives it. Instagram is on hold.
+- `poster/post.mjs` lists the channel, previews a post and uploads it with its publish time. YouTube does the scheduling, so the PC is needed only during the upload.
+- `poster/login.mjs` is a one-time sign-in. The keys stay in the owner's home folder on the PC.
+- A post is refused if its title is already on the channel or its file was already used.
+The rules on approval and on never posting twice still hold. The GitHub parts below are the earlier plan, kept for when Instagram returns.
 
 ## Why
 Post finished videos to the owner's YouTube channel and Instagram account, and read their numbers, without a paid scheduling service. The owner does the account set-up once; after that they only say yes or no to each post.

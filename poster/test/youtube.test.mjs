@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { buildVideo, getAccessToken, getMyChannel, uploadVideo, UncertainUploadError } from "../youtube.mjs";
+import { buildVideo, getAccessToken, getMyChannel, listMyVideos, uploadVideo, UncertainUploadError } from "../youtube.mjs";
 
 const keys = { clientId: "id", clientSecret: "hush", refreshToken: "refresh" };
 function fake(...replies) {
@@ -23,7 +23,7 @@ test("signs in with trimmed keys", async () => {
 });
 test("names a missing secret and calls nobody", async () => {
   const f = fake();
-  await assert.rejects(getAccessToken({ ...keys, refreshToken: "" }, f), /YT_REFRESH_TOKEN/);
+  await assert.rejects(getAccessToken({ ...keys, refreshToken: "" }, f), /refreshToken/);
   assert.equal(f.calls.length, 0);
 });
 test("a sign-in error shows the reason and no key", async () => {
@@ -63,4 +63,13 @@ test("a lost connection or server error is uncertain and not retried", async () 
     await assert.rejects(uploadVideo("t", Buffer.from("x"), {}, f), UncertainUploadError);
     assert.equal(f.calls.length, 2);
   }
+});
+test("lists every page of the channel, private videos too", async () => {
+  const item = (id) => ({ contentDetails: { videoId: id } });
+  const v = (id, privacyStatus, publishAt) => json({ items: [{ id, snippet: { title: id }, status: { privacyStatus, publishAt }, statistics: { viewCount: "7" } }] });
+  const f = fake(json({ items: [{ contentDetails: { relatedPlaylists: { uploads: "UU1" } } }] }),
+    json({ items: [item("a")], nextPageToken: "p2" }), v("a", "public"), json({ items: [item("b")] }), v("b", "private", "2027-01-05T00:00:00Z"));
+  const r = await listMyVideos("t", f);
+  assert.deepEqual(r.map((x) => [x.id, x.privacy, x.views]), [["a", "public", 7], ["b", "private", 7]]);
+  assert.match(f.calls[3].url, /pageToken=p2/);
 });

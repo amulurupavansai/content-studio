@@ -12,7 +12,7 @@ export function decide(post) {
 }
 
 /**
- * deps: getVideo(name) -> bytes, save(post) -> stored for good, upload(bytes, video) -> {id, url, privacy}
+ * deps: findDuplicate(post, bytes) -> reason or nothing, getVideo(name) -> bytes, save(post) -> stored for good, upload(bytes, video) -> {id, url, privacy}
  * "started" is stored before the upload, so a crash can never lead to a second upload.
  */
 export async function runPost(post, deps, now = Date.now()) {
@@ -25,6 +25,8 @@ export async function runPost(post, deps, now = Date.now()) {
     if (!post.publishAt) throw new Error("publishAt is missing");
     video = buildVideo(post, now);
     bytes = await deps.getVideo(post.video);
+    const duplicate = await deps.findDuplicate(post, bytes);
+    if (duplicate) throw new Error(duplicate);
   } catch (e) {
     return { post, outcome: `not uploaded: ${e.message}`, error: true };
   }

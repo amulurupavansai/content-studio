@@ -17,8 +17,8 @@ async function readError(res) {
 }
 
 export async function getAccessToken({ clientId, clientSecret, refreshToken }, fetchFn = fetch) {
-  for (const [name, value] of Object.entries({ YT_CLIENT_ID: clientId, YT_CLIENT_SECRET: clientSecret, YT_REFRESH_TOKEN: refreshToken })) {
-    if (!value?.trim()) throw new Error(`Missing secret ${name}`);
+  for (const [name, value] of Object.entries({ clientId, clientSecret, refreshToken })) {
+    if (!value?.trim()) throw new Error(`Missing key ${name}; run login.mjs`);
   }
   const res = await fetchFn(TOKEN_URL, {
     method: "POST",
@@ -39,6 +39,30 @@ export async function getMyChannel(token, fetchFn = fetch) {
   const channel = (await res.json()).items?.[0];
   if (!channel) throw new Error("This Google sign-in has no YouTube channel");
   return { id: channel.id, title: channel.snippet.title };
+}
+
+/** Every video on the channel, newest first, including private and scheduled ones. */
+export async function listMyVideos(token, fetchFn = fetch) {
+  const get = async (path) => {
+    const res = await fetchFn(`${API}/${path}`, { headers: { Authorization: `Bearer ${token}` } });
+    if (!res.ok) throw new Error(`Could not list the channel (${res.status}): ${await readError(res)}`);
+    return res.json();
+  };
+  const uploads = (await get("channels?part=contentDetails&mine=true")).items?.[0]?.contentDetails.relatedPlaylists.uploads;
+  if (!uploads) throw new Error("Could not find the channel's uploads");
+  const videos = [];
+  let page = "";
+  do {
+    const list = await get(`playlistItems?part=contentDetails&maxResults=50&playlistId=${uploads}${page && `&pageToken=${page}`}`);
+    const ids = list.items.map((i) => i.contentDetails.videoId).join(",");
+    if (ids) {
+      for (const v of (await get(`videos?part=snippet,status,statistics&id=${ids}`)).items) {
+        videos.push({ id: v.id, title: v.snippet.title, privacy: v.status.privacyStatus, publishAt: v.status.publishAt, views: Number(v.statistics?.viewCount ?? 0) });
+      }
+    }
+    page = list.nextPageToken ?? "";
+  } while (page);
+  return videos;
 }
 
 export function buildVideo({ title, description = "", publishAt, privacy = "private", ai = true }, now = Date.now()) {

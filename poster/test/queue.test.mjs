@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { getReleaseVideo } from "../github.mjs";
+import { duplicateReason } from "../post.mjs";
 import { decide, runPost } from "../queue.mjs";
 import { UncertainUploadError } from "../youtube.mjs";
 
@@ -8,7 +8,7 @@ const now = Date.parse("2027-01-01T00:00:00Z");
 const good = { video: "a.mp4", title: "A", publishAt: "2027-01-03T12:00:00Z", approved: true };
 function deps(over = {}) {
   const log = [];
-  return { log, getVideo: async () => Buffer.from("film"),
+  return { log, getVideo: async () => Buffer.from("film"), findDuplicate: async () => undefined,
     save: async (p) => log.push(p.youtube.state),
     upload: async () => { log.push("UPLOAD"); return { id: "x", url: "u", privacy: "private" }; }, ...over };
 }
@@ -55,11 +55,14 @@ test("a dry run uploads and stores nothing", async () => {
   assert.match((await runPost({ ...good, dryRun: true }, d, now)).outcome, /dry run passed/);
   assert.deepEqual(d.log, []);
 });
-test("finds a video on the draft release and notices a cut-off file", async () => {
-  const releases = (size) => [{ draft: false, name: "videos", assets: [] }, { draft: true, name: "videos", assets: [{ name: "a.mp4", size, url: "https://asset" }] }];
-  const f = (size) => async (url) => (url === "https://asset" ? new Response("film") : new Response(JSON.stringify(releases(size))));
-  const opt = { repo: "o/r", token: "t" };
-  assert.equal((await getReleaseVideo("a.mp4", opt, f(4))).toString(), "film");
-  await assert.rejects(getReleaseVideo("a.mp4", opt, f(9)), /incomplete/);
-  await assert.rejects(getReleaseVideo("b.mp4", opt, f(4)), /No video named/);
+test("a duplicate is refused before anything is stored", async () => {
+  const d = deps({ findDuplicate: async () => "already there" });
+  assert.match((await runPost(good, d, now)).outcome, /already there/);
+  assert.deepEqual(d.log, []);
+});
+test("spots the same title on the channel and the same file in another post", () => {
+  const channel = [{ id: "v1", title: "The  Quiet One (part 1)", privacy: "private" }];
+  assert.match(duplicateReason({ title: "the quiet one (Part 1)" }, "h1", channel, []), /v1/);
+  assert.match(duplicateReason({ title: "New" }, "h1", channel, [{ name: "b.json", sha256: "h1" }]), /b\.json/);
+  assert.equal(duplicateReason({ title: "New" }, "h2", channel, [{ name: "b.json", sha256: "h1" }]), undefined);
 });
