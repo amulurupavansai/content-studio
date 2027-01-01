@@ -1,0 +1,200 @@
+{
+ "id": "p0-test",
+ "languages": [
+  "en",
+  "hi",
+  "te"
+ ],
+ "fps": 24,
+ "scenes": [
+  {
+   "id": "s1",
+   "seconds": 6.5,
+   "set": "courtyard",
+   "cast": [
+    {
+     "who": "anu",
+     "pose": "wonder",
+     "at": "left"
+    },
+    {
+     "who": "shunya",
+     "pose": "roll",
+     "at": "right",
+     "enters": 3.3,
+     "then": "point"
+    }
+   ],
+   "narration": {
+    "en": "Anu has three mangoes. Her friend Shunya rolls in with two more.",
+    "hi": "अनु के पास तीन आम हैं। उसका दोस्त शून्य दो और आम लेकर आता है।",
+    "te": "అను దగ్గర మూడు మామిడి పండ్లు ఉన్నాయి. తన స్నేహితుడు శూన్య ఇంకో రెండు పండ్లు తెచ్చాడు."
+   },
+   "texts": [
+    {
+     "id": "t1",
+     "at": "board",
+     "from": {
+      "en": 3.8,
+      "hi": 4.2,
+      "te": 4.6
+     },
+     "to": 6.5,
+     "content": {
+      "en": "3 + 2",
+      "hi": "3 + 2",
+      "te": "3 + 2"
+     }
+    },
+    {
+     "id": "t2",
+     "at": "caption",
+     "from": 0.4,
+     "to": 6.5,
+     "color": "#b23a1e",
+     "content": {
+      "en": "Anu's mangoes",
+      "hi": "अनु के आम",
+      "te": "అను మామిడి పండ్లు"
+     }
+    }
+   ],
+   "props": {
+    "mangoes": {
+     "left": 3,
+     "right": 2,
+     "action": "arrive",
+     "at": {
+      "en": 3.6,
+      "hi": 3.9,
+      "te": 4.3
+     }
+    }
+   }
+  },
+  {
+   "id": "s2",
+   "seconds": 9.5,
+   "set": "courtyard",
+   "cast": [
+    {
+     "who": "anu",
+     "pose": "count",
+     "at": "left"
+    },
+    {
+     "who": "shunya",
+     "pose": "point",
+     "at": "right"
+    }
+   ],
+   "narration": {
+    "en": "How many mangoes are there now? Let us count them together. One, two, three, four, five!",
+    "hi": "अब कुल कितने आम हुए? चलो साथ में गिनें। एक, दो, तीन, चार, पाँच!",
+    "te": "ఇప్పుడు మొత్తం ఎన్ని పండ్లు? కలిసి లెక్కపెడదాం. ఒకటి, రెండు, మూడు, నాలుగు, ఐదు!"
+   },
+   "texts": [
+    {
+     "id": "t1",
+     "at": "board",
+     "from": 0.0,
+     "to": 9.5,
+     "content": {
+      "en": "3 + 2 = ?",
+      "hi": "3 + 2 = ?",
+      "te": "3 + 2 = ?"
+     }
+    }
+   ],
+   "props": {
+    "mangoes": {
+     "left": 3,
+     "right": 2,
+     "action": "count",
+     "beats": {
+      "en": [
+       4.4,
+       5.28,
+       6.16,
+       7.12,
+       7.92
+      ],
+      "hi": [
+       3.76,
+       4.64,
+       5.44,
+       6.24,
+       7.0
+      ],
+      "te": [
+       3.33,
+       4.04,
+       4.75,
+       5.44,
+       6.16
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "s3",
+   "seconds": 7.0,
+   "set": "courtyard",
+   "cast": [
+    {
+     "who": "anu",
+     "pose": "cheer",
+     "at": "left"
+    },
+    {
+     "who": "shunya",
+     "pose": "cheer",
+     "at": "right"
+    }
+   ],
+   "narration": {
+    "en": "Three and two make five. Putting things together is called addition.",
+    "hi": "तीन और दो मिलकर पाँच होते हैं। चीज़ों को मिलाने को addition कहते हैं।",
+    "te": "మూడు, రెండు కలిపితే ఐదు. వస్తువులను కలపడాన్ని addition అంటారు."
+   },
+   "texts": [
+    {
+     "id": "t1",
+     "at": "board",
+     "from": 0.0,
+     "to": 7.0,
+     "content": {
+      "en": "3 + 2 = 5",
+      "hi": "3 + 2 = 5",
+      "te": "3 + 2 = 5"
+     }
+    },
+    {
+     "id": "t2",
+     "at": "caption",
+     "from": {
+      "en": 4.9,
+      "hi": 4.7,
+      "te": 4.15
+     },
+     "to": 7.0,
+     "color": "#b23a1e",
+     "content": {
+      "en": "Addition",
+      "hi": "Addition",
+      "te": "Addition"
+     }
+    }
+   ],
+   "props": {
+    "mangoes": {
+     "left": 3,
+     "right": 2,
+     "action": "join",
+     "at": 0.3
+    }
+   }
+  }
+ ]
+}
