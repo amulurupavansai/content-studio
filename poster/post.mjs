@@ -9,7 +9,8 @@ import { CHANNEL_ID, readKeys } from "./keys.mjs";
 import { runPost } from "./queue.mjs";
 import { getAccessToken, getMyChannel, listMyVideos, uploadVideo } from "./youtube.mjs";
 
-const plain = (title) => title.toLowerCase().replace(/\s+/g, " ").trim();
+// Hashtags, emoji and punctuation are often changed by hand, so they do not count.
+const plain = (title) => title.toLowerCase().replace(/#[\p{L}\p{N}_]+/gu, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 
 export function duplicateReason(post, sha256, channelVideos, otherPosts) {
   const same = channelVideos.find((v) => plain(v.title) === plain(post.title));

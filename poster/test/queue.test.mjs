@@ -66,3 +66,8 @@ test("spots the same title on the channel and the same file in another post", ()
   assert.match(duplicateReason({ title: "New" }, "h1", channel, [{ name: "b.json", sha256: "h1" }]), /b\.json/);
   assert.equal(duplicateReason({ title: "New" }, "h2", channel, [{ name: "b.json", sha256: "h1" }]), undefined);
 });
+test("hashtags and emoji added by hand do not hide a duplicate, another part is not one", () => {
+  const channel = [{ id: "v2", title: "My Giant Is A Hat \u{1F3D4}\uFE0F (Part 2)#viral #gaint", privacy: "public" }];
+  assert.match(duplicateReason({ title: "My Giant Is A Hat (Part 2)" }, "h", channel, []), /v2/);
+  assert.equal(duplicateReason({ title: "My Giant Is A Hat (Part 3)" }, "h", channel, []), undefined);
+});
