@@ -1,5 +1,11 @@
 # Channel poster: design
 
+## Status
+Instagram is on hold at the owner's request; the current tool keeps posting there. YouTube comes first, and schedules by itself, so for now:
+- posts are files in `poster/posts/` and the robot runs when one changes, with no timer and no separate branch;
+- videos wait on an unpublished (draft) release named `videos`, so the public cannot see them before they are posted.
+The timer, the `posting-queue` branch and the public link below are needed only once Instagram returns.
+
 ## Why
 Post finished videos to the owner's YouTube channel and Instagram account, and read their numbers, without a paid scheduling service. The owner does the account set-up once; after that they only say yes or no to each post.
 
