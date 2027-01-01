@@ -95,6 +95,9 @@ Things that went wrong and the fix:
 - **The lantern post at (0, -17.6) blocks any camera south of it.** Stage talking scenes near y = -9.
 - **Looking towards -y, screen right is -x.**
 - **Anything whose scale or colour is changed in one shot stays changed** unless `reset` puts it back.
+- **Fast time-lapses flash.** Run `flash.py` on every finished video, the joined one included: more than six swings in a second is over the three-flashes limit for photosensitive viewers. Speeding a video up counts too.
+- **Motion blur blended the first frame after every cut** until the shutter was set to start at the frame.
+- **Renders started from a session die when the Claude app on the laptop closes, restarts or reconnects.** Restarting the same script carries on from the last finished frame.
 - Test here with the `bpy` package from PyPI (same Blender version, processor only): one frame a shot at 25 % size takes about 5 minutes for a whole part with three processes.
 
 Speed on the laptop: about 7 seconds a frame at full size, 20 samples, so about 2 hours a part.
