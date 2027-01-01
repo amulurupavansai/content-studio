@@ -33,11 +33,11 @@ A dashboard, other platforms, other people's accounts, replying to comments.
 
 ## Keys
 Kept only in GitHub Actions secrets: `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN`, `IG_ACCESS_TOKEN`.
-- The Google app uses **Personal** mode: no Google review and no 7-day key expiry. The choice cannot be changed later for that project.
+- The Google app is **External** and **In production**, unverified, used only by the owner. Left in Testing, its key would expire every 7 days.
 - The Instagram key lasts 60 days and can be refreshed. First version: the robot opens a reminder issue before it expires.
 
 ## To prove by testing
-- Personal mode accepts the YouTube upload permission and this channel (Google's pages do not say).
+- Done 2027-01-02 IST: the key opens the right channel and a private test video uploaded.
 - Instagram accepts a GitHub release link, which redirects.
 - Which Reel numbers Instagram gives this kind of app.
 
