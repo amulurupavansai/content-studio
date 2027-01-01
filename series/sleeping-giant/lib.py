@@ -18,7 +18,7 @@ sc.cycles.caustics_reflective = False; sc.cycles.caustics_refractive = False
 sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = 1080, 1920, PCT
 sc.view_settings.view_transform = 'Standard'
 sc.render.image_settings.file_format = 'JPEG'; sc.render.image_settings.quality = 95
-sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = .4
+sc.render.use_motion_blur = True; sc.render.motion_blur_shutter = .4; sc.render.motion_blur_position = 'START'   # never reach back across a cut
 sc.render.fps = FPS
 try:
     pr = bpy.context.preferences.addons['cycles'].preferences
