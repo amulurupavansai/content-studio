@@ -77,3 +77,13 @@ python -m pytest maths-channel/tools/tests -q
 - The Short: render with `--portrait` (only the `short` scenes, 1080x1920, into its own frames folder) and join with `assemble.py --short`.
 - `voice_at` on a scene: seconds into the scene at which its voice file starts (default 0). The voice must still end inside the scene.
 - A touch may be `[item, seconds, number, "stay"]`: the number changes but the finger does not tap again. `clear` (seconds) on `items` wipes the numbers shown so far, for a recount.
+
+## Free voices and timing from the voice
+
+- `channel/voices.json` lists the free voices (Microsoft Edge read-aloud voices) for each language and each speaker.
+- `python tools/voice.py <lesson.json> <lang> <audio dir>` records every scene's line and writes, beside each
+  `.mp3`, a `.words.json` with the time each word is spoken. It needs the `edge-tts` package and a direct internet
+  connection, so it runs on the laptop, not in the cloud session. Lines already recorded and unchanged are skipped.
+- `python tools/retime.py <lesson.json> <lang> <audio dir> --anchors <anchors.json>` then sets that language's
+  scene lengths, counting touches and text times from those word times, and adds the language to the lesson.
+  `anchors.json` names the spoken word that brings each text on.

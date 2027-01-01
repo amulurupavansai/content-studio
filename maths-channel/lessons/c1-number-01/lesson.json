@@ -32,7 +32,9 @@
     }
    ],
    "narration": {
-    "en": "Quick question. If someone asks you for seven things, can you bring just seven? Not six. Not eight. Let us find out with Anu and Kabir."
+    "en": "Quick question. If someone asks you for seven things, can you bring just seven? Not six. Not eight. Let us find out with Anu and Kabir.",
+    "hi": "एक सवाल। अगर कोई आपसे seven चीज़ें माँगे, तो क्या आप ठीक seven ला सकते हैं? Six नहीं। Eight नहीं। चलो, अनु और कबीर के साथ देखते हैं।",
+    "te": "ఒక చిన్న ప్రశ్న. ఎవరైనా మిమ్మల్ని seven వస్తువులు అడిగితే, సరిగ్గా seven తీసుకురాగలరా? Six కాదు. Eight కాదు. అను, కబీర్‌తో కలిసి చూద్దాం."
    },
    "texts": [
     {
@@ -41,7 +43,9 @@
      "from": 4.7,
      "to": 12.0,
      "content": {
-      "en": "Just 7?"
+      "en": "Just 7?",
+      "hi": "सिर्फ़ 7?",
+      "te": "సరిగ్గా 7?"
      }
     }
    ],
@@ -61,7 +65,9 @@
     }
    ],
    "narration": {
-    "en": "It is Sunday, and guests are coming for lunch at Anu's house. Amma calls out: Anu, please bring seven banana leaves. Just seven. One leaf for each guest. But Kabir jumps up first."
+    "en": "It is Sunday, and guests are coming for lunch at Anu's house. Amma calls out: Anu, please bring seven banana leaves. Just seven. One leaf for each guest. But Kabir jumps up first.",
+    "hi": "आज Sunday है, और अनु के घर मेहमान खाने पर आ रहे हैं। अम्मा आवाज़ लगाती हैं: अनु, ज़रा seven केले के पत्ते ले आओ। सिर्फ़ seven। हर मेहमान के लिए एक पत्ता। लेकिन कबीर पहले उछल पड़ता है।",
+    "te": "ఈరోజు Sunday. అను ఇంటికి భోజనానికి అతిథులు వస్తున్నారు. అమ్మ పిలిచింది: అనూ, seven అరటి ఆకులు తీసుకురా. సరిగ్గా seven. ఒక్కో అతిథికి ఒక్కో ఆకు. కానీ కబీర్ ముందుగా లేచాడు."
    },
    "texts": [
     {
@@ -70,7 +76,9 @@
      "from": 7.6,
      "to": 15.8,
      "content": {
-      "en": "7 banana leaves"
+      "en": "7 banana leaves",
+      "hi": "7 केले के पत्ते",
+      "te": "7 అరటి ఆకులు"
      },
      "color": "#b23a1e"
     }
@@ -96,7 +104,9 @@
     }
    ],
    "narration": {
-    "en": "Seven? Easy! I count the fastest in the whole street. Watch me!"
+    "en": "Seven? Easy! I count the fastest in the whole street. Watch me!",
+    "hi": "Seven? बहुत आसान! पूरी गली में सबसे तेज़ counting मैं करता हूँ। देखो!",
+    "te": "Seven ఆ? చాలా ఈజీ! మా వీధిలో అందరికంటే fast గా count చేసేది నేనే. చూడండి!"
    },
    "texts": [],
    "speak": [
@@ -124,7 +134,9 @@
     }
    ],
    "narration": {
-    "en": "One two three four five six seven! Done!"
+    "en": "One two three four five six seven! Done!",
+    "hi": "One two three four five six seven! हो गया!",
+    "te": "One two three four five six seven! అయిపోయింది!"
    },
    "texts": [],
    "speak": [
@@ -194,7 +206,9 @@
     }
    ],
    "narration": {
-    "en": "Kabir picks up the leaves he touched and runs to Amma. Amma counts them slowly. One, two, three, four, five. Only five leaves! Not every guest will get a leaf. Meera didi has a question."
+    "en": "Kabir picks up the leaves he touched and runs to Amma. Amma counts them slowly. One, two, three, four, five. Only five leaves! Not every guest will get a leaf. Meera didi has a question.",
+    "hi": "कबीर ने जिन पत्तों को छुआ, उन्हें उठाकर अम्मा के पास भागता है। अम्मा धीरे-धीरे गिनती हैं। One, two, three, four, five. सिर्फ़ five पत्ते! सब मेहमानों को पत्ता नहीं मिलेगा। मीरा दीदी एक सवाल पूछती हैं।",
+    "te": "కబీర్ తను తాకిన ఆకులు తీసుకుని అమ్మ దగ్గరికి పరిగెత్తాడు. అమ్మ నెమ్మదిగా లెక్కపెట్టింది. One, two, three, four, five. Five ఆకులే! అందరు అతిథులకూ ఆకు దొరకదు. మీరా అక్క ఒక ప్రశ్న అడిగింది."
    },
    "texts": [
     {
@@ -203,7 +217,9 @@
      "from": 11.16,
      "to": 18.4,
      "content": {
-      "en": "Only 5!"
+      "en": "Only 5!",
+      "hi": "सिर्फ़ 5!",
+      "te": "5 మాత్రమే!"
      },
      "color": "#ffd23f"
     }
@@ -264,7 +280,9 @@
     }
    ],
    "narration": {
-    "en": "Kabir, your mouth said seven. But did your finger touch seven leaves? What was your mouth doing? And what was your finger doing?"
+    "en": "Kabir, your mouth said seven. But did your finger touch seven leaves? What was your mouth doing? And what was your finger doing?",
+    "hi": "कबीर, तुम्हारे मुँह ने seven बोला। लेकिन क्या तुम्हारी उँगली ने seven पत्तों को छुआ? तुम्हारा मुँह क्या कर रहा था? और तुम्हारी उँगली क्या कर रही थी?",
+    "te": "కబీర్, నీ నోరు seven అంది. కానీ నీ వేలు seven ఆకులను తాకిందా? నీ నోరు ఏం చేస్తోంది? నీ వేలు ఏం చేస్తోంది?"
    },
    "texts": [],
    "speak": [
@@ -292,7 +310,9 @@
     }
    ],
    "narration": {
-    "en": "My mouth was running. And my finger was only walking!"
+    "en": "My mouth was running. And my finger was only walking!",
+    "hi": "मेरा मुँह दौड़ रहा था। और मेरी उँगली बस चल रही थी!",
+    "te": "నా నోరు పరిగెత్తింది. నా వేలు మాత్రం నడిచింది!"
    },
    "texts": [],
    "speak": [
@@ -315,7 +335,9 @@
     }
    ],
    "narration": {
-    "en": "Kabir puts the leaves back. Let us watch it again, slowly. His finger touches a leaf, and he says one. Good. His finger goes to the next leaf. But his mouth says two, three! Two numbers for one leaf. That is the mistake. Shunya the robot knows a trick."
+    "en": "Kabir puts the leaves back. Let us watch it again, slowly. His finger touches a leaf, and he says one. Good. His finger goes to the next leaf. But his mouth says two, three! Two numbers for one leaf. That is the mistake. Shunya the robot knows a trick.",
+    "hi": "कबीर पत्ते वापस रख देता है। चलो, फिर से देखते हैं, धीरे-धीरे। उसकी उँगली एक पत्ते को छूती है, और वह बोलता है one. बहुत अच्छा। उँगली अगले पत्ते पर जाती है। लेकिन मुँह बोलता है two, three! एक पत्ते के लिए two numbers. यही गलती है। शून्य रोबोट को एक तरकीब आती है।",
+    "te": "కబీర్ ఆకులను తిరిగి పెట్టాడు. మళ్ళీ చూద్దాం, నెమ్మదిగా. అతని వేలు ఒక ఆకును తాకింది, అతను one అన్నాడు. బాగుంది. వేలు తర్వాతి ఆకు మీదికి వెళ్ళింది. కానీ నోరు two, three అంది! ఒక ఆకుకు two numbers. అదే తప్పు. శూన్య రోబోకు ఒక చిట్కా తెలుసు."
    },
    "texts": [],
    "props": {
@@ -360,7 +382,9 @@
     }
    ],
    "narration": {
-    "en": "Beep! Here is the trick. Touch one leaf, say one number. Touch the next leaf, say the next number. One touch, one number."
+    "en": "Beep! Here is the trick. Touch one leaf, say one number. Touch the next leaf, say the next number. One touch, one number.",
+    "hi": "बीप! यह रही तरकीब। एक पत्ते को छुओ, एक number बोलो। अगले पत्ते को छुओ, अगला number बोलो। One touch, one number.",
+    "te": "బీప్! ఇదిగో చిట్కా. ఒక ఆకును తాకు, ఒక number చెప్పు. తర్వాతి ఆకును తాకు, తర్వాతి number చెప్పు. One touch, one number."
    },
    "texts": [
     {
@@ -369,7 +393,9 @@
      "from": 8.2,
      "to": 10.7,
      "content": {
-      "en": "One touch,\none number"
+      "en": "One touch,\none number",
+      "hi": "One touch,\none number",
+      "te": "One touch,\none number"
      }
     }
    ],
@@ -398,7 +424,9 @@
     }
    ],
    "narration": {
-    "en": "Let me try. One. Two. Three. Four. Five. Six. Seven. Amma wants seven, so I stop at seven!"
+    "en": "Let me try. One. Two. Three. Four. Five. Six. Seven. Amma wants seven, so I stop at seven!",
+    "hi": "मैं करके देखती हूँ। One. Two. Three. Four. Five. Six. Seven. अम्मा को seven चाहिए, तो मैं seven पर रुक जाती हूँ!",
+    "te": "నేను చేసి చూస్తాను. One. Two. Three. Four. Five. Six. Seven. అమ్మకు seven కావాలి, అందుకే seven దగ్గర ఆగుతాను!"
    },
    "texts": [],
    "speak": [
@@ -471,7 +499,9 @@
     }
    ],
    "narration": {
-    "en": "The last number you say tells you how many you counted. The last number Anu said was seven. So she has seven leaves. Now every guest gets a leaf."
+    "en": "The last number you say tells you how many you counted. The last number Anu said was seven. So she has seven leaves. Now every guest gets a leaf.",
+    "hi": "जो number आप सबसे आख़िर में बोलते हैं, वही बताता है कि आपने कितने गिने। अनु ने आख़िर में seven बोला। तो उसके पास seven पत्ते हैं। अब हर मेहमान को पत्ता मिलेगा।",
+    "te": "మీరు చివరగా చెప్పిన number, మీరు ఎన్ని లెక్కపెట్టారో చెబుతుంది. అను చివరగా seven అంది. అంటే తన దగ్గర seven ఆకులు ఉన్నాయి. ఇప్పుడు ప్రతి అతిథికీ ఆకు దొరుకుతుంది."
    },
    "texts": [
     {
@@ -480,7 +510,9 @@
      "from": 0.5,
      "to": 13.1,
      "content": {
-      "en": "The last number\ntells how many"
+      "en": "The last number\ntells how many",
+      "hi": "Last number बताता है:\nकितने हैं",
+      "te": "Last number చెబుతుంది:\nఎన్ని ఉన్నాయో"
      }
     },
     {
@@ -489,7 +521,9 @@
      "from": 8.5,
      "to": 13.1,
      "content": {
-      "en": "7 leaves"
+      "en": "7 leaves",
+      "hi": "7 पत्ते",
+      "te": "7 ఆకులు"
      },
      "color": "#b23a1e"
     }
@@ -510,7 +544,9 @@
     }
    ],
    "narration": {
-    "en": "There is one more mistake to watch for. One, two, three. Three? But look! One leaf was never touched. Let us count again. One, two, three, four. Four leaves! If you skip one, your number is too small."
+    "en": "There is one more mistake to watch for. One, two, three. Three? But look! One leaf was never touched. Let us count again. One, two, three, four. Four leaves! If you skip one, your number is too small.",
+    "hi": "एक और गलती से बचना है। One, two, three. Three? लेकिन देखो! एक पत्ता तो छुआ ही नहीं गया। चलो, फिर से गिनते हैं। One, two, three, four. Four पत्ते! अगर एक भी छूट जाए, तो आपका number छोटा रह जाता है।",
+    "te": "ఇంకో తప్పు కూడా జరగవచ్చు. One, two, three. Three ఆ? కానీ చూడండి! ఒక ఆకును అసలు తాకనే లేదు. మళ్ళీ లెక్కపెడదాం. One, two, three, four. Four ఆకులు! ఒక్కటి వదిలేసినా, మీ number చిన్నదైపోతుంది."
    },
    "texts": [],
    "props": {
@@ -575,7 +611,9 @@
     }
    ],
    "narration": {
-    "en": "Now Amma needs steel plates. How many are there? We do not know, so we count every plate. Start at one end. Touch each plate only once. Stop when no plate is left."
+    "en": "Now Amma needs steel plates. How many are there? We do not know, so we count every plate. Start at one end. Touch each plate only once. Stop when no plate is left.",
+    "hi": "अब अम्मा को steel की थालियाँ चाहिए। कितनी हैं? हमें नहीं पता, इसलिए हम हर थाली गिनेंगे। एक सिरे से शुरू करो। हर थाली को सिर्फ़ एक बार छुओ। जब कोई थाली न बचे, तब रुक जाओ।",
+    "te": "ఇప్పుడు అమ్మకు steel పళ్ళేలు కావాలి. ఎన్ని ఉన్నాయి? మనకు తెలియదు, అందుకే ప్రతి పళ్ళెం లెక్కపెడదాం. ఒక చివర నుంచి మొదలుపెట్టు. ప్రతి పళ్ళేన్ని ఒక్కసారే తాకు. పళ్ళేలు అయిపోగానే ఆగు."
    },
    "texts": [
     {
@@ -584,7 +622,9 @@
      "from": 8.4,
      "to": 15.7,
      "content": {
-      "en": "Start at one end\nTouch each one once\nStop when none is left"
+      "en": "Start at one end\nTouch each one once\nStop when none is left",
+      "hi": "एक सिरे से शुरू करो\nहर एक को एक बार छुओ\nकोई न बचे तो रुको",
+      "te": "ఒక చివర నుంచి మొదలుపెట్టు\nప్రతిదాన్ని ఒక్కసారే తాకు\nఅయిపోగానే ఆగు"
      }
     }
    ],
@@ -609,7 +649,9 @@
     }
    ],
    "narration": {
-    "en": "This time, slowly. One. Two. Three. Four. Five. Six. Six plates!"
+    "en": "This time, slowly. One. Two. Three. Four. Five. Six. Six plates!",
+    "hi": "इस बार, धीरे-धीरे। One. Two. Three. Four. Five. Six. Six थालियाँ!",
+    "te": "ఈసారి, నెమ్మదిగా. One. Two. Three. Four. Five. Six. Six పళ్ళేలు!"
    },
    "texts": [
     {
@@ -618,7 +660,9 @@
      "from": 8.7,
      "to": 10.8,
      "content": {
-      "en": "6 plates"
+      "en": "6 plates",
+      "hi": "6 थालियाँ",
+      "te": "6 పళ్ళేలు"
      },
      "color": "#ffd23f"
     }
@@ -688,7 +732,9 @@
     }
    ],
    "narration": {
-    "en": "And how do you know it is six?"
+    "en": "And how do you know it is six?",
+    "hi": "और तुम्हें कैसे पता कि six हैं?",
+    "te": "Six అని నీకెలా తెలుసు?"
    },
    "texts": [],
    "speak": [
@@ -716,7 +762,9 @@
     }
    ],
    "narration": {
-    "en": "Because six was the last number I said. And I touched every plate only once! Oh! So that is why."
+    "en": "Because six was the last number I said. And I touched every plate only once! Oh! So that is why.",
+    "hi": "क्योंकि मैंने आख़िर में six बोला था। और मैंने हर थाली को सिर्फ़ एक बार छुआ! अरे! तो इसलिए।",
+    "te": "ఎందుకంటే నేను చివరగా చెప్పిన number six. ఇంకా ప్రతి పళ్ళేన్ని ఒక్కసారే తాకాను! ఓహ్! అందుకేనా."
    },
    "texts": [],
    "speak": [
@@ -744,7 +792,9 @@
     }
    ],
    "narration": {
-    "en": "Let us remember. First: one touch, one number. Then: do not skip any, and do not count any twice. And last: the last number tells how many."
+    "en": "Let us remember. First: one touch, one number. Then: do not skip any, and do not count any twice. And last: the last number tells how many.",
+    "hi": "चलो याद कर लें। पहला: one touch, one number. फिर: कोई छोड़ना नहीं, और कोई दोबारा गिनना नहीं। और आख़िर में: last number बताता है कि कितने हैं।",
+    "te": "గుర్తుపెట్టుకుందాం. మొదట: one touch, one number. తర్వాత: ఏదీ వదలకూడదు, ఏదీ మళ్ళీ లెక్కపెట్టకూడదు. చివరగా: last number ఎన్ని ఉన్నాయో చెబుతుంది."
    },
    "texts": [
     {
@@ -753,7 +803,9 @@
      "from": 2.4,
      "to": 14.5,
      "content": {
-      "en": "One touch, one number\nSkip none, repeat none\nLast number: how many"
+      "en": "One touch, one number\nSkip none, repeat none\nLast number: how many",
+      "hi": "One touch, one number\nकोई छूटे नहीं, कोई दोबारा नहीं\nLast number: कितने हैं",
+      "te": "One touch, one number\nఏదీ వదలకు, ఏదీ మళ్ళీ వద్దు\nLast number: ఎన్ని ఉన్నాయో"
      }
     }
    ],
@@ -773,7 +825,9 @@
     }
    ],
    "narration": {
-    "en": "Your turn! Ask someone at home to put a few spoons on the table. Touch and say. How many are there? Beep beep! See you in the next Ganit Katha."
+    "en": "Your turn! Ask someone at home to put a few spoons on the table. Touch and say. How many are there? Beep beep! See you in the next Ganit Katha.",
+    "hi": "अब आपकी बारी! घर में किसी से कहो कि मेज़ पर कुछ चम्मच रख दें। छुओ और बोलो। कितने हैं? बीप बीप! मिलते हैं अगली गणित कथा में।",
+    "te": "ఇప్పుడు మీ వంతు! ఇంట్లో ఎవరినైనా టేబుల్ మీద కొన్ని spoons పెట్టమని అడగండి. తాకండి, చెప్పండి. ఎన్ని ఉన్నాయి? బీప్ బీప్! తర్వాతి గణిత కథలో కలుద్దాం."
    },
    "texts": [
     {
@@ -782,7 +836,9 @@
      "from": 3.2,
      "to": 12.2,
      "content": {
-      "en": "Count the spoons!"
+      "en": "Count the spoons!",
+      "hi": "चम्मच गिनो!",
+      "te": "Spoons లెక్కపెట్టండి!"
      },
      "color": "#b23a1e"
     }
@@ -807,7 +863,9 @@
     }
    ],
    "narration": {
-    "en": "Kabir said seven. But he brought only five leaves! What went wrong?"
+    "en": "Kabir said seven. But he brought only five leaves! What went wrong?",
+    "hi": "कबीर ने seven बोला। लेकिन वह सिर्फ़ five पत्ते लाया! गड़बड़ कहाँ हुई?",
+    "te": "కబీర్ seven అన్నాడు. కానీ five ఆకులే తెచ్చాడు! ఎక్కడ తప్పు జరిగింది?"
    },
    "texts": [
     {
@@ -816,7 +874,9 @@
      "from": 2.7,
      "to": 6.5,
      "content": {
-      "en": "7?  Only 5!"
+      "en": "7?  Only 5!",
+      "hi": "7?  सिर्फ़ 5!",
+      "te": "7?  5 మాత్రమే!"
      }
     }
    ],
@@ -842,7 +902,9 @@
     }
    ],
    "narration": {
-    "en": "Watch the full lesson on Ganit Katha."
+    "en": "Watch the full lesson on Ganit Katha.",
+    "hi": "पूरा lesson गणित कथा पर देखो।",
+    "te": "పూర్తి lesson గణిత కథలో చూడండి."
    },
    "texts": [
     {
@@ -851,7 +913,9 @@
      "from": 0.6,
      "to": 4.8,
      "content": {
-      "en": "Watch the full lesson"
+      "en": "Watch the full lesson",
+      "hi": "पूरा lesson देखो",
+      "te": "పూర్తి lesson చూడండి"
      }
     }
    ],

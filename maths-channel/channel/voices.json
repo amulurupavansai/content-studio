@@ -1,0 +1,15 @@
+{
+ "note": "Free voices (Microsoft Edge read-aloud voices, through the edge-tts tool). Each language has one woman's and one man's voice; the characters are the same voices with the pitch and speed changed.",
+ "base": {
+  "en": {"female": "en-IN-NeerjaExpressiveNeural", "male": "en-IN-PrabhatNeural"},
+  "hi": {"female": "hi-IN-SwaraNeural", "male": "hi-IN-MadhurNeural"},
+  "te": {"female": "te-IN-ShrutiNeural", "male": "te-IN-MohanNeural"}
+ },
+ "speakers": {
+  "narrator": {"base": "female", "pitch": "+0Hz", "rate": "+0%"},
+  "anu": {"base": "female", "pitch": "+50Hz", "rate": "+5%"},
+  "meera": {"base": "female", "pitch": "-20Hz", "rate": "-5%"},
+  "kabir": {"base": "male", "pitch": "+60Hz", "rate": "+10%"},
+  "shunya": {"base": "male", "pitch": "+85Hz", "rate": "-5%"}
+ }
+}
