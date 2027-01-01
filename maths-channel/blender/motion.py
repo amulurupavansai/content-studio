@@ -10,3 +10,15 @@ def mouth_open(pose_open: bool, blend: float, talk: float | None) -> float:
     if talk is not None:
         return talk
     return blend if pose_open else 0.0
+
+
+def item_start(start: float, index: int, arrive) -> float:
+    """When the item at `index` (0-based) comes onto the bench.
+
+    Items pop in one after another from `start`; one listed in `arrive` ([[item, seconds]],
+    items counted from 1) waits for its own time instead.
+    """
+    for item, t in arrive or []:
+        if item == index + 1:
+            return float(t)
+    return float(start) + 0.08 * index

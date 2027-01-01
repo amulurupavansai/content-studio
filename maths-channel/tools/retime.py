@@ -31,6 +31,16 @@ def _per_lang(old, lang: str, new, langs: list[str]):
     return out
 
 
+def _base(old, lang: str, langs: list[str]):
+    """The value to start from: another language's if there is one, else this language's own."""
+    if not isinstance(old, dict):
+        return old
+    for l in langs:
+        if l != lang and l in old:
+            return old[l]
+    return old[lang]
+
+
 def _find(words: list, target: str, start: int) -> int:
     for i in range(start, len(words)):
         if _norm(words[i][0]) == target:
@@ -59,7 +69,7 @@ def retime(lesson: dict, lang: str, words_by_scene: dict, anchors: dict) -> dict
         items = (scene.get("props") or {}).get("items")
         if items and items.get("touch"):
             old = items["touch"]
-            base = old[next(l for l in langs if l != lang and l in old)] if isinstance(old, dict) else old
+            base = _base(old, lang, langs)
             new, at = [], 0
             for n, entry in enumerate(base, 1):
                 if len(entry) < 3:
@@ -72,13 +82,30 @@ def retime(lesson: dict, lang: str, words_by_scene: dict, anchors: dict) -> dict
             items["touch"] = _per_lang(old, lang, new, langs)
             if items.get("clear") is not None:
                 old_clear = items["clear"]
-                base_clear = old_clear[next(l for l in langs if l != lang and l in old_clear)] if isinstance(old_clear, dict) else old_clear
+                base_clear = _base(old_clear, lang, langs)
                 k = next((i for i, e in enumerate(base) if e[1] > base_clear), len(base))
                 if 0 < k < len(base):
                     clear = round(max(new[k][1] - 1.5, new[k - 1][1] + 0.8), 2)
                 else:
                     clear = round(min(seconds, base_clear), 2)
                 items["clear"] = _per_lang(old_clear, lang, clear, langs)
+        if items and items.get("arrive"):
+            old_arrive = items["arrive"]
+            new_arrive = []
+            for item, _ in _base(old_arrive, lang, langs):
+                key = f"{sid}/arrive/{item}"
+                anchor = anchors.get(key)
+                if isinstance(anchor, dict):
+                    anchor = anchor.get(lang)
+                if not anchor:
+                    raise ValueError(f"{key}: no anchor word is given, so the arrival cannot be timed from the voice")
+                i = -1
+                for _n in range(int(anchor[1])):
+                    i = _find(words, anchor[0].lower(), i + 1)
+                    if i < 0:
+                        raise ValueError(f"{key}: the {lang} recording does not say '{anchor[0]}' {anchor[1]} time(s)")
+                new_arrive.append([item, round(lead + words[i][1], 2)])
+            items["arrive"] = _per_lang(old_arrive, lang, new_arrive, langs)
         for text in scene.get("texts", []):
             key = f"{sid}/{text['id']}"
             anchor = anchors.get(key)
@@ -93,16 +120,15 @@ def retime(lesson: dict, lang: str, words_by_scene: dict, anchors: dict) -> dict
                         raise ValueError(f"{key}: the {lang} recording does not say '{anchor[0]}' {nth} time(s)")
                 start = round(lead + words[i][1], 2)
             else:       # no anchor: keep the time this text already has, inside the new length
-                start = text["from"]
-                start = start[next(l for l in langs if l != lang and l in start)] if isinstance(start, dict) else start
+                start = _base(text["from"], lang, langs)
                 start = min(float(start), max(0.0, seconds - 1.0))
             text["from"] = _per_lang(text["from"], lang, start, langs)
             text["to"] = _per_lang(text["to"], lang, seconds, langs)
         for member in scene.get("cast", []):
             if member.get("enters") is not None:
                 e = member["enters"]
-                base_e = e[next(l for l in langs if l != lang and l in e)] if isinstance(e, dict) else e
-                base_len = old_seconds[next(l for l in langs if l != lang and l in old_seconds)] if isinstance(old_seconds, dict) else old_seconds
+                base_e = _base(e, lang, langs)
+                base_len = _base(old_seconds, lang, langs)
                 member["enters"] = _per_lang(e, lang, round(float(base_e) / float(base_len) * seconds, 2), langs)
     return out
 

@@ -17,6 +17,7 @@ import bpy
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import characters as ch  # noqa: E402
 import props as pr  # noqa: E402
+from motion import item_start  # noqa: E402
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
 from lesson import check_lesson, scene_for, scene_stamp  # noqa: E402
 
@@ -240,13 +241,14 @@ def pose(state, scene_spec, t):
         clear = float(items["clear"]) if items.get("clear") is not None else None
         for i, ob in enumerate(state["items"]):
             x, dz = spots[i]
-            z, s = BENCH_Z + dz, ease((t - start - 0.08 * i) / 0.35)
+            born = item_start(start, i, items.get("arrive"))
+            z, s = BENCH_Z + dz, ease((t - born) / 0.35)
             for e in touches:
                 if e[0] == i + 1 and float(e[1]) <= t and len(e) < 4:   # a "stay" touch does not tap again
                     dt = t - float(e[1])
                     z += 0.14 * math.exp(-5 * dt)
                     s *= 1.0 + 0.35 * math.exp(-6 * dt) * abs(math.cos(9 * dt))
-            ob.location = (x, 0.1 - 0.02 * i, z if t >= start else -5.0)
+            ob.location = (x, 0.1 - 0.02 * i, z if t >= start and s > 0 else -5.0)   # not yet on the bench: out of sight
             ob.scale = (s, s, s)
         for e, ob, full, badge in state["numbers"]:
             later = [o for o in touches if o[0] == e[0] and float(o[1]) > float(e[1])]

@@ -87,3 +87,5 @@ python -m pytest maths-channel/tools/tests -q
 - `python tools/retime.py <lesson.json> <lang> <audio dir> --anchors <anchors.json>` then sets that language's
   scene lengths, counting touches and text times from those word times, and adds the language to the lesson.
   `anchors.json` names the spoken word that brings each text on.
+- An item can join a row during a scene: `"arrive": [[7, 4.0]]` in `props.items` brings item 7 on at 4.0 seconds
+  (the others stay where they are). For timing from the voice, give its word in `anchors.json` as `"s03/arrive/7": ["more", 1]`.

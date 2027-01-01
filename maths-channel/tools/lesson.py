@@ -122,7 +122,7 @@ def scene_for(scene: dict, lang: str) -> dict:
     if "speak" in out:
         out["speak"] = _pick(out["speak"], lang)
     for prop in (out.get("props") or {}).values():
-        for f in ("at", "beats", "from", "touch", "clear"):
+        for f in ("at", "beats", "from", "touch", "clear", "arrive"):
             if f in prop:
                 prop[f] = _pick(prop[f], lang)
     return out
@@ -157,8 +157,23 @@ def _check_items(sid: str, it: dict, langs: list[str], seconds: float, narration
     touch = it.get("touch") or []
     if isinstance(touch, dict):
         errs.extend(f"{sid} items has no 'touch' time for {lang}" for lang in langs if lang not in touch)
+    arrive = it.get("arrive") or []
+    if isinstance(arrive, dict):
+        errs.extend(f"{sid} items has no 'arrive' time for {lang}" for lang in langs if lang not in arrive)
     for lang in langs:
         said = numbers_said(narration.get(lang) or "", lang)
+        born = {}
+        arrivals = arrive.get(lang, []) if isinstance(arrive, dict) else arrive
+        for entry in (arrivals if isinstance(arrivals, list) else [arrivals]):
+            if not (isinstance(entry, list) and len(entry) == 2 and isinstance(entry[0], int) and not isinstance(entry[0], bool)
+                    and _is_num(entry[1]) and entry[1] >= 0):
+                errs.append(f"{sid} items has an arrival that is not [item, seconds]")
+                continue
+            if not 1 <= entry[0] <= count:
+                errs.append(f"{sid} items has item {entry[0]} arriving but there are only {count}")
+            if entry[1] > seconds:
+                errs.append(f"{sid} items has an arrival at {float(entry[1])} but the scene is {seconds} seconds")
+            born[entry[0]] = float(entry[1])
         start = it.get("from", 0)
         start = start.get(lang) if isinstance(start, dict) else start
         start = float(start) if _is_num(start) else 0.0
@@ -177,6 +192,8 @@ def _check_items(sid: str, it: dict, langs: list[str], seconds: float, narration
                 errs.append(f"{sid} items has a touch at {t} but the scene is {seconds} seconds")
             if t < start:
                 errs.append(f"{sid} items has a touch at {t} before the items appear at {start}")
+            if item in born and t < born[item]:
+                errs.append(f"{sid} items touches item {item} at {t} before it arrives at {born[item]}")
             if len(entry) > 3 and entry[3] != "stay":
                 errs.append(f"{sid} items has a touch marked {entry[3]}, only 'stay' is known")
             if len(entry) > 2 and str(entry[2]) not in said:
