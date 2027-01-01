@@ -7,6 +7,7 @@ Map row: `c1-number-02`, Joyful Mathematics Class 1, chapter 3 "Mango Treat (Num
 - Recall of lesson 1: s02 (one touch, one number; the last number tells how many).
 - Parts: hook s01 to s03, try and fail s04 to s08, the idea s09 to s12, worked example s13 to s16, recap s17, challenge s18. Scenes s19 and s20 are in the Short only.
 - The Short plays: s19, s04, s09, s10, s20.
+- Length: 473 spoken words in s01 to s18. At lesson 1's pace (433 words in 218 seconds) that is about 238 seconds, close to 4 minutes. The Short has 83 spoken words, about 45 seconds with its pauses.
 - Status: draft. Not yet checked by a separate reviewer.
 
 ## Needs from the tools
@@ -17,7 +18,7 @@ Everything else is drawable today. If the need is not met, s03, s12 and s13 can 
 
 ## Script
 
-**s01, narrator:** Quick question. Six plates are on the table. One more plate comes. How many plates now? Do you have to count them all again? Let us find out with Anu and Kabir.
+**s01, narrator:** Quick question. Six plates are on the table. One more plate comes. How many now? Must you count them all again? Let us find out with Anu and Kabir.
 
 _With: anu, kabir. On screen: "6 and one more?"._
 
@@ -25,7 +26,7 @@ _With: anu, kabir. On screen: "6 and one more?"._
 
 _With: anu. On the bench: 6 plates. Touches, as item then number shown: 1→1, 2→2, 3→3, 4→4, 5→5, 6→6. On screen: "6 plates"._
 
-**s03, narrator:** Ding dong! Chacha is at the door. Nobody knew he was coming! So Amma puts one more plate next to the six plates. Anu, how many plates now? But Kabir is quicker.
+**s03, narrator:** Ding dong! Chacha is here, and nobody knew he was coming. So Amma puts one more plate next to the six plates. How many plates now? Kabir is quick.
 
 _With: anu, kabir. On the bench: 6 plates; when the narrator says "one more plate", a seventh plate joins the end of the row (needs 1). The badge 6 stays over plate 6 from the word "six". No other number is shown._
 
@@ -45,7 +46,7 @@ _With: meera, kabir._
 
 _With: meera, kabir._
 
-**s08, narrator:** Let us watch it again, slowly. Kabir starts again from one. One, two, three. Good. But he is in a hurry. Look! His finger jumps over a plate, and he says four. That plate was never counted. Counting again takes long, and it can go wrong. Shunya the robot knows a quicker way.
+**s08, narrator:** Let us watch it again, slowly. Kabir starts again from one. One, two, three. Good. But he is in a hurry. His finger jumps over a plate, and he says four. Counting again takes long, and it can go wrong. Shunya the robot knows a quicker way.
 
 _With: kabir. On the bench: 7 plates. Touches, as item then number shown: 1→1, 2→2, 3→3, 5→4. Plate 4 is never touched._
 
@@ -57,11 +58,11 @@ _With: shunya. On screen: "One more: / the next number"._
 
 _With: anu, shunya. On the bench: 7 plates. Touches, as item then number shown: 6→6, 7→7. On screen: "7 plates"._
 
-**s11, narrator:** Is Anu right? Let us check by counting every plate, slowly. One, two, three, four, five, six, seven. Seven! The quick way and the slow way give the same number.
+**s11, narrator:** Is Anu right? Let us count every plate, slowly. One, two, three, four, five, six, seven. Seven! The quick way and the slow way agree.
 
 _With: anu, kabir. On the bench: 7 plates. Touches, as item then number shown: 1→1, 2→2, 3→3, 4→4, 5→5, 6→6, 7→7._
 
-**s12, narrator:** It works for every number. Shunya puts one token on the bench. One. One more than one is two. One more than two is three. One more than three is four. Each time, it is just the next number.
+**s12, narrator:** It works every time. Shunya puts one token down. One. One more than one is two. One more than two is three. One more than three is four. Always the next number.
 
 _With: shunya. On the bench: 1 token at the start; a second, a third and a fourth token join one at a time (needs 1). Touches, as item then number shown, each when that token is the newest: 1→1, 2→2, 3→3, 4→4._
 
@@ -85,7 +86,7 @@ _With: meera, kabir._
 
 _With: anu, shunya. On screen: "Do not start again / Keep your number / One more: next number"._
 
-**s18, shunya:** Your turn! Put five spoons on the table and count them. Now ask someone to add one more spoon. How many now? Do not count again! Beep beep! See you in the next Ganit Katha.
+**s18, shunya:** Your turn! Count five spoons on the table. Ask someone to add one more spoon. How many now? Do not count again! Beep beep! See you in the next Ganit Katha.
 
 _With: shunya. On screen: "5 spoons and one more?"._
 

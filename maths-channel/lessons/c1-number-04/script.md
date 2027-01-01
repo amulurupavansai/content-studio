@@ -7,6 +7,7 @@ Map row: `c1-number-04`, Joyful Mathematics Class 1, chapter 3 "Mango Treat (Num
 - Recall of lesson 1: s02 (we can count up to nine), and the counting in s14.
 - Parts: hook s01 to s02, try and fail s03 to s07, the idea s08 to s12, worked example s13 to s16, recap s17, challenge s18. Scenes s19 and s20 are in the Short only.
 - The Short plays: s19, s07, s08, s10, s20.
+- Length: 481 spoken words in s01 to s18. At lesson 1's pace (433 words in 218 seconds) that is about 242 seconds, close to 4 minutes. The Short has 107 spoken words, about 57 seconds with its pauses.
 - Status: draft. Not yet checked by a separate reviewer.
 
 ## Needs from the tools
@@ -20,11 +21,11 @@ Drawable today: s01, s02, s08, s11, s13, s17 to s20, the counting in s14, and th
 
 ## Script
 
-**s01, narrator:** Quick question. Look at these two numbers. One is six. One is nine. They look so alike! Which is which? Let us find out with Anu and Kabir.
+**s01, narrator:** Quick question. One of these is six. One is nine. They look so alike! Which is which? Let us find out with Anu and Kabir.
 
 _With: anu, kabir. On screen: "6 or 9?"._
 
-**s02, narrator:** A letter is coming from Nani! Anu lives in house number six. But the number on her door has fallen off, and the postman needs it. We can count up to nine. Today we learn to write the numbers down. Kabir grabs a card and a crayon.
+**s02, narrator:** A letter is coming from Nani! Anu lives in house number six. But the number has fallen off her door. We can count up to nine. Today we write the numbers down. Kabir grabs a card and a crayon.
 
 _With: anu, kabir. On screen: "House number 6"._
 
@@ -32,7 +33,7 @@ _With: anu, kabir. On screen: "House number 6"._
 
 _With: kabir, anu. Kabir writes on a card. We see only the back of the card (needs 4). No number is shown._
 
-**s04, narrator:** The postman comes. He looks at the door and reads: nine! So he takes Nani's letter to house number nine. No letter for Anu. But Kabir wanted to write six! Meera didi has a question.
+**s04, narrator:** The postman comes. He looks at the door and reads: nine! He takes Nani's letter to house number nine. But Kabir wanted to write six! Meera didi has a question.
 
 _With: anu, kabir. Kabir's card, seen from the front: "9" (needs 4). On screen: "6?"._
 
@@ -44,7 +45,7 @@ _With: meera, kabir. Kabir's card: "9"._
 
 _With: meera, kabir. Kabir's card: "9". Beside it, on screen: "6"._
 
-**s07, narrator:** Here is why they get mixed up. This is six. Turn it upside down. Now it is nine! Turn it again. Six. It is the same shape, turned over. So how do we tell them apart? Shunya the robot knows a trick.
+**s07, narrator:** Here is why they get mixed up. This is six. Turn it upside down. Now it is nine! Turn it again. Six. Same shape, turned over. How do we tell them apart? Shunya the robot knows a trick.
 
 _With: shunya. One card with "6". It turns half a turn and reads "9", then turns back and reads "6" (needs 2)._
 
@@ -60,15 +61,15 @@ _With: shunya. A large "6" is drawn stroke by stroke, then a large "9" beside it
 
 _With: anu, shunya. Anu's card: a "6" drawn stroke by stroke (needs 1, 4)._
 
-**s11, narrator:** The postman comes back. He reads the door: six! Nani's letter is here at last. Every number has its own shape. Read them with me. One, two, three, four, five, six, seven, eight, nine.
+**s11, narrator:** The postman comes back and reads the door: six! Nani's letter is here. Every number has its own shape. Read them with me. One, two, three, four, five, six, seven, eight, nine.
 
 _With: anu, kabir. On screen: "1 2 3 / 4 5 6 / 7 8 9"._
 
-**s12, narrator:** One more thing to watch for. Look at this three and this seven. They face the wrong way! Here they are the right way. Three. Seven. If you are not sure, look at a number card and make the same shape.
+**s12, narrator:** One more thing. Look at this three and this seven. They face the wrong way! Here they are the right way. Three. Seven. Not sure? Look at a number card and copy the shape.
 
 _With: kabir. A back-to-front 3 and a back-to-front 7, marked as wrong, then "3" and "7" the right way (needs 3)._
 
-**s13, narrator:** Now Amma packs laddoos for Nani. The box needs a number too, so Nani knows how many are inside. Kabir counts them first.
+**s13, narrator:** Now Amma packs laddoos for Nani. The box needs a number too. Kabir counts them first.
 
 _With: kabir, meera. On the bench: 9 tokens in a row, as the laddoos. No number is shown._
 
@@ -80,15 +81,15 @@ _With: kabir. On the bench: 9 tokens. Touches, as item then number shown: 1→1,
 
 _With: meera, kabir. Kabir's card: "9"._
 
-**s16, kabir:** Because the round part is up! If it was down, it would be six. Oh! So I only have to look at the round part.
+**s16, kabir:** Because the round part is up, so it is nine! If it was down, it would be six. Oh! So I only have to look at the round part.
 
 _With: meera, kabir. Kabir's card: "9"._
 
 **s17, narrator:** Let us remember. First: every number has its own shape. Then: six has the round part down, and nine has it up. And last: look at the shape before you read, and before you write.
 
-_With: anu, shunya. On screen: "Each number: its own shape / 6 down, 9 up / Look, then write"._
+_With: anu, shunya. On screen: "Each number, one shape / 6 down, 9 up / Look, then write"._
 
-**s18, shunya:** Your turn! Make number cards, from one to nine. Ask someone to mix them up. Then find the six and the nine. Which is which? Beep beep! See you in the next Ganit Katha.
+**s18, shunya:** Your turn! Make number cards, from one to nine. Ask someone to mix them up. Now find the six and the nine. Beep beep! See you in the next Ganit Katha.
 
 _With: shunya. On screen: "Make cards 1 to 9"._
 

@@ -7,6 +7,7 @@ Map row: `c1-number-03`, Joyful Mathematics Class 1, chapter 3 "Mango Treat (Num
 - Recall of lesson 1: s02 (one touch, one number), and the counting check in s11.
 - Parts: hook s01 to s02, try and fail s03 to s07, the idea s08 to s11, worked example s12 to s16, recap s17, challenge s18. Scenes s19 and s20 are in the Short only.
 - The Short plays: s19, s08, s09, s10, s20.
+- Length: 486 spoken words in s01 to s18. At lesson 1's pace (433 words in 218 seconds) that is about 245 seconds, close to 4 minutes. The Short has 110 spoken words, about 58 seconds with its pauses.
 - Status: draft. Not yet checked by a separate reviewer.
 
 ## Needs from the tools
@@ -24,75 +25,75 @@ Nothing in the script is a stand-in for these. No scene pretends two groups are 
 
 ## Script
 
-**s01, narrator:** Quick question. Here is a long line of caps. And here is a short line of plates. Which has more? Are you sure? Let us find out with Anu and Kabir.
+**s01, narrator:** Quick question. Here is a long line of caps. And a short line of plates. Which has more? Let us find out with Anu and Kabir.
 
 _With: anu, kabir. Two rows (needs 1, 2): 7 plates close together, a short line; above them 7 paper caps spread out, a long line. No number is shown. On screen: "Which has more?"._
 
-**s02, narrator:** It is Anu's birthday! Amma has put one plate on the table for each child. Kabir has put out the paper caps. Are there enough caps for all the children? Last time we counted, with one touch, one number. Today we find out with no counting at all.
+**s02, narrator:** It is Anu's birthday! Amma has put out one plate for each child. Kabir has put out the paper caps. Are there enough caps? Last time we counted, one touch, one number. Today we will not count at all.
 
 _With: anu, kabir. Two rows as in s01: 7 plates close together, 7 caps spread out. No number is shown._
 
-**s03, kabir:** That is easy! Look. The cap line is so long. The plate line is so short. So the caps are more! We have extra. I will give one cap to Shunya.
+**s03, kabir:** Easy! Look. The cap line is so long. The plate line is so short. So the caps are more! One is extra. I will give it to Shunya.
 
 _With: kabir, shunya. Two rows: 7 plates close together, 7 caps spread out. Kabir takes the cap at the end of the row away (needs 4). Now 6 caps, still spread out, and still a longer line than the 7 plates._
 
-**s04, narrator:** The children sit down. Each child takes one cap. But wait! One plate has no cap. One child has no cap, and she is about to cry. So the caps were not more. Meera didi has a question.
+**s04, narrator:** The children sit down. Each child takes one cap. But wait! One plate has no cap. One child is about to cry. So the caps were not more. Meera didi has a question.
 
 _With: kabir. The 6 caps move one at a time onto plates 1 to 6 (needs 3). Plate 7 has no cap and is marked. On screen: "No cap!"._
 
-**s05, meera:** Kabir, you put the caps far apart, in a long line. When you did that, did you add any new cap? Then did the caps become more?
+**s05, meera:** Kabir, you put the caps far apart. When you did that, did you add any new cap? Then did the caps become more?
 
 _With: meera, kabir._
 
-**s06, kabir:** No. I did not add any cap. I only moved them apart. Oh! The line got longer, but the caps stayed the same.
+**s06, kabir:** No. I only moved them apart. Oh! The line got longer, but the caps stayed the same.
 
 _With: meera, kabir._
 
-**s07, narrator:** Kabir brings Shunya's cap back. Now watch the caps. Here they are, close together. A short line. Now we move them apart. A long line. Did a new cap come? No. Did a cap go away? No. Long line or short line, the caps are the same. Shunya the robot knows what to do.
+**s07, narrator:** Kabir brings the cap back. Now watch the caps. Close together: a short line. Far apart: a long line. Did a new cap come? No. Long or short, the caps are the same. Shunya the robot knows what to do.
 
 _With: kabir. Two rows: 7 plates close together, no caps on them now. The cap that was taken comes back, so there are 7 caps (needs 4). The 7 caps stand close together, then move apart, then stay apart (needs 2). No number is shown._
 
-**s08, shunya:** Beep! Do not look at how long the line is. Match them one to one. One cap for one plate. Then see what is left over.
+**s08, shunya:** Beep! Do not look at how long the line is. Match one to one. One cap for one plate. Then see what is left over.
 
 _With: shunya. On screen: "Match / one to one"._
 
-**s09, anu:** Let me try. One cap for one plate. One cap for one plate. I go on like this, plate after plate. And look! The last cap goes on the last plate.
+**s09, anu:** Let me try. One cap for one plate. One cap for one plate. On and on, plate after plate. Look! The last cap goes on the last plate.
 
 _With: anu, shunya. Two rows: 7 plates close together, 7 caps spread out. The caps move one at a time onto plates 1 to 7, in order (needs 3). No number is shown._
 
-**s10, narrator:** Look. Every plate has a cap. No cap is left over. No plate is left over. So the caps and the plates are the same. There are enough caps for all the children. And nobody counted!
+**s10, narrator:** Every plate has a cap. No cap is left over. No plate is left over. So the caps and the plates are the same. There are enough caps. And nobody counted!
 
 _With: anu, kabir. 7 plates, each with a cap on it. On screen: "Nothing left over: / the same"._
 
-**s11, narrator:** Shall we check by counting? Plates first. One, two, three, four, five, six, seven. Now caps. One, two, three, four, five, six, seven. Seven and seven. The same! Matching was right.
+**s11, narrator:** Shall we check by counting? Plates: one, two, three, four, five, six, seven. Caps: one, two, three, four, five, six, seven. Seven and seven. The same!
 
 _With: anu. 7 plates, each with a cap. Touches on the plates, as item then number shown: 1→1, 2→2, 3→3, 4→4, 5→5, 6→6, 7→7. The badges clear. Touches on the caps: 1→1, 2→2, 3→3, 4→4, 5→5, 6→6, 7→7 (needs 6). On screen: "7 and 7"._
 
-**s12, narrator:** The children put on their caps. Now Amma brings laddoos, one for each plate. The laddoos sit close together, in a short line. The plates are now far apart, in a long line. Kabir, which has more? Laddoos or plates?
+**s12, narrator:** Now Amma brings laddoos. They sit close together, in a short line. The plates are far apart now. Kabir, which has more? Laddoos or plates?
 
 _With: kabir, meera. Two rows: 7 plates spread out, a long line, with no caps now; 8 laddoos close together, a short line. No number is shown. On screen: "Which has more?"._
 
-**s13, kabir:** The laddoo line is short. But I will not look at the line! I will match. One laddoo for one plate, again and again, till every plate has a laddoo.
+**s13, kabir:** The laddoo line is short. But I will not look at the line! I will match. One laddoo for one plate, till every plate has one.
 
 _With: kabir. Two rows: 7 plates spread out, 8 laddoos close together. The laddoos move one at a time onto plates 1 to 7 (needs 3). 1 laddoo stays behind._
 
-**s14, meera:** Good. Now look carefully. Is anything left over?
+**s14, meera:** Good. Now, is anything left over?
 
 _With: meera, kabir._
 
-**s15, kabir:** Yes! Every plate has a laddoo. And one laddoo is left over. So the laddoos are more than the plates. Oh! The short line had more. So that is why we match.
+**s15, kabir:** Yes! One laddoo is left over. So the laddoos are more than the plates. Oh! The short line had more. So that is why we match.
 
 _With: kabir, meera. 7 plates, each with a laddoo. 1 laddoo left over, marked._
 
-**s16, narrator:** The laddoos are left over, so the laddoos are more, and the plates are less. Remember the caps? One plate was left with no cap. That time the plates were more, and the caps were less.
+**s16, narrator:** Left over means more. So the laddoos are more, and the plates are less. And the caps? One plate had no cap. That time the caps were less.
 
 _With: anu, kabir. 7 plates, each with a laddoo; 1 laddoo left over, marked. On screen: "Left over: more"._
 
-**s17, narrator:** Let us remember. First: a long line does not always have more. Then: match one to one. And last: the one with some left over has more. Nothing left over means the same.
+**s17, narrator:** Let us remember. First: a long line does not always have more. Then: match one to one. And last: left over means more. Nothing left over means the same.
 
 _With: anu, shunya. On screen: "Long is not always more / Match one to one / Left over: more"._
 
-**s18, shunya:** Your turn! Take some cups and some spoons. Put one spoon in each cup. Is anything left over? Which has more? No counting! Beep beep! See you in the next Ganit Katha.
+**s18, shunya:** Your turn! Take some cups and some spoons. Put one spoon in each cup. Is anything left over? Which has more? Beep beep! See you in the next Ganit Katha.
 
 _With: shunya. On screen: "Match cups and spoons!"._
 

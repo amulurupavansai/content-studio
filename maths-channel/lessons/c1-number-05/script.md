@@ -7,6 +7,7 @@ Map row: `c1-number-05`, Joyful Mathematics Class 1, chapter 3 "Mango Treat (Num
 - Recall: s02 (lesson 4: we can read the shape of each number). s09 also uses "one more is the next number" from lesson 2.
 - Parts: hook s01 to s03, try and fail s04 to s10, the idea s11 to s14, worked example s15 to s16, recap s17, challenge s18. Scenes s19 and s20 are in the Short only.
 - The Short plays: s19, s06, s11, s12, s20.
+- Length: 482 spoken words in s01 to s18. At lesson 1's pace (433 words in 218 seconds) that is about 243 seconds, close to 4 minutes. The Short has 100 spoken words, about 53 seconds with its pauses.
 - Status: draft. Not yet checked by a separate reviewer.
 
 ## Needs from the tools
@@ -26,13 +27,13 @@ Drawable today: s01, s02, s05, s08, s09, s11, s17 to s20. A version for today's 
 
 _With: anu, kabir. On screen: "After 6?"._
 
-**s02, narrator:** It is sports day at school, and the pot race is next. Nine pots must stand in a line, in order, from one to nine. Each pot has its number painted on it. We learned the shape of each number, so we can read the pots.
+**s02, narrator:** It is sports day, and the pot race is next. Nine pots must stand in a line, in order, from one to nine. Each pot has a number on it. We learned the shape of each number, so we can read them.
 
 _With: anu, kabir. On screen: "Pots 1 to 9"._
 
-**s03, narrator:** But look at the pots! They are all mixed up. Three, eight, one, six, nine, two, five, four. The race cannot start like this. Meera didi asks Anu and Kabir to help.
+**s03, narrator:** But the pots are all mixed up! Three, eight, one, six, nine, two, five, four. The race cannot start like this. Anu and Kabir must help.
 
-_With: anu, kabir, meera. On the bench: 8 pots in a row, with these numbers painted on, from left to right: 3, 8, 1, 6, 9, 2, 5, 4 (needs 1, 4). Each pot is pointed at as its number is read._
+_With: anu, kabir. On the bench: 8 pots in a row, with these numbers painted on, from left to right: 3, 8, 1, 6, 9, 2, 5, 4 (needs 1, 4). Each pot is pointed at as its number is read._
 
 **s04, kabir:** I know the order! Watch. One. Two. Three. Four. Five. Six. See? Easy!
 
@@ -50,7 +51,7 @@ _With: kabir. The line: pots 1, 2, 3, 4, 5, 6. Kabir puts pot 8 next to pot 6 (n
 
 _With: kabir. The line shows 1, 2, 3, 4, 5, 6, 8. Each pot is pointed at as it is read (needs 1)._
 
-**s08, meera:** Kabir, you were standing at pot six. Did you need to go all the way back to one? What did we learn about one more?
+**s08, meera:** Kabir, you were at pot six. Did you need to go all the way back to one? What did we learn about one more?
 
 _With: meera, kabir. The pots are not in the frame._
 
@@ -58,7 +59,7 @@ _With: meera, kabir. The pots are not in the frame._
 
 _With: meera, kabir. The pots are not in the frame._
 
-**s10, narrator:** Let us watch it again. Kabir went back to one. One, two, three, four, five, six. He said them so fast that he could not stop. Seven, eight! He ran past the answer. Shunya the robot knows a better way.
+**s10, narrator:** Let us watch it again. Kabir went back to one. One, two, three, four, five, six. Too fast! He could not stop. Seven, eight! Shunya the robot knows a better way.
 
 _With: kabir. The line shows 1, 2, 3, 4, 5, 6, 8. The pointer hops along pots 1 to 6 as they are said, then lands on pot 8 (needs 1)._
 
@@ -70,7 +71,7 @@ _With: shunya. On screen: "Start from / the number you have"._
 
 _With: anu. Close on the end of the line (needs 3): pot 6, an empty place, then pot 8 and pot 9, which Anu puts down (needs 1, 2). Nothing is in the empty place._
 
-**s13, narrator:** Pot seven is missing! Everybody looks for it. And there it is. Shunya has pot seven. He thought it was a drum!
+**s13, narrator:** Pot seven is missing! Everybody looks. There it is! Shunya has pot seven. He thought it was a drum!
 
 _With: shunya. On the bench: 1 pot, with 7 painted on it, beside Shunya (needs 1, 4)._
 
@@ -78,7 +79,7 @@ _With: shunya. On the bench: 1 pot, with 7 painted on it, beside Shunya (needs 1
 
 _With: anu, kabir. On the bench: 9 pots in a row, numbered 1 to 9 from left to right. Pot 7 moves into the empty place (needs 1, 2). Each pot is pointed at as it is read._
 
-**s15, narrator:** Next is the running race. Five flags stand in a row, and each flag had a number. But the wind blew some numbers away! Only two are left. Three, and six. Kabir, which numbers are missing?
+**s15, narrator:** Next, the running race. Five flags stand in a row, each with a number. But the wind blew some numbers away! Only three and six are left. Kabir, which numbers are missing?
 
 _With: kabir, meera. On the bench: 5 flags in a row (needs 1, 4). From left to right: 3, blank, blank, 6, blank. On screen: "3 ? ? 6 ?"._
 
@@ -86,11 +87,11 @@ _With: kabir, meera. On the bench: 5 flags in a row (needs 1, 4). From left to r
 
 _With: kabir. The 5 flags. The blanks fill in as Kabir says them (needs 2): the row becomes 3, 4, 5, 6, 7._
 
-**s17, narrator:** Let us remember. First: the numbers always come in the same order. Then: do not go back to one. And last: start from the number you have, and say the next one.
+**s17, narrator:** Let us remember. First: numbers always come in the same order. Then: do not go back to one. And last: start from the number you have, and say the next one.
 
 _With: anu, shunya. On screen: "Same order, always / No going back to one / Go on from your number"._
 
-**s18, shunya:** Your turn! Ask someone to say any number from one to eight. You say the number that comes just after it. No going back to one! Beep beep! See you in the next Ganit Katha.
+**s18, shunya:** Your turn! Ask someone to say a number from one to eight. You say the number just after it. No going back to one! Beep beep! See you in the next Ganit Katha.
 
 _With: shunya. On screen: "What comes just after?"._
 
