@@ -1,0 +1,28 @@
+name: Poster
+# Runs only when poster/request.json changes on a branch of this repository. Never on pull requests.
+on:
+  push:
+    branches: ["claude/festive-archimedes-pzw4ez"]
+    paths: ["poster/request.json"]
+permissions:
+  contents: read
+concurrency:
+  group: poster
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test poster/test/*.test.mjs
+      - run: node poster/run.mjs
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
