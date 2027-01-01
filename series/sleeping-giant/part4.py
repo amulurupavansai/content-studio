@@ -49,7 +49,7 @@ def pose(t):
     elif t < 16.5:                                                       # six years
         u = t - 15.2; mood('sunset'); x, y = -15.5, -9; z = ground(x, y); little.at(x, y, 0).f('sad').idle(t).nod(.05).arm('L', 1.0, -.45, 1.0).arm('R', 1.0, -.45, 1.0); lantern(x, y - .48, z + .86, 1, t, .9); rim((x, y, 1.2), 260, (1, .4, .18), (-1.8, 2, 1)); key((x, y, 1.1), 30, (1, .75, .65)); shot((x + .1, y - 2.9 + u * .35, 1.12), (x, y, 1.02), 42, 0, 2.6, 2.2); [setattr(o, 'location', (0, 0, -900)) for o in ROPE]
     elif t < 18.1:                                                       # two thousand nights
-        u = (t - 16.5) / 1.6; ph = u * 4; k = ph % 1; seq = ['night', 'dawn', 'day', 'sunset', 'night']; i = min(3, int(k * 4)); mood(seq[i], seq[i + 1], k * 4 - i, 160 * (k - .5) if .2 < k < .85 else 0); lantern_hang(1, t); oren.at(-.60, LY - .10, .45).f('calm').nod(-.2, -.1); oren.root.scale = (lerp(.7, 1, u),) * 3
+        u = (t - 16.5) / 1.6; ph = u * 2; k = ph % 1; seq = ['night', 'dawn', 'day', 'sunset', 'night']; i = min(3, int(k * 4)); mood(seq[i], seq[i + 1], k * 4 - i, 160 * (k - .5) if .2 < k < .85 else 0); lantern_hang(1, t); oren.at(-.60, LY - .10, .45).f('calm').nod(-.2, -.1); oren.root.scale = (lerp(.7, 1, u),) * 3
         for o, th, d, z in CLOUDS: q = th + u * 1.3; o.location = (d * math.cos(q), d * math.sin(q), z)
         key((0, LY, 1.4), 26, (1, .85, .75)); shot((.30, LY - 3.0 + u * .3, 1.55), (-.12, LY, 1.75), 35)
     elif t < 19.3:                                                       # I didn't even think

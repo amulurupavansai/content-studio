@@ -87,7 +87,7 @@ def pose(t):
         rim((lx - .7, -17.7, 2), 110, (.45, .6, 1), (-1.2, 1.8, 1.4)); key((lx - .6, -17.6, 2), 14, (.6, .7, 1)); shot((lx + .12, LOOK[1] - 2.35 + u * .12, lz + .05), (lx - .38, LOOK[1], lz - .05), 38, 0, 2.3, 2.5)
         if u > .85: embers(t, (lx, LOOK[1], lz - .1), .25, .012, 14, .5)
     elif t < 33.7:                                                       # two thousand nights: the sky spins, he grows, the tally climbs
-        u = (t - 31.5) / 2.2; ph = u * 5.0; k = ph % 1; seq = ['night', 'dawn', 'day', 'sunset', 'night']; i = min(3, int(k * 4)); mood(seq[i], seq[i + 1], k * 4 - i, 160 * (k - .5) if .2 < k < .85 else 0); lantern_hang(1, t); g = u; f = little if u < .5 else oren
+        u = (t - 31.5) / 2.2; ph = u * 3.0; k = ph % 1; seq = ['night', 'dawn', 'day', 'sunset', 'night']; i = min(3, int(k * 4)); mood(seq[i], seq[i + 1], k * 4 - i, 160 * (k - .5) if .2 < k < .85 else 0); lantern_hang(1, t); g = u; f = little if u < .5 else oren
         f.at(-.75, -17.75, .25).sit(.36 if f is oren else .40).f('calm' if int(ph) % 2 else 'brave').nod(-.12, .1 * math.sin(ph * 3)); f.root.scale = (lerp(.62, 1.0, g),) * 3; f.arm('L', .7, -.1, .6).arm('R', .7, -.1, .6)
         for o, th, d, z in CLOUDS: q = th + u * 1.6; o.location = (d * math.cos(q), d * math.sin(q), z)
         n = int(len(TALLY) * min(1, u * 1.08))
