@@ -104,6 +104,16 @@ Speed on the laptop: about 7 seconds a frame at full size, 20 samples, so about 
 
 Numbers behind the format: on the reference channel the biggest videos are complete 2.5 to 3 minute stories with an "In This Place, The X, The Y" title, and its one "Part 2" did far worse. So keep all five parts joined under 3 minutes and post the full story as well.
 
-## Ideas for the next series (not agreed yet)
+## Third series: The Quiet One (Part 1 done, shown to the owner for a yes)
 
-Same recipe, new world rule in the first line. For example: a city where the quieter you speak, the harder it hits; an arena where every win costs you one memory; a town where everyone is born with a timer. Pick one, write the 5-part plan, make Part 1, show it, then make the rest. Reusing `lib.py` (characters, street, night street, hall) cuts the work for each new series roughly in half.
+Target set by the owner on 1 January 2027: two Shorts a day for the month, each with a cover picture. The story list is `series/month-plan.md` (9 stories, 54 videos, plus the 6 of The Sleeping Giant).
+
+| File | What it is |
+|---|---|
+| `series/kit.py` | Shared by every story from now on: materials, faces, characters, giants, effects, moods, camera, render loop |
+| `series/thumbs.py` | Covers from caption-free frames; settings in each story's `covers.json` |
+| `series/quiet-one/` | `story.md` (5-part plan), `city.py` (place, cast, voice rings), `partN.py`, `mixN.json`, `post.py`, `posting.md` |
+
+On the laptop it renders in `D:\Claude\next-series-work\quiet` (`queue.ps1 -Parts '1'`); finished files go to `D:\Claude\Videos to post\quiet-one`.
+
+Learned here: large bright rings sweeping the picture flash badly (19 swings in a second). Keep voice rings to two or three, spaced out, fading as they grow (`al=` in `wave`). Fast camera runs past walls in daylight flash too; dusk light fixed it. Test flashing on a 25 % size, 6 sample render first: 95 frames take about 2 minutes.

@@ -127,9 +127,9 @@ def wavemat(c, e, al):
     m = D.materials.new('wave'); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; [N.remove(n) for n in list(N)]; o, mx, tr, em = N.new('ShaderNodeOutputMaterial'), N.new('ShaderNodeMixShader'), N.new('ShaderNodeBsdfTransparent'), N.new('ShaderNodeEmission'); em.inputs[0].default_value = (*c, 1); em.inputs[1].default_value = e; mx.inputs[0].default_value = al; L.new(tr.outputs[0], mx.inputs[1]); L.new(em.outputs[0], mx.inputs[2]); L.new(mx.outputs[0], o.inputs[0]); return m, mx
 WQ, WQX = wavemat((.55, .85, 1), 5, .8); WS, WSX = wavemat((1, .80, .30), 1.3, .3); NOHAZE += [WQ, WS]
 QR = [torus((0, 0, -900), 1, .022, WQ) for _ in range(7)]; SR_ = [torus((0, 0, -900), 1, .13, WS) for _ in range(12)]
-def wave(t, t0, p, ang, kind='q', i0=0, n=3, v=6, grow=1.6, life=.9, r0=.08, gap=.10, tilt=0):
+def wave(t, t0, p, ang, kind='q', i0=0, n=3, v=6, grow=1.6, life=.9, r0=.08, gap=.10, tilt=0, al=.8):
     """Rings leaving the mouth at p in direction ang (0 is -y, turning towards +x)."""
-    dx, dy = math.sin(ang), -math.cos(ang)
+    dx, dy = math.sin(ang), -math.cos(ang); WQX.inputs[0].default_value = al if kind == 'q' else .8
     for i, o in enumerate((QR if kind == 'q' else SR_)[i0:i0 + n]):
         u = t - t0 - i * gap
         if 0 < u < life: o.location = (p[0] + dx * v * u, p[1] + dy * v * u, p[2] + tilt * u); q = (r0 + grow * u) * (1 if kind == 'q' else min(1, 4 * (life - u) / life)); o.scale = (q, q, q); o.rotation_euler = (pi / 2, 0, ang)
