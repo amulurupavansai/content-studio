@@ -20,7 +20,7 @@ The uploader runs on the owner's Windows PC, in `D:\Claude\poster` (source: `pos
      "approved": false
    }
    ```
-   Times are India time (`+05:30`). `ai` is YouTube's altered or synthetic content label.
+   Times are India time (`+05:30`). Use 7:30 PM by default, and 12:30 PM for a second video the same day; never late at night. Basis, 2 January 2027: all recorded viewers were in India, both videos that passed 700 views went up around 12:15 to 12:40 PM, and the strongest niche hits clustered at 7:30 to 9:30 PM. It is a small sample, so check again once there are more videos. `ai` is YouTube's altered or synthetic content label.
 4. **Preview.** `node D:/Claude/poster/post.mjs preview <post file>` runs every check and uploads nothing.
 5. **Ask.** Show the owner the video name, title, description, date and time. Set `"approved": true` only after the owner says yes to that post in this conversation. If anything in it changes afterwards, ask again.
 6. **Upload.** `node D:/Claude/poster/post.mjs upload <post file>`, with a 10-minute limit. YouTube makes the video public at the set time; the PC can be off by then.
