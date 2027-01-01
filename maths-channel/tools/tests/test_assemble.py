@@ -120,3 +120,14 @@ def test_per_language_voice_start_needs_the_language(tmp_path):
     open(lp, "w").write(json.dumps(lesson))
     with pytest.raises(ValueError, match="s1 voice_at is given per language, pass --lang"):
         assemble(lp, frames, audio, out)
+
+
+def test_scene_length_for_the_language_is_used(tmp_path):
+    lp, frames, audio, out = make(tmp_path)
+    lesson = json.loads(open(lp).read()); lesson["scenes"][0]["seconds"] = {"en": 1.0, "hi": 5.0}
+    open(lp, "w").write(json.dumps(lesson))
+    assemble(lp, frames, audio, out, lang="en")
+    with pytest.raises(ValueError, match="s1 is missing frame"):
+        assemble(lp, frames, audio, out, lang="hi")
+    with pytest.raises(ValueError, match="s1 length is given per language, pass --lang"):
+        assemble(lp, frames, audio, out)

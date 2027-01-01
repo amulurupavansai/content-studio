@@ -34,7 +34,12 @@ def assemble(lesson_path: str, frames_dir: str, audio_dir: str, out_path: str,
     else:
         chosen = [sc for sc in lesson["scenes"] if sc.get("only") != "short"]
     for scene in chosen:
-        sid, seconds = scene["id"], float(scene["seconds"])
+        sid, seconds = scene["id"], scene["seconds"]
+        if isinstance(seconds, dict):
+            if lang is None:
+                raise ValueError("%s length is given per language, pass --lang" % sid)
+            seconds = seconds[lang]
+        seconds = float(seconds)
         for n in range(1, round(seconds * fps) + 1):
             if not os.path.exists(os.path.join(frames_dir, sid, "%05d.png" % n)):
                 raise ValueError("%s is missing frame %05d" % (sid, n))

@@ -415,3 +415,34 @@ def test_numbers_beyond_nine_get_a_picture():
     from render_text import digits_needed
     l = with_items(touch=[[1, 1.0, 10]])
     assert "10" in digits_needed(l, "en") and "3" in digits_needed(l, "en")
+
+
+# ---- a scene's length per language; English number words inside Hindi and Telugu ----
+
+def test_english_number_words_count_inside_hindi_and_telugu():
+    from lesson import numbers_said
+    assert "7" in numbers_said("कबीर ने कहा seven!", "hi")
+    assert {"1", "2"} <= numbers_said("One, two అని లెక్కపెట్టాడు.", "te")
+
+
+def test_scene_length_may_differ_by_language():
+    from lesson import scene_for
+    l = good()
+    l["scenes"][0]["seconds"] = {"en": 5.0, "hi": 7.0, "te": 6.0}
+    assert check_lesson(l) == []
+    assert scene_for(l["scenes"][0], "hi")["seconds"] == 7.0
+
+
+def test_scene_length_missing_a_language_is_named():
+    l = good()
+    l["scenes"][0]["seconds"] = {"en": 5.0, "hi": 7.0}
+    assert "s1 has no 'seconds' time for te" in check_lesson(l)
+
+
+def test_timings_are_checked_against_their_own_language_length():
+    l = good()
+    l["scenes"][0]["seconds"] = {"en": 5.0, "hi": 7.0, "te": 7.0}
+    l["scenes"][0]["texts"][0]["to"] = {"en": 6.5, "hi": 6.5, "te": 6.5}
+    errs = check_lesson(l)
+    assert "s1/t1 ends at 6.5 but the scene is 5.0 seconds (en)" in errs
+    assert not any("(hi)" in e or "(te)" in e for e in errs)

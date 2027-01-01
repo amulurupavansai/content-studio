@@ -75,7 +75,8 @@ _PUNCT = re.compile(r"[\s,.;:!?।\"'()\-–—]+")
 def numbers_said(text: str, lang: str) -> set[str]:
     """Numbers the narration says, as digit strings. Longest phrase wins, so
     'twenty-one' is 21 and not also 20 and 1."""
-    words = NUMBER_WORDS.get(lang, {})
+    # number words are often said in English inside a Hindi or Telugu sentence
+    words = {**NUMBER_WORDS["en"], **NUMBER_WORDS.get(lang, {})}
     tokens = [t for t in _PUNCT.split(text.lower()) if t]
     said: set[str] = set()
     i = 0
@@ -109,6 +110,9 @@ def scene_for(scene: dict, lang: str) -> dict:
     narration runs at its own pace, so these may differ between languages.
     """
     out = copy.deepcopy(scene)
+    for f in ("seconds", "voice_at"):
+        if f in out:
+            out[f] = _pick(out[f], lang)
     for text in out.get("texts", []):
         for f in ("from", "to"):
             text[f] = _pick(text[f], lang)
@@ -248,6 +252,35 @@ def _check_cast(sid: str, member: dict, langs: list[str], seconds: float) -> lis
 
 
 def check_lesson(lesson: dict) -> list[str]:
+    """Every problem in the lesson, as sentences. An empty list means it can be drawn."""
+    scenes = lesson.get("scenes") if isinstance(lesson, dict) else None
+    langs = lesson.get("languages") or [] if isinstance(lesson, dict) else []
+    per_lang = [s for s in scenes if isinstance(s, dict) and isinstance(s.get("seconds"), dict)] if isinstance(scenes, list) else []
+    if not per_lang or not langs:
+        return _check(lesson)
+    # A scene may be a different length in each language. Check the shape once against
+    # the longest, then each language's timings against its own length.
+    errs = []
+    for s in per_lang:
+        errs.extend(f"{s.get('id')} has no 'seconds' time for {lang}" for lang in langs if lang not in s["seconds"])
+        if not all(_is_num(v) and v > 0 for v in s["seconds"].values()):
+            errs.append(f"{s.get('id')} needs 'seconds', a number above 0")
+    if errs:
+        return errs
+    loose = copy.deepcopy(lesson)
+    for s in loose["scenes"]:
+        if isinstance(s, dict) and isinstance(s.get("seconds"), dict):
+            s["seconds"] = max(s["seconds"].values())
+    errs = _check(loose)
+    if errs:
+        return errs
+    for lang in langs:
+        one = dict(lesson, languages=[lang], scenes=[scene_for(s, lang) for s in lesson["scenes"]])
+        errs.extend(e if e.endswith(f"({lang})") else f"{e} ({lang})" for e in _check(one))
+    return list(dict.fromkeys(errs))
+
+
+def _check(lesson: dict) -> list[str]:
     errs: list[str] = []
     langs = lesson.get("languages") or []
     if not langs:
