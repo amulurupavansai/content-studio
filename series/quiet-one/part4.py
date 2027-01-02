@@ -21,7 +21,6 @@ def _(t, u, L):
 @S('And it got bigger')
 def _(t, u, L):
     sky(); k = ease(u, 0, .8); snowwave(WY(t), .55 + .42 * k); y = 4; crowd(t, [(-1.7, y, pi), (1.8, y + .3, pi), (-.4, y + 1.0, pi)], ('fear',)); light_(y, 380, 60); shot((.1, y - 6.5, 1.0), (0, y + 12, 8.2 + 1.4 * k), 21, -.03); shake(t, .05 * (1 - .5 * u)); gale(t, (0, y - 2, 0))
-    for i, o in enumerate(PUFF[:30]): r = random.Random(i); v = u - r.uniform(0, .4); v > 0 and (setattr(o, 'location', (r.uniform(-26, 26), WY(t) - 20 - 5 * v, r.uniform(16, 27) - 3 * v)), setattr(o, 'scale', (1.2 + 2.6 * v * r.uniform(.5, 1),) * 3))
 @S('Because quiet')
 def _(t, u, L):                                                            # nobody dares to breathe
     sky(); y = 0; pts = [(-1.25, y, .2), (.0, y + .5, 0), (1.3, y - .05, -.25), (-2.5, y + 1.5, .3), (2.6, y + 1.5, -.35), (.7, y + 2.0, -.1)]; crowd(t, pts, ('fear', 'shock', 'worry')); g = ease(u, .2, .6)
