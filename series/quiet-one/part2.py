@@ -77,6 +77,6 @@ def _(t, u, L):
     mood('snowdusk'); y = BY - 2.9; e_ = Q['end']('IT WAS ME') - CUTS[17]; on = u < e_ + .25; bell(0, BY, t, (CUTS[17] + .3,), .05); bo.at(0, y, 0).f('yell' if on else 'worry' if u > e_ + .9 else 'brave')
     if on: bo.lean(.10 + .05 * math.sin(t * 17)).nod(-.18 + .05 * math.sin(t * 23)).arm('L', .5, 1.0, .2).arm('R', .5, 1.0, .2)
     else: bo.idle(t).arm('L', .1, .15, .2).arm('R', .1, .15, .2)
-    WSX.inputs[0].default_value = .13; wave(t, CUTS[17] + .1, (0, y - .5, 1.4), 0, 's', 0, 8, 1.6, 2.2, .8, .62, .26); k = ease(u, e_ + .2, e_ + .8); king.at(1.35, BY + .2, -.35).f('angry').nod(.16).lean(.10 + .16 * k); wren.at(-1.35, y + .9, .55).f('shock'); crowd(t, [(-2.7, y + .3, .9), (2.8, y + .2, -.9), (-3.3, y + 1.9, .8), (3.5, y + 2.0, -.8)], ('shock', 'fear', 'awe')); hatfly(1, t, CUTS[17] + 99)
+    shout(t, CUTS[17] + .1, (0, y - .5, 1.4), 0, 4, 0, 1.6, 2.2, .62, .14, .8, .36); k = ease(u, e_ + .2, e_ + .8); king.at(1.35, BY + .2, -.35).f('angry').nod(.16).lean(.10 + .16 * k); wren.at(-1.35, y + .9, .55).f('shock'); crowd(t, [(-2.7, y + .3, .9), (2.8, y + .2, -.9), (-3.3, y + 1.9, .8), (3.5, y + 2.0, -.8)], ('shock', 'fear', 'awe')); hatfly(1, t, CUTS[17] + 99)
     rim((0, y, 1.8), 460, (.85, .55, 1), (2, 3, 2.8)); key((0, y, 1.7), 80, (1, .86, .74), (-2, -4, 1.2)); shot((.1, y - 4.9 - .5 * ease(u, 0, .4) + .12 * u, .72), (.05, y + .3, 1.98), 28, .03); snowfall(t, (0, y - 2, 0), 6)
 run(lambda t: (pose(t), clear()))

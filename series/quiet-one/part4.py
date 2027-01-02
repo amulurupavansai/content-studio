@@ -72,8 +72,8 @@ def _(t, u, L):                                                            # a m
     sky(); snowwave(37.5 + .25 * math.sin(t * 2), 1); y = 6; bo.at(0, y, pi).nod(-.24).lean(.02).arm('L', .35, .5, .2).arm('R', .35, .5, .2); light_(y, 380, 56); shot((.2 - .15 * u, y - 13 + .5 * u, 1.9), (0, y + 12, 8.6), 19 + .5 * u, 0); snowfall(t, (0, y - 7, 0), 9, .03, .45, .1)
 @S('Then my voice')
 def _(t, u, L):
-    sky(); y = 6; c_ = q('cracked') - CUTS[18]; b_ = u > c_ + .1; bo.at(0, y, .02).f('yell' if not b_ else 'shock'); (not b_) and bo.lean(.08 + .03 * math.sin(t * 27)).nod(-.14); b_ and throat(bo).nod(.08); light_(y, 300, 52); WSX.inputs[0].default_value = .13
-    for i in range(4): u_ = t - (CUTS[18] - .1 + .2 * i); g = max(0, 1 - ease(u, c_, c_ + .3)); o = SR_[i]; (0 < u_ < .8 and g > 0) and (setattr(o, 'location', (0, y - .5 - u_, 1.4)), setattr(o, 'scale', ((.6 + 1.6 * u_) * g + .001,) * 3), setattr(o, 'rotation_euler', (pi / 2, 0, 0)))
+    sky(); y = 6; c_ = q('cracked') - CUTS[18]; b_ = u > c_ + .1; bo.at(0, y, .02).f('yell' if not b_ else 'shock'); (not b_) and bo.lean(.08 + .03 * math.sin(t * 27)).nod(-.14); b_ and throat(bo).nod(.08); light_(y, 300, 52); WSX.inputs[0].default_value = .09
+    for i in range(4): u_ = t - (CUTS[18] - .1 + .32 * i); g = max(0, 1 - ease(u, c_, c_ + .3)); o = SR_[i]; (0 < u_ < .8 and g > 0) and (setattr(o, 'location', (0, y - .5 - u_, 1.4)), setattr(o, 'scale', ((.6 + 1.6 * u_) * g + .001,) * 3), setattr(o, 'rotation_euler', (pi / 2, 0, 0)))
     shot((.08, y - 3.1 + .3 * ease(u, c_, c_ + .5), 1.3), (0, y, 1.5), 36, .02, 2.8, 2.6); snowfall(t, (0, y - 1, 0), 5, .024, .6)
 @S('One more try')
 def _(t, u, L):

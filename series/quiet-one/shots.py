@@ -15,7 +15,10 @@ def dark(k=.15): WIN.inputs['Emission Strength'].default_value = k; lamps(.3)
 def hold(f, x=.30, e=1.05): f.arm('L', x, 0, e, .46).arm('R', x, 0, e, .46)   # both hands on the slate
 BY = 2.0                                                                    # the bell stands here
 def little(f, k=.62): f.root.scale = (k,) * 3
-def shout(t, t0, p, ang, n=6, i0=0, v=1.6, g=2.0, r0=.5, al=.14, life=.8, gap=.24): WSX.inputs[0].default_value = al; wave(t, t0, p, ang, 's', i0, n, v, g, life, r0, gap)
+# Thin rings, few at a time: wide ones cover the picture, hide the face and flash (up to 21 swings in a second).
+bpy.ops.mesh.primitive_torus_add(major_radius=1, minor_radius=.042, major_segments=96, minor_segments=10, location=(0, 0, -900)); _thin = bpy.context.object; _thin.data.materials.append(WS); HIDE.append(_thin)
+for o in SR_: o.data = _thin.data
+def shout(t, t0, p, ang, n=6, i0=0, v=1.6, g=2.0, r0=.5, al=.14, life=.8, gap=.24): WSX.inputs[0].default_value = al * .75; wave(t, t0, p, ang, 's', i0, min(n, 4), v, g, life, r0, max(gap, .36))
 def holler(c, t, i=0): c.lean(-.06 + .10 * math.sin(t * 9 + i)); c.nod(-.12 + .08 * math.sin(t * 13 + i)); c.root.location.z += .03 * abs(math.sin(t * 9 + i)); return c
 def cup(c): return c.arm('L', 1.95, -.22, 1.5).arm('R', 1.95, -.22, 1.5)           # hands around the mouth
 def throat(c): return c.arm('L', 1.15, 0, 1.75, .62).arm('R', 1.15, 0, 1.75, .62)
