@@ -117,3 +117,9 @@ Target set by the owner on 1 January 2027: two Shorts a day for the month, each 
 On the laptop it renders in `D:\Claude\next-series-work\quiet` (`queue.ps1 -Parts '1'`); finished files go to `D:\Claude\Videos to post\quiet-one`.
 
 Learned here: large bright rings sweeping the picture flash badly (19 swings in a second). Keep voice rings to two or three, spaced out, fading as they grow (`al=` in `wave`). Fast camera runs past walls in daylight flash too; dusk light fixed it. Test flashing on a 25 % size, 6 sample render first: 95 frames take about 2 minutes.
+
+## The Quiet One, Parts 2 to 5: state on 2 January 2027
+- All shots are built and checked on still test sheets (part2.py to part5.py, set pieces in set2.py, helpers in shots.py). Not rendered yet.
+- Missing: the voice. ElevenLabs had run out of credits. Scripts are in parts2-5-script.md.
+- After recording Part N: save the audio as audio/voN.mp3 and the word times as wordsN.json ([word, start, end], acting tags left out). Every cut and sound then moves by itself. Run `python beats.py N` to write mixN.json, re-check a still sheet, then render.
+- Then: flash check, loudness check, covers (add to covers.json), join.py for the full story.

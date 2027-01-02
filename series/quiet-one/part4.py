@@ -14,7 +14,7 @@ def _(t, u, L):
     bo.at(.1, y - 4.6, pi).nod(-.12); light_(y - 3); shot((.2, y - 10 + .3 * u, 1.0), (.1, y + 12, 7.2), 23, .02); shake(t, .03); gale(t, (0, y - 4, 0))
 @S('The King ran')
 def _(t, u, L):
-    sky(); snowwave(64, .9); y = 8; yk = y - 2.6 * u; king.at(.1, yk, .05).f('fear').walk(u * 15, .95); king.arm('L', 1.9 + .4 * math.sin(t * 17), .95, .2).arm('R', 1.9 + .4 * math.cos(t * 17), .95, .2).lean(.22).nod(-.12); CAPE.rotation_euler = (.65 + .12 * math.sin(t * 14), 0, 0); [c.at(x, yk + 3.4 + .7 * i, .05).f('fear').walk(t * 13 + i, .8) for i, (c, x) in enumerate(zip(folk[:4], (-2.3, 2.4, -1.2, 1.5)))]; light_(yk, 500, 86); shot((.3, yk - 5.3, .85), (.05, yk, 1.95), 27, .05); shake(t, .03); gale(t, (0, yk - 2, 0))
+    sky(); snowwave(64, .9); y = 8; yk = y - 2.6 * u; king.at(.1, yk, .05).f('fear').walk(u * 15, .95); king.arm('L', 2.7 + .25 * math.sin(t * 17), -.55, .15).arm('R', 2.7 + .25 * math.cos(t * 17), -.55, .15).lean(.22).nod(-.12); CAPE.rotation_euler = (.65 + .12 * math.sin(t * 14), 0, 0); [c.at(x, yk + 3.4 + .7 * i, .05).f('fear').walk(t * 13 + i, .8) for i, (c, x) in enumerate(zip(folk[:4], (-2.3, 2.4, -1.2, 1.5)))]; light_(yk, 500, 86); shot((.3, yk - 5.3, .85), (.05, yk, 1.95), 27, .05); shake(t, .03); gale(t, (0, yk - 2, 0))
 @S('Somebody whispered')
 def _(t, u, L):
     sky(); y = 2; w_ = u > q('Please') - CUTS[2] - .05; c = folk[0]; c.at(0, y, .04).f('blow' if w_ else 'fear').idle(t).nod(.06); c.arm('L', .55, 0, 1.75, .62).arm('R', .55, 0, 1.75, .62); folk[2].at(-1.15, y + .9, .35).f('fear'); folk[7].at(1.15, y + 1.0, -.35).f('worry'); light_(y, 300, 48); shot((.06, y - 2.6 + .12 * u, 1.48), (0, y, 1.58), 38, 0, 2.4, 2.4); wave(t, q('Please') + .05, (0, y - .5, 1.38), 0, 'q', 0, 3, .9, .32, .6, .03, .1, 0, .6); gale(t, (0, y - 1, 0), 5)
@@ -47,8 +47,7 @@ def _(t, u, L):                                                            # the
     sky(); k = ease(u, .1, L); snowwave(36 - 1.6 * k, 1 - .03 * math.sin(u * 6) * (1 - k)); y = 2; bo.at(0, y, pi).f('yell').lean(.10 + .03 * math.sin(t * 25)).nod(-.2).arm('L', .5, 1.05, .2).arm('R', .5, 1.05, .2); light_(y, 380, 58); rings_up(t, CUTS[10] - .25, (0, y + .8, 1.5), 7, .15); shot((.1, y - 6.0, .8), (0, y + 12, 8.0), 20, -.02); shake(t, .02 * (1 - k)); snowfall(t, (0, y - 1, 0), 8, .028, 1.2, 1.0)
 @S('Like it hit')
 def _(t, u, L):                                                            # a soft dent
-    sky(); d = math.exp(-2.2 * u) * math.sin(u * 8); snowwave(33 + 2.2 * d, 1 + .05 * d, 1); light_(10, 200, 30); shot((.0, -1, 5.0), (0, 20, 19.5), 24, .02); snowfall(t, (0, 4, 4), 9, .035, .8, .3)
-    for i, o in enumerate(PUFF[:36]): r = random.Random(i + 3); an = i * 2.4; w_ = 3 + 5.5 * (1 - math.exp(-2.2 * u)) * r.uniform(.6, 1); o.location = (w_ * math.cos(an), 11.5 - .6 * u, 19 + .7 * w_ * math.sin(an)); o.scale = (max(.01, 1.5 * r.uniform(.6, 1.2) * math.exp(-.5 * u) * ease(u, 0, .25)),) * 3
+    sky(); d = math.exp(-2.2 * u) * math.sin(u * 8); snowwave(33 + 3.2 * d, 1 + .08 * d, 1); light_(10, 200, 30); shot((.0, -1, 5.0), (0, 20, 19.5), 24, .02); snowfall(t, (0, 4, 4), 9, .035, .8, .3)
 @S('My whole life')
 def _(t, u, L):                                                            # small, and laughed at
     mood('snowgold'); y = -2; bo.at(0, y, 0); little(bo); bo.f('yell' if u < .9 else 'sad').nod(.0 if u < .9 else .2); u < .9 and holler(bo, t * 1.6); u < .9 and shout(t, CUTS[12], (0, y - .35, .9), 0, 4, 0, 1.2, .9, .3, .18, .6, .2)
