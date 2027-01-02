@@ -79,7 +79,8 @@ def yell(): q = tt_(.55); f = 210 + 60 * np.sin(np.pi * q / .55); return lp(sum(
 def hush(): n = int(.5 * SR); return hp(lp(rng.standard_normal(n), 7000), 2500) * np.sin(np.linspace(0, np.pi, n)) ** 3 * .6
 def sigh(): n = int(1.1 * SR); return hp(lp(rng.standard_normal(n), 2600), 500) * np.sin(np.linspace(0, np.pi, n)) ** 2 * .7
 def panes(): x = np.zeros(int(2.2 * SR)); [put_(x, i * .07 + rng.uniform(0, .04), noise(.45, 3000 + 300 * (i % 5), 15000, .06) * (1 - i / 30)) for i in range(22)]; return x
-SND = dict(yell=yell, hush=hush, sigh=sigh, panes=panes, hit=lambda: thump(60, .6), low=lambda: thump(40, 1.0, .3), tick=lambda: noise(.12, 3000, 12000, .02), swish=lambda: whoosh(.25), shimmer=shimmer, boom=boom, crack=crack, rumble=rumble, rocks=rocks, quacks=quacks, pop=pop_, flame=flame, puff=puff,
+def scratch(): x = np.zeros(int(1.0 * SR)); [put_(x, o, noise(.10, 2200, 7000, .05, .02)) for o in (0, .13, .30, .42, .60, .74)]; return x * .7
+SND = dict(scratch=scratch, yell=yell, hush=hush, sigh=sigh, panes=panes, hit=lambda: thump(60, .6), low=lambda: thump(40, 1.0, .3), tick=lambda: noise(.12, 3000, 12000, .02), swish=lambda: whoosh(.25), shimmer=shimmer, boom=boom, crack=crack, rumble=rumble, rocks=rocks, quacks=quacks, pop=pop_, flame=flame, puff=puff,
            laugh=laugh, bell=bell, horn=lambda: horn(98, 2.0) + horn(147, 2.0) * .6, step=lambda: thump(42, .9, .22) + np.pad(noise(.3, 100, 1500, .08), (0, int(.9 * SR) - int(.3 * SR))) * .6, slide=lambda: whoosh(.9, 200, 1200), glass=lambda: noise(.5, 3500, 14000, .07) + np.pad(noise(.3, 5000, 14000, .04), (int(.12 * SR), int(.5 * SR) - int(.42 * SR))), heart=lambda: np.concatenate([thump(48, .22, .08), thump(44, .6, .12)]))
 music, fx = np.zeros(N), np.zeros(N); H = lambda s: 110 * 2 ** (s / 12)
 # four chords a cycle; "tone" is warm, dark or epic for each stretch: [from, to, tone]
