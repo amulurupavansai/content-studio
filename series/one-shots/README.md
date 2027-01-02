@@ -14,3 +14,20 @@ Complete stories in one video, planned on 2 January 2027 after the first numbers
 **Checked for copies:** YouTube Shorts search, 2 January 2027. Small versions of the bed and forgotten-things rules exist, up to about 7,300 views. People turning into furniture also exists, with no view counts shown. The plots here are our own.
 
 Make one first and compare its numbers with the full Sleeping Giant before making the others.
+
+## Length
+About one minute, cut on 2 January 2027 at the owner's request. Pauses are written into each script so the big sounds have room.
+
+## Sound
+In the earlier series every effect and all the music was generated in `post.py` from tones and filtered noise. These stories replace that:
+1. **Real sounds.** Recorded effects with a licence that allows commercial use, source and licence noted per file. Generated effects only where no recording fits.
+2. **Real music**, cleared for monetised videos, one track per story with a quiet and a full version.
+3. **Three layers on every big hit:** a low body, a mid crack or splash, a fine tail of grit, drips or debris.
+4. **Silence is a sound.** Everything drops out just before or after the biggest hit, and music stops for jokes.
+5. **Place.** Effects sit left or right with the picture, with street, room or stone echo to match.
+6. **No repeats.** Rotate three takes of anything heard more than once.
+7. **Mix.** Voice first, music about 15 dB under it, hits 3 to 6 dB over the music. Aim for -14 LUFS with peaks under -1 dB, and check it on phone-like speakers with no low bass.
+8. **Timing.** Each hit lands on its frame or one frame after, never before.
+
+## Effects
+One clear effect per shot, caused by something in the story: chips, dust, spray, steam, glow. Camera kicks only on real impacts, two or three in a video. No flashing faster than three times a second.
