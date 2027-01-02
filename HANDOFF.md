@@ -119,7 +119,8 @@ On the laptop it renders in `D:\Claude\next-series-work\quiet` (`queue.ps1 -Part
 Learned here: large bright rings sweeping the picture flash badly (19 swings in a second). Keep voice rings to two or three, spaced out, fading as they grow (`al=` in `wave`). Fast camera runs past walls in daylight flash too; dusk light fixed it. Test flashing on a 25 % size, 6 sample render first: 95 frames take about 2 minutes.
 
 ## The Quiet One, Parts 2 to 5: state on 2 January 2027
-- All shots are built and checked on still test sheets (part2.py to part5.py, set pieces in set2.py, helpers in shots.py). Not rendered yet.
-- Missing: the voice. ElevenLabs had run out of credits. Scripts are in parts2-5-script.md.
-- After recording Part N: save the audio as audio/voN.mp3 and the word times as wordsN.json ([word, start, end], acting tags left out). Every cut and sound then moves by itself. Run `python beats.py N` to write mixN.json, re-check a still sheet, then render.
-- Then: flash check, loudness check, covers (add to covers.json), join.py for the full story.
+- Voice recorded (2,221 credits), word timings and mixN.json done; every scene checked on a still sheet with the real timing; the full sound of each part builds at about -13 to -14 LUFS. NOT rendered yet: the laptop was offline.
+- Next, on the laptop: copy series/quiet-one (and kit.py) into D:\Claude\next-series-work\quiet\src, flash test Parts 2 to 5 at 25 % size, then render (about 3,670 frames, roughly 5 to 7 hours).
+- Then: flash and loudness check, covers (add to covers.json), join.py for the full story (runs at about 1.05x to stay under 3 minutes), copy to "Videos to post".
+- Check for settings that leak from one shot to the next: anything a shot hides or scales must be reset in _r1 (city.py) or _r2 (set2.py).
+- The owner wants around 10,000 ElevenLabs credits kept free. Count narration use before each new story.
