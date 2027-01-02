@@ -41,7 +41,7 @@ def _(t, u, L):
     sky(); y = 4; k = ease(u, .1, L); bo.at(0, y, .0).f('shut').nod(-.28 * k).lean(-.18 * k).arm('L', -.35 * k, .3, .4).arm('R', -.35 * k, .3, .4); bo.body.scale = (1 + .08 * k, 1 + .13 * k, 1 + .06 * k); light_(y, 300, 50); shot((.12, y - 3.3 - .2 * k, .95), (0, y, 1.45), 36, -.03 * k); gale(t, (0, y - 1, 0), 5)
 @S('AAAAAH')
 def _(t, u, L):
-    sky(); y = 4; bo.at(0, y, 0).f('yell').lean(.12 + .04 * math.sin(t * 27)).nod(-.18 + .05 * math.sin(t * 33)).arm('L', .5, 1.05, .2).arm('R', .5, 1.05, .2); light_(y, 420, 70); shout(t, CUTS[9] + .02, (0, y - .5, 1.4), 0, 6, 0, 1.6, 2.2, .6, .13, .8, .2); shot((.1, y - 3.6 - .8 * ease(u, 0, .5), .9), (0, y, 1.5), 30, .03); shake(t, .02); gale(t, (0, y - 1, 0), 6)
+    sky(); y = 4; bo.at(0, y, 0).f('yell').lean(.12 + .04 * math.sin(t * 27)).nod(-.18 + .05 * math.sin(t * 33)).arm('L', .5, 1.05, .2).arm('R', .5, 1.05, .2); light_(y, 420, 70); shout(t, CUTS[9] + .02, (0, y - .5, 1.4), 0, 6, 0, 1.6, 2.2, .6, .13, .8, .2); shot((.1, y - 3.6 - .8 * ease(u, 0, .5), .9), (0, y, 1.5), 30, .03); shake(t, .012); gale(t, (0, y - 1, 0), 6)
 @S('And the snow slowed')
 def _(t, u, L):                                                            # the rings climb and the wave brakes
     sky(); k = ease(u, .1, L); snowwave(36 - 1.6 * k, 1 - .03 * math.sin(u * 6) * (1 - k)); y = 2; bo.at(0, y, pi).f('yell').lean(.10 + .03 * math.sin(t * 25)).nod(-.2).arm('L', .5, 1.05, .2).arm('R', .5, 1.05, .2); light_(y, 380, 58); rings_up(t, CUTS[10] - .25, (0, y + .8, 1.5), 7, .15); shot((.1, y - 6.0, .8), (0, y + 12, 8.0), 20, -.02); shake(t, .02 * (1 - k)); snowfall(t, (0, y - 1, 0), 8, .028, 1.2, 1.0)
