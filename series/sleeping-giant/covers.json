@@ -1,0 +1,8 @@
+[
+ {"name": "cover-part-1", "src": "p1/0262.jpg", "lines": ["BIG PROMISE", "BIG GIANT"], "tag": "PART 1", "y": 1420},
+ {"name": "cover-part-2", "src": "p2/0016.jpg", "lines": ["IT'S", "UNDER US"], "tag": "PART 2", "y": 1400},
+ {"name": "cover-part-3", "src": "p3/0024.jpg", "lines": ["HE STEALS", "GIANTS"], "tag": "PART 3", "y": 1420},
+ {"name": "cover-part-4", "src": "p4/0276.jpg", "lines": ["CUT THE", "ROPE?"], "tag": "PART 4", "y": 1420},
+ {"name": "cover-part-5", "src": "p5/0286.jpg", "lines": ["IT STOOD", "UP"], "tag": "FINALE", "y": 1400},
+ {"name": "cover-full-story", "src": "p5/0336.jpg", "lines": ["THE SLEEPING", "GIANT"], "tag": "FULL STORY", "y": 1130}
+]

@@ -1,0 +1,59 @@
+{
+ "dur": 31.81704166666666,
+ "lines": [
+  {
+   "key": "hook",
+   "text": "If the Sun were a cricket ball, Earth would be a grain of sand.",
+   "start": 0,
+   "end": 3.4240833333333334
+  },
+  {
+   "key": "earth",
+   "text": "Under a millimetre wide. And nearly eight metres away.",
+   "start": 3.6240833333333335,
+   "end": 6.618041666666667
+  },
+  {
+   "key": "inner",
+   "text": "Mercury, Venus, Earth and Mars. All four fit on the pitch.",
+   "start": 6.868041666666667,
+   "end": 10.591708333333333
+  },
+  {
+   "key": "jupiter",
+   "text": "Jupiter? 7 millimetres wide, and halfway to the rope.",
+   "start": 10.841708333333333,
+   "end": 14.062916666666666
+  },
+  {
+   "key": "saturn",
+   "text": "Saturn is right at the boundary.",
+   "start": 14.262916666666666,
+   "end": 16.000166666666665
+  },
+  {
+   "key": "outer",
+   "text": "Uranus is outside the stadium. And Neptune is 234 metres away.",
+   "start": 16.200166666666664,
+   "end": 21.47570833333333
+  },
+  {
+   "key": "star",
+   "text": "So where's the next star? Not in this city.",
+   "start": 21.77570833333333,
+   "end": 24.262749999999997
+  },
+  {
+   "key": "city",
+   "text": "Leave the ball in Delhi, and that star is in Kochi. 2,000 kilometres away.",
+   "start": 24.512749999999997,
+   "end": 29.684916666666663
+  },
+  {
+   "key": "loop",
+   "text": "That's how empty space would feel...",
+   "start": 29.934916666666663,
+   "end": 31.697041666666664
+  }
+ ]
+}

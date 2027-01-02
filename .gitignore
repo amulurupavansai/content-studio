@@ -3,3 +3,12 @@ node_modules
 out
 next-env.d.ts
 *.tsbuildinfo
+
+# generated video files
+video/**/*.wav
+video/**/*.mp4
+video/**/*.png
+video/**/timing.json
+video/**/parts.txt
+video/**/meta.json
+__pycache__/

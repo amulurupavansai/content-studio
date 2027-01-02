@@ -1,0 +1,59 @@
+{
+ "dur": 32.554125,
+ "lines": [
+  {
+   "key": "hook",
+   "text": "They say every planet fits between Earth and the Moon. Let's check.",
+   "start": 0,
+   "end": 3.784375
+  },
+  {
+   "key": "small",
+   "text": "Mercury. Venus. Mars. Barely a dent.",
+   "start": 3.984375,
+   "end": 6.418166666666666
+  },
+  {
+   "key": "jupiter",
+   "text": "Jupiter. More than a third of the gap, gone.",
+   "start": 6.618166666666667,
+   "end": 8.831833333333334
+  },
+  {
+   "key": "rest",
+   "text": "Saturn. Uranus. And Neptune...",
+   "start": 9.031833333333335,
+   "end": 10.808416666666668
+  },
+  {
+   "key": "short",
+   "text": "doesn't fit. We're about 3,700 kilometres short.",
+   "start": 10.908416666666668,
+   "end": 14.796958333333334
+  },
+  {
+   "key": "why",
+   "text": "That famous distance is measured from centre to centre. Not from ground to ground.",
+   "start": 15.096958333333333,
+   "end": 19.847166666666666
+  },
+  {
+   "key": "orbit",
+   "text": "But the Moon doesn't sit still. About once a month, it drifts out to 405,000 kilometres.",
+   "start": 20.147166666666667,
+   "end": 26.429666666666666
+  },
+  {
+   "key": "fit",
+   "text": "Now they all fit. With room for one more Earth.",
+   "start": 26.729666666666667,
+   "end": 29.549166666666668
+  },
+  {
+   "key": "loop",
+   "text": "So it's true. Just once a month. And that's why...",
+   "start": 29.849166666666665,
+   "end": 32.434125
+  }
+ ]
+}

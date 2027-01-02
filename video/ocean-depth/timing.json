@@ -1,0 +1,235 @@
+{
+ "dur": 35.54679166666667,
+ "lines": [
+  {
+   "key": "hook",
+   "text": "The Titanic is only a third of the way down.",
+   "start": 0,
+   "end": 2.59175,
+   "weight": 44,
+   "chunks": [
+    [
+     0.0,
+     0.8835511363636364,
+     "The Titanic is"
+    ],
+    [
+     0.8835511363636365,
+     1.6492954545454546,
+     "only a third"
+    ],
+    [
+     1.6492954545454546,
+     2.59175,
+     "of the way down."
+    ]
+   ]
+  },
+  {
+   "key": "scuba",
+   "text": "The deepest scuba dive ever. Three hundred and thirty-two metres.",
+   "start": 2.74175,
+   "end": 6.552333333333333,
+   "weight": 77,
+   "chunks": [
+    [
+     2.74175,
+     3.335607142857143,
+     "The deepest"
+    ],
+    [
+     3.335607142857143,
+     4.770761904761905,
+     "scuba dive ever."
+    ],
+    [
+     4.770761904761905,
+     6.552333333333333,
+     "332 metres."
+    ]
+   ]
+  },
+  {
+   "key": "burj",
+   "text": "The Burj Khalifa, upside down. Eight hundred and twenty-eight metres.",
+   "start": 6.752333333333333,
+   "end": 10.890249999999998,
+   "weight": 87,
+   "chunks": [
+    [
+     6.752333333333333,
+     7.893827586206896,
+     "The Burj Khalifa,"
+    ],
+    [
+     7.893827586206896,
+     9.082884099616857,
+     "upside down."
+    ],
+    [
+     9.082884099616857,
+     10.890249999999998,
+     "828 metres."
+    ]
+   ]
+  },
+  {
+   "key": "dark",
+   "text": "Below one thousand metres, sunlight is gone.",
+   "start": 11.09025,
+   "end": 13.691041666666667,
+   "weight": 50,
+   "chunks": [
+    [
+     11.09025,
+     12.8067725,
+     "Below 1,000 metres,"
+    ],
+    [
+     12.8067725,
+     13.691041666666667,
+     "sunlight is gone."
+    ]
+   ]
+  },
+  {
+   "key": "whale",
+   "text": "A beaked whale swam down here. Almost three kilometres, on one breath.",
+   "start": 13.941041666666667,
+   "end": 17.983291666666666,
+   "weight": 88,
+   "chunks": [
+    [
+     13.941041666666667,
+     14.630061553030304,
+     "A beaked whale"
+    ],
+    [
+     14.630061553030304,
+     15.916232007575758,
+     "swam down here."
+    ],
+    [
+     15.916232007575758,
+     17.34020643939394,
+     "Almost three kilometres,"
+    ],
+    [
+     17.34020643939394,
+     17.983291666666666,
+     "on one breath."
+    ]
+   ]
+  },
+  {
+   "key": "titanic",
+   "text": "And there's the Titanic. Barely deeper than the average ocean floor.",
+   "start": 18.233291666666666,
+   "end": 22.081791666666668,
+   "weight": 80,
+   "chunks": [
+    [
+     18.233291666666666,
+     20.013222916666667,
+     "And there's the Titanic."
+    ],
+    [
+     20.013222916666667,
+     20.927241666666667,
+     "Barely deeper than"
+    ],
+    [
+     20.927241666666667,
+     22.081791666666668,
+     "the average ocean floor."
+    ]
+   ]
+  },
+  {
+   "key": "fish",
+   "text": "Eight kilometres down, the deepest fish ever filmed.",
+   "start": 22.331791666666668,
+   "end": 25.308458333333334,
+   "weight": 58,
+   "chunks": [
+    [
+     22.331791666666668,
+     23.820125,
+     "Eight kilometres down,"
+    ],
+    [
+     23.820125,
+     24.69259626436782,
+     "the deepest fish"
+    ],
+    [
+     24.69259626436782,
+     25.308458333333334,
+     "ever filmed."
+    ]
+   ]
+  },
+  {
+   "key": "everest",
+   "text": "Everest upside down, ends here. And there are still two kilometres to go.",
+   "start": 25.558458333333334,
+   "end": 29.710166666666666,
+   "weight": 99,
+   "chunks": [
+    [
+     25.558458333333334,
+     26.690742424242426,
+     "Everest upside down,"
+    ],
+    [
+     26.690742424242426,
+     27.655280723905726,
+     "ends here."
+    ],
+    [
+     27.655280723905726,
+     28.49400968013468,
+     "And there are still"
+    ],
+    [
+     28.49400968013468,
+     29.710166666666666,
+     "two kilometres to go."
+    ]
+   ]
+  },
+  {
+   "key": "bottom",
+   "text": "Challenger Deep. Ten thousand, nine hundred and thirty-five metres.",
+   "start": 30.060166666666667,
+   "end": 34.18508333333333,
+   "weight": 85,
+   "chunks": [
+    [
+     30.060166666666667,
+     31.46749117647059,
+     "Challenger Deep."
+    ],
+    [
+     31.46749117647059,
+     34.18508333333333,
+     "10,935 metres."
+    ]
+   ]
+  },
+  {
+   "key": "loop",
+   "text": "Which means...",
+   "start": 34.485083333333336,
+   "end": 35.34679166666667,
+   "weight": 14,
+   "chunks": [
+    [
+     34.485083333333336,
+     35.34679166666667,
+     "Which means..."
+    ]
+   ]
+  }
+ ]
+}
