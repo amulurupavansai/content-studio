@@ -124,5 +124,5 @@ SHM = D.materials.new('shadow'); _s = NT(SHM); _s.base((.004, .006, .018)); _s.s
 _e = D.materials.new('sheye'); _s = NT(_e); _s.base((.8, .9, 1)); _s.set(Emission_Color=(.62, .82, 1, 1), Emission_Strength=0); SHEYE = _s.b; [ball((23 * sx, -33, 168), (8.5, 3, 5.0), _e, SHADOW, 20) for sx in (-1, 1)]; NOHAZE += [SHM, _e]
 HIDE += [SHADOW, drift_, DAIS, BFRAME, BELL, CROWN2, SWAVE, BSNOW] + RUB
 def _r2(t):
-    mountain('split'); storm(None); chalked(0); crowned(1); CROWN2.rotation_euler = (0, 0, 0); CROWN2.scale = (1.62, 1.5, 1.62); SWAVE.scale = (1, 1, 1); wren.root.scale = (wren.h,) * 3; SLATE.scale = (1, 1, 1); CAPE.rotation_euler = (.04 * math.sin(t * 1.9), 0, 0)
+    mountain('split'); storm(None); chalked(0); crowned(1); CROWN2.rotation_euler = (0, 0, 0); CROWN2.scale = (1.62, 1.5, 1.62); SWAVE.scale = (1, 1, 1); wren.root.scale = (wren.h,) * 3; SLATE.scale = (1, 1, 1); WST.scale = (1, 1, .80); CAPE.rotation_euler = (.04 * math.sin(t * 1.9), 0, 0)
 RESETS.append(_r2)
