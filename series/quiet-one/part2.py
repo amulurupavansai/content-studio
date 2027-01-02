@@ -18,7 +18,7 @@ def _(t, u, L):
     rim((0, y, 1.4), 250, (.5, .7, 1)); key((0, y, 1.3), 44, (.95, .92, 1)); shot((.15, y - 3.7 + u * .18, 1.35), (.02, y, 1.25), 36, 0, 3.6, 2.8); litter(60, (0, y + 1)); snowfall(t, (0, y - 1, 0), 5, .018)
 @S('I was five')
 def _(t, u, L):                                                            # her own words, in chalk
-    mood('snownight'); y = 15; WST.scale = (0, 0, 0); wren.at(0, y, 0).f('calm'); hold(wren); SLATE.rotation_euler = (-.16, 0, 0); SLATE.location = (0, -.40, .16); SLATE.scale = (1.25, 1, 1.25); chalked((t > q('I was five') - .05) + (t > q('I said') - .05) + (t > q('goodnight') - .05)); rim((0, y, 1.0), 60, (.5, .7, 1)); key((0, y - .3, .8), 15, (.95, .95, 1), (-.9, -2.2, 1.1)); shot((.05 - u * .02, y - 2.05 + u * .10, .98), (0, y - .3, .84), 44, .03); snowfall(t, (0, y - 1, 0), 3, .012)
+    mood('snownight'); y = 15; WST.scale = (0, 0, 0); wren.at(0, y, 0).f('calm'); hold(wren); SLATE.rotation_euler = (-.16, 0, 0); SLATE.location = (0, -.40, .16); SLATE.scale = (1.25, 1, 1.25); chalked((t > q('I was five') - .05) + (t > q('I said') - .05) + (t > q('goodnight') - .05)); rim((0, y, 1.0), 60, (.5, .7, 1)); key((0, y - .3, .8), 15, (.95, .95, 1), (-.9, -2.2, 1.1)); shot((.05 - u * .02, y - 2.05 + u * .10, .78), (0, y - .3, .64), 44, .03); snowfall(t, (0, y - 1, 0), 3, .012)
 @S('She split')
 def _(t, u, L):                                                            # five years old, on a roof, in front of a whole mountain
     hit = Q['SPLITT']; mood('snownight'); haze(900); sun.data.energy = 3.4; done = t > hit; mountain('split' if done else 'whole'); MOON.location = (4, 760, 290) if done else (0, 0, -900); y = 49; z = 1.6; drift_.location = (0, y + .3, .1)
@@ -29,7 +29,7 @@ def _(t, u, L):                                                            # fiv
         w_ = a_ - i * .07
         if 0 < w_ < .75: d = w_ / .75; o.location = (0, y + 1 + 280 * d ** 2, z + 1.1 + 95 * d ** 2); s_ = .12 + 40 * d ** 2; o.scale = (s_,) * 3; o.rotation_euler = (pi / 2 - .33, 0, 0)
     WQX.inputs[0].default_value = .8; rim((0, y, z + .8), 90, (.55, .75, 1), (1.5, 2, 2)); key((0, y, z + .6), 16, (.9, .95, 1)); shot((.0, y - 3.4 - .25 * u, z + .55), (0, y + 8, z + 3.3), 24); snowfall(t, (0, y + 1, 0), 6, .018)
-    if done: shake(t, .05 * math.exp(-(t - hit) * 2.5)); [setattr(o, 'location', (random.Random(i).uniform(-26, 26), 322 + 3 * (i % 3), 40 + i * 7)) or setattr(o, 'scale', (min(1, (t - hit) * 2) * 11 * random.Random(i + 9).uniform(.5, 1.1),) * 3) for i, o in enumerate(RUB[:18])]
+    if done: shake(t, .05 * math.exp(-(t - hit) * 2.5)); [setattr(o, 'location', (random.Random(i).uniform(-26, 26), 322 + 3 * (i % 3), 40 + i * 7 - 110 * (t - hit) ** 2)) or setattr(o, 'scale', (.01 + 6 * math.sin(pi * min(1, (t - hit) / .6)) * random.Random(i + 9).uniform(.5, 1.1),) * 3) for i, o in enumerate(RUB[:18])]
 @S('by saying')
 def _(t, u, L):
     mood('snownight'); dark(1.5); lamps(.4); y = 49; z = 1.6; drift_.location = (0, y + .3, .1); k = ease(u, .25, .55); wren.at(0, y, 0, z); wren.root.scale = (.62,) * 3; SLATE.location.z = -50; WST.scale = (0, 0, 0); scarfdown(1); wren.f('shock').nod(-.04).arm('L', lerp(.2, 1.62, k), -.45 * k, 1.45 * k + .1).arm('R', lerp(.2, 1.62, k), -.45 * k, 1.45 * k + .1); rim((0, y, z + .8), 130, (.55, .75, 1), (1.3, 2, 1.6)); key((0, y, z + .7), 26, (.95, .95, 1), (-1.2, -2.6, .8)); shot((.05, y - 2.4 + u * .15, z + .72), (0, y, z + .86), 38, 0, 2.1, 2.2); snowfall(t, (0, y - 1, 0), 4, .014)
