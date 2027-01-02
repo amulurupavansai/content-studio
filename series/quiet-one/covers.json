@@ -1,3 +1,8 @@
 [
- {"name": "cover-part-1", "src": "p1/0794.jpg", "lines": ["DON'T LET HER", "WHISPER"], "tag": "PART 1", "y": 1440}
+ {"name": "cover-part-1", "src": "p1/0794.jpg", "lines": ["DON'T LET HER", "WHISPER"], "tag": "PART 1", "y": 1440},
+ {"name": "cover-part-2", "src": "p2/0712.jpg", "lines": ["ONE WHISPER", "IT'S OVER"], "tag": "PART 2", "y": 1400},
+ {"name": "cover-part-3", "src": "p3/0542.jpg", "lines": ["HE WHISPERED", "\"FALL\""], "tag": "PART 3", "y": 1420},
+ {"name": "cover-part-4", "src": "p4/0401.jpg", "lines": ["HE SCREAMED", "AT THE SNOW"], "tag": "PART 4", "y": 1400},
+ {"name": "cover-part-5", "src": "p5/0668.jpg", "lines": ["ONE WORD", "SPLIT THE SKY"], "tag": "PART 5", "y": 1400},
+ {"name": "cover-full-story", "src": "p5/0619.jpg", "lines": ["HER WHISPER", "BREAKS WALLS"], "tag": "FULL STORY", "y": 1420}
 ]

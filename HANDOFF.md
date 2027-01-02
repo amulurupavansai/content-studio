@@ -104,7 +104,7 @@ Speed on the laptop: about 7 seconds a frame at full size, 20 samples, so about 
 
 Numbers behind the format: on the reference channel the biggest videos are complete 2.5 to 3 minute stories with an "In This Place, The X, The Y" title, and its one "Part 2" did far worse. So keep all five parts joined under 3 minutes and post the full story as well.
 
-## Third series: The Quiet One (Part 1 done, shown to the owner for a yes)
+## Third series: The Quiet One (finished 3 January 2027)
 
 Target set by the owner on 1 January 2027: two Shorts a day for the month, each with a cover picture. The story list is `series/month-plan.md` (9 stories, 54 videos, plus the 6 of The Sleeping Giant).
 
@@ -118,9 +118,9 @@ On the laptop it renders in `D:\Claude\next-series-work\quiet` (`queue.ps1 -Part
 
 Learned here: large bright rings sweeping the picture flash badly (19 swings in a second). Keep voice rings to two or three, spaced out, fading as they grow (`al=` in `wave`). Fast camera runs past walls in daylight flash too; dusk light fixed it. Test flashing on a 25 % size, 6 sample render first: 95 frames take about 2 minutes.
 
-## The Quiet One, Parts 2 to 5: state on 2 January 2027
-- Voice recorded (2,221 credits), word timings and mixN.json done; every scene checked on a still sheet with the real timing; the full sound of each part builds at about -13 to -14 LUFS. NOT rendered yet: the laptop was offline.
-- Next, on the laptop: copy series/quiet-one (and kit.py) into D:\Claude\next-series-work\quiet\src, flash test Parts 2 to 5 at 25 % size, then render (about 3,670 frames, roughly 5 to 7 hours).
-- Then: flash and loudness check, covers (add to covers.json), join.py for the full story (runs at about 1.05x to stay under 3 minutes), copy to "Videos to post".
+## The Quiet One: state on 3 January 2027
+- All five parts, the joined full story (178.5 s) and six covers are finished, checked for flashing and loudness, and in `D:\Claude\Videos to post\quiet-one` with `what-to-paste.txt`. The owner posts them.
+- The owner wants a different approach from the next reel on and has not said what yet. Do NOT start another story from `series/month-plan.md`; agree the new approach first.
+- Learned: rings and see-through puffs can slide across a face or look like bubbles. Look at every ring shot at full size, several frames a second, not only on the sheet.
 - Check for settings that leak from one shot to the next: anything a shot hides or scales must be reset in _r1 (city.py) or _r2 (set2.py).
 - The owner wants around 10,000 ElevenLabs credits kept free. Count narration use before each new story.
