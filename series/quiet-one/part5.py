@@ -56,7 +56,7 @@ def _(t, u, L):
     mood('snownight'); y = 1.5; scarfdown(1); wren.at(0, y, .1).f('blow').nod(-.40); rim((0, y, 1.4), 260, (.55, .72, 1)); key((0, y, 1.3), 40, (.95, .94, 1)); shot((.06, y - 2.1, .95), (0, y, 1.45), 40, .02, 1.9, 2.3); snowfall(CUTS[13] * .4, (0, y - 1, 0), 4, .014); WQX.inputs[0].default_value = .7
     for i, o in enumerate(QR[:3]):
         w_ = t - CUTS[13] - .1 - i * .10
-        if w_ > 0: o.location = (0, y - .55 - .25 * w_, 1.45 + 1.4 * w_); o.scale = (.05 + .45 * w_,) * 3; o.rotation_euler = (.5, 0, 0)
+        if w_ > 0: o.location = (0, y - .62 - .2 * w_, 1.49 + .2 * w_); o.scale = (.04 + .95 * w_,) * 3; o.rotation_euler = (pi / 2 - .3, 0, 0)
 @S('And the sky')
 def _(t, u, L):                                                            # from one end to the other
     k = ease(t, Q['SKYT'], Q['SKYT'] + 1.3); mood('snownight'); haze(900); mountain('one'); storm(.002 + .62 * k ** 1.3); MOON.location = (0, 500, 520); sun.data.energy = .85 + 2.2 * k; y = 0; scarfdown(1); wren.at(0, y, pi).nod(-.5); rim((0, y, 1.5), 300, (.6, .78, 1), (.5, 3, 4)); key((0, y, 1.3), 30, (.9, .94, 1), (-2, -4, 1)); shot((0, y - 4.2 - .3 * u, .5), (0, y + 20, 18), 16); shake(t, .035 * (t > Q['SKYT']) * math.exp(-1.6 * max(0, t - Q['SKYT']))); snowfall(t, (0, y, 0), 7, .024, .5)
