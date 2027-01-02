@@ -13,6 +13,7 @@ The uploader runs on the owner's Windows PC, in `D:\Claude\poster` (source: `pos
    ```json
    {
      "video": "D:/Claude/Videos to post/quiet-one/quiet-one-part-1.mp4",
+     "cover": "D:/Claude/Videos to post/quiet-one/covers/cover-part-1.jpg",
      "title": "at most 100 characters",
      "description": "text with hashtags",
      "publishAt": "2027-01-03T19:00:00+05:30",
@@ -24,7 +25,7 @@ The uploader runs on the owner's Windows PC, in `D:\Claude\poster` (source: `pos
 4. **Preview.** `node D:/Claude/poster/post.mjs preview <post file>` runs every check and uploads nothing.
 5. **Ask.** Show the owner the video name, title, description, date and time. Set `"approved": true` only after the owner says yes to that post in this conversation. If anything in it changes afterwards, ask again.
 6. **Upload.** `node D:/Claude/poster/post.mjs upload <post file>`, with a 10-minute limit. YouTube makes the video public at the set time; the PC can be off by then.
-7. **Confirm** with `list` and give the owner the link and time. Thumbnails and playlists are set by hand in YouTube Studio.
+7. **Confirm** with `list` and give the owner the link and time. The cover is set right after the upload; if that step fails, run `post.mjs cover <post file>` and never upload again. Playlists are set by hand in YouTube Studio.
 
 ## When something goes wrong
 - **State `started` or `check`:** the upload may have gone through. Run `list` and tell the owner what is there. Never upload again or clear the state before that.

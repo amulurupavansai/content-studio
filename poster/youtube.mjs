@@ -65,6 +65,26 @@ export async function listMyVideos(token, fetchFn = fetch) {
   return videos;
 }
 
+/** Sets a JPEG cover. YouTube may ignore it on a Short that is still processing, so this waits first. */
+export async function setCover(token, videoId, bytes, { fetchFn = fetch, wait = (ms) => new Promise((r) => setTimeout(r, ms)), tries = 20 } = {}) {
+  const headers = { Authorization: `Bearer ${token}` };
+  for (let i = 0; ; i++) {
+    const res = await fetchFn(`${API}/videos?part=processingDetails&id=${videoId}`, { headers });
+    if (!res.ok) throw new Error(`Could not check the video (${res.status}): ${await readError(res)}`);
+    const status = (await res.json()).items?.[0]?.processingDetails?.processingStatus;
+    if (status === "succeeded") break;
+    if (!status || status === "failed" || status === "terminated") throw new Error(`The video is not ready for a cover (${status ?? "not found"})`);
+    if (i + 1 >= tries) throw new Error("YouTube is still processing the video; run the cover command later");
+    await wait(15_000);
+  }
+  const res = await fetchFn(`https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=${videoId}`, {
+    method: "POST",
+    headers: { ...headers, "Content-Type": "image/jpeg" },
+    body: bytes,
+  });
+  if (!res.ok) throw new Error(`YouTube refused the cover (${res.status}): ${await readError(res)}`);
+}
+
 export function buildVideo({ title, description = "", publishAt, privacy = "private", ai = true }, now = Date.now()) {
   if (!title?.trim()) throw new Error("A title is required");
   if (title.length > 100) throw new Error(`Title is ${title.length} characters; YouTube allows 100`);

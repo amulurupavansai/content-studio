@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { buildVideo, getAccessToken, getMyChannel, listMyVideos, uploadVideo, UncertainUploadError } from "../youtube.mjs";
+import { buildVideo, getAccessToken, getMyChannel, listMyVideos, setCover, uploadVideo, UncertainUploadError } from "../youtube.mjs";
 
 const keys = { clientId: "id", clientSecret: "hush", refreshToken: "refresh" };
 function fake(...replies) {
@@ -72,4 +72,20 @@ test("lists every page of the channel, private videos too", async () => {
   const r = await listMyVideos("t", f);
   assert.deepEqual(r.map((x) => [x.id, x.privacy, x.views]), [["a", "public", 7], ["b", "private", 7]]);
   assert.match(f.calls[3].url, /pageToken=p2/);
+});
+const processing = (processingStatus) => json({ items: [{ processingDetails: { processingStatus } }] });
+test("waits for processing before setting the cover", async () => {
+  const f = fake(processing("processing"), processing("succeeded"), json({}));
+  let waits = 0;
+  await setCover("t", "v1", Buffer.from("jpg"), { fetchFn: f, wait: async () => waits++ });
+  assert.equal(waits, 1);
+  assert.match(f.calls[2].url, /thumbnails\/set\?videoId=v1/);
+});
+test("sends no cover for a failed or endless video, and reports a refusal", async () => {
+  for (const s of ["failed", "processing"]) {
+    const f = fake(processing(s), processing(s));
+    await assert.rejects(setCover("t", "v", Buffer.from("x"), { fetchFn: f, wait: async () => {}, tries: 2 }));
+    assert.ok(!f.calls.some((c) => c.url.includes("thumbnails")));
+  }
+  await assert.rejects(setCover("t", "v", Buffer.from("x"), { fetchFn: fake(processing("succeeded"), json({ error: { message: "no" } }, 403)) }), /refused the cover/);
 });
