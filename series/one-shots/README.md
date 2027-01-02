@@ -31,3 +31,11 @@ In the earlier series every effect and all the music was generated in `post.py` 
 
 ## Effects
 One clear effect per shot, caused by something in the story: chips, dust, spray, steam, glow. Camera kicks only on real impacts, two or three in a video. No flashing faster than three times a second.
+
+## My Dad Is A Wall: files and credits
+`wall/wall.py` holds the scenes, `wall/timeline.py` the clock, `wall/mix.py` the sound mix, `finish.py` the captions and grade, `render.ps1` the queue on the PC. `../kit.py` is the shared kit.
+- **Music:** "Sneaky Adventure", "Heroic Age" and "Evening Fall (Piano)" by Kevin MacLeod (incompetech.com), licensed under Creative Commons Attribution 4.0. **The credit must be in every description.**
+- **Recorded sounds:** Joseph Sardin, BigSoundBank.com, free for commercial use (waves, splashes, stone, ice cracks, thunder, rain, wind, gulls, bell, snore, cork, creaks).
+- **Generated sounds** from vidIQ's library: heartbeat, body thuds, stone fracture and drag, grit, riser, low hit, spring.
+- The crowd shout is the narrator's own line, layered 26 times.
+The sound files themselves are not in this repository; only the finished mix is.
